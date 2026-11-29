@@ -13,7 +13,7 @@ docker compose -f ops/docker-compose.yml up -d   # pg + minio + api + dev
 ```
 
 - postgres:16 → `DATABASE_URL=postgresql://postgres:test@localhost:5432/tizhi`
-- minio → S3 兼容对象存储（本地），Console http://localhost:9001
+- minio → S3 兼容对象存储（本地），镜像为 pgsty/silo（MinIO 社区维护分支，兼容配置与数据格式），Console http://localhost:9001
 - api → http://localhost:3000 （`GET /v1/health` 探活；镜像见 `apps/api/Dockerfile`）
 - dev → 开发壳（不跑服务；`docker compose exec dev bash` 进入）
 

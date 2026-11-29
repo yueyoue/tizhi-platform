@@ -16,8 +16,11 @@ services:
       timeout: 5s
       retries: 5
 
+  # S3 兼容对象存储。
+  # 注：minio/minio 已于 2026-09 被官方从 Docker Hub 删除，改用 pgsty/silo
+  # （MinIO 社区维护分支：兼容 MINIO_* 环境变量/命令/health 路由/数据格式，持续安全修复）。
   minio:
-    image: minio/minio:latest
+    image: pgsty/silo:RELEASE.2026-11-12T00-00-00Z
     command: server /data --console-address ":9001"
     environment:
       MINIO_ROOT_USER: minioadmin
