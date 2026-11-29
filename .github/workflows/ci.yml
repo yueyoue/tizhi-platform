@@ -103,7 +103,17 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - run: pnpm -w gen:contracts
+      # openapi-generator 的 jar 托管在 maven.org，公共 IP 偶发 429 限流；重试兜底
+      - name: 生成契约（maven 429 自动重试）
+        run: |
+          for i in 1 2 3 4; do
+            if pnpm -w gen:contracts; then
+              exit 0
+            fi
+            echo "::warning::gen:contracts 第 ${i} 次失败，等待重试"
+            sleep $((i * 15))
+          done
+          echo "gen:contracts 连续失败 4 次"; exit 1
       - uses: actions/upload-artifact@v4
         with:
           name: contracts
@@ -208,10 +218,31 @@ jobs:
       COMPOSE_BAKE: 'false'
     steps:
       - uses: actions/checkout@v4
-      - uses: devcontainers/ci@v0.3
+      - uses: actions/setup-node@v4
         with:
-          push: never
-          runCmd: bash .devcontainer/ci-check.sh
+          node-version-file: .nvmrc
+      # 不用 devcontainers/ci 包装层：其 JSON 日志 + PTY 会吞掉 compose 的报错输出，
+      # 排障只能靠猜。直接调 devcontainers CLI（文本日志），失败自动重试并打印诊断。
+      - name: 安装 devcontainers CLI
+        run: npm install -g @devcontainers/cli@0.91.0
+      - name: devcontainer up（重试 3 次 + 诊断）
+        run: |
+          set +e
+          for i in 1 2 3; do
+            echo "===== devcontainer up 尝试 ${i}/3 ====="
+            devcontainer up --workspace-folder .
+            rc=$?
+            if [ "$rc" -eq 0 ]; then exit 0; fi
+            echo "::warning::devcontainer up 失败（rc=${rc}），输出诊断后重试"
+            docker ps -a || true
+            docker compose -f ops/docker-compose.yml ps -a || true
+            docker images || true
+            free -h || true
+            sleep 5
+          done
+          exit 1
+      - name: 容器内一致性验证（compose 栈健康 + pnpm test）
+        run: devcontainer exec --workspace-folder . bash .devcontainer/ci-check.sh
 
   # 汇总门禁：分支保护只需盯这一个 check；路径过滤跳过的 job 视为通过
   ci-ok:
