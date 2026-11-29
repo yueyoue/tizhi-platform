@@ -41,7 +41,14 @@ function makePrisma(agreements: AgreementRow[]): { prisma: PrismaService; record
   const records: ConsentRow[] = [];
   const fake = {
     agreementVersion: {
-      findMany: jest.fn(async () => [...agreements]),
+      // 与真实查询一致：按 code 升序、effectiveAt 降序（同一协议最新版本在前）
+      findMany: jest.fn(async () =>
+        [...agreements].sort((a, b) =>
+          a.code === b.code
+            ? b.effectiveAt.getTime() - a.effectiveAt.getTime()
+            : a.code.localeCompare(b.code),
+        ),
+      ),
     },
     consentRecord: {
       findMany: jest.fn(async (args: { where: { userId: string } }) =>

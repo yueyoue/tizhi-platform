@@ -1,6 +1,7 @@
-import { Controller, Get, INestApplication, UseGuards } from '@nestjs/common';
-import { APP_FILTER } from '@nestjs/core';
-import { Test } from '@nestjs/testing';
+import 'reflect-metadata';
+
+import { Controller, Get, INestApplication, Module, UseGuards } from '@nestjs/common';
+import { APP_FILTER, NestFactory } from '@nestjs/core';
 import { PrismaClient } from '@prisma/client';
 import request from 'supertest';
 
@@ -27,6 +28,21 @@ class AssessmentProbeController {
   }
 }
 
+/** 探针模块：只验证「认证 → 健康数据单独同意」守卫链路，不进入生产路由表 */
+@Module({
+  controllers: [AssessmentProbeController],
+  providers: [
+    PrismaService,
+    ConsentService,
+    TokenService,
+    AccessTokenGuard,
+    HealthConsentGuard,
+    { provide: AUTH_SECRET, useValue: authTokenSecret() },
+    { provide: APP_FILTER, useClass: HttpExceptionFilter },
+  ],
+})
+class AssessmentProbeModule {}
+
 const PHONES = ['13966660001', '13966660002', '13966660003'];
 const DEVICE = 'device-e2e-t13';
 
@@ -39,19 +55,7 @@ describe('协议与同意（T1.3 验收）', () => {
     app = await createApp();
     prisma = new PrismaClient();
 
-    const moduleRef = await Test.createTestingModule({
-      controllers: [AssessmentProbeController],
-      providers: [
-        PrismaService,
-        ConsentService,
-        TokenService,
-        AccessTokenGuard,
-        HealthConsentGuard,
-        { provide: AUTH_SECRET, useValue: authTokenSecret() },
-        { provide: APP_FILTER, useClass: HttpExceptionFilter },
-      ],
-    }).compile();
-    probeApp = moduleRef.createNestApplication();
+    probeApp = await NestFactory.create(AssessmentProbeModule);
     probeApp.setGlobalPrefix('v1');
     await probeApp.init();
   });
