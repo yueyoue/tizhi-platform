@@ -236,6 +236,7 @@ model ScaleVersion {
   publishedAt   DateTime?       @map("published_at")
   createdAt     DateTime        @default(now()) @map("created_at")
   questions     ScaleQuestion[]
+  labelMappings QuestionLabelMapping[]
 
   @@unique([code, version])
   @@index([code, status])
@@ -268,4 +269,45 @@ model ScaleOption {
 
   @@unique([questionId, value])
   @@map("scale_options")
+}
+
+/// 3D 标注部位（T2.3，需求 §4.1.5 表格；与 @tizhi/shared BODY_PARTS 逐值一致）
+enum BodyPart {
+  full_body
+  limbs
+  abdomen
+  hands_feet
+  mouth
+  chest
+  face
+  skin
+  lower_abdomen
+  nose
+  emotion
+}
+
+/// 标签短语库（T2.3）：封闭枚举，后台只能下拉引用库内 code，禁止自由输入
+model LabelPhrase {
+  id        String   @id @default(cuid())
+  code      String   @unique
+  text      String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("label_phrases")
+}
+
+/// 题 → 维度 → 部位 → 标签短语映射（T2.3）：按量表版本隔离，写入必须留审计
+model QuestionLabelMapping {
+  id          String                @id @default(cuid())
+  versionId   String                @map("version_id")
+  questionSeq Int                   @map("question_seq")
+  dimension   ConstitutionDimension
+  bodyPart    BodyPart              @map("body_part")
+  phraseCode  String                @map("phrase_code")
+  updatedAt   DateTime              @updatedAt @map("updated_at")
+  version     ScaleVersion          @relation(fields: [versionId], references: [id], onDelete: Cascade)
+
+  @@unique([versionId, questionSeq])
+  @@index([versionId, bodyPart])
+  @@map("question_label_mappings")
 }

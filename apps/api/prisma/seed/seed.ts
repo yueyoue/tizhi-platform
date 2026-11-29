@@ -54,6 +54,62 @@ async function ensurePlaceholderScale(): Promise<string> {
   return PLACEHOLDER_VERSION;
 }
 
+/** 占位默认部位：按体质取 §4.1.5 表里的主部位（真题到位后随映射表一并重配） */
+const DEFAULT_BODY_PART: Record<string, string> = {
+  pinghe: 'full_body',
+  qixu: 'limbs',
+  yangxu: 'limbs',
+  yinxu: 'hands_feet',
+  tanshi: 'abdomen',
+  shire: 'face',
+  xueyu: 'skin',
+  qiyu: 'chest',
+  tebing: 'nose',
+};
+
+/**
+ * 标签映射（T2.3）：每题一条占位短语 + 默认部位；已存在的映射不覆盖（保留后台改动）。
+ * 短语库是封闭枚举：后台只能引用库内 code，写入非枚举值会被接口拒绝。
+ */
+async function ensureLabelMappings(version: string): Promise<number> {
+  const scaleVersion = await prisma.scaleVersion.findUnique({
+    where: { code_version: { code: SCALE_CODE, version } },
+    select: { id: true, questions: { select: { seq: true, dimension: true } } },
+  });
+  if (!scaleVersion) {
+    throw new Error('量表版本缺失，无法生成标签映射');
+  }
+
+  let created = 0;
+  for (const question of scaleVersion.questions) {
+    const code = `q${question.seq}`;
+    await prisma.labelPhrase.upsert({
+      where: { code },
+      update: {},
+      create: { code, text: `【占位】第 ${question.seq} 题表现标签（真题待替换）` },
+    });
+    const existing = await prisma.questionLabelMapping.findUnique({
+      where: {
+        versionId_questionSeq: { versionId: scaleVersion.id, questionSeq: question.seq },
+      },
+    });
+    if (existing) {
+      continue;
+    }
+    await prisma.questionLabelMapping.create({
+      data: {
+        versionId: scaleVersion.id,
+        questionSeq: question.seq,
+        dimension: question.dimension,
+        bodyPart: DEFAULT_BODY_PART[question.dimension] ?? 'full_body',
+        phraseCode: code,
+      },
+    });
+    created += 1;
+  }
+  return created;
+}
+
 /**
  * seed 框架入口（演示数据，非生产数据）。
  * 演示账号模型解耦（§2.5-1）：同一 user 挂 phone 与 wxmini 两个 identity。
@@ -107,9 +163,10 @@ async function main(): Promise<void> {
   });
 
   const scaleVersion = await ensurePlaceholderScale();
+  const labelCount = await ensureLabelMappings(scaleVersion);
 
   console.log(
-    `seed ok: user=${user.id} agreements=${agreementSeeds.length} admin=system_admin scale=${scaleVersion}`,
+    `seed ok: user=${user.id} agreements=${agreementSeeds.length} admin=system_admin scale=${scaleVersion} labels=${labelCount}`,
   );
 }
 
