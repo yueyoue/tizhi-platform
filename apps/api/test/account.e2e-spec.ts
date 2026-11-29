@@ -46,8 +46,7 @@ describe('用户权利（T1.4 验收）', () => {
   }
 
   /** 原始登录请求（用于断言被拒绝的情况） */
-  async function loginRaw(phone: string) {
-    const code = await insertCode(phone);
+  function loginRequest(phone: string, code: string) {
     return request(app.getHttpServer())
       .post('/v1/auth/sms/login')
       .send({ phone, code, deviceId: DEVICE });
@@ -58,7 +57,8 @@ describe('用户权利（T1.4 验收）', () => {
     accessToken: string;
     refreshToken: string;
   }> {
-    const res = await loginRaw(phone).expect(200);
+    const code = await insertCode(phone);
+    const res = await loginRequest(phone, code).expect(200);
     createdUserIds.push(res.body.userId);
     return res.body;
   }
@@ -121,7 +121,7 @@ describe('用户权利（T1.4 验收）', () => {
 
   it('注销后账号不可登录（403）；撤回后恢复登录', async () => {
     // PHONE2 此时处于 pending 状态（上一用例）
-    const denied = await loginRaw(PHONE2).expect(403);
+    const denied = await loginRequest(PHONE2, await insertCode(PHONE2)).expect(403);
     expect(denied.body.code).toBe('FORBIDDEN');
     expect(String(denied.body.message)).toContain('注销');
 
@@ -132,7 +132,7 @@ describe('用户权利（T1.4 验收）', () => {
       .expect(200);
     expect(cancelled.body.ok).toBe(true);
 
-    await login(PHONE2).expect(200);
+    await login(PHONE2);
   });
 
   it('撤回注销：验证码错误 401；无待处理申请 404', async () => {

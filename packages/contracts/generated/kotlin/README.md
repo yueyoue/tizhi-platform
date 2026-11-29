@@ -45,6 +45,10 @@ All URIs are relative to *http://localhost*
 
 | Class | Method | HTTP request | Description |
 | ------------ | ------------- | ------------- | ------------- |
+| *AccountApi* | [**accountControllerCancelDeletion**](docs/AccountApi.md#accountcontrollercanceldeletion) | **POST** /v1/account/deletion/cancel | 撤回注销（手机号 + 验证码；注销后无法登录，故不要求会话） |
+| *AccountApi* | [**accountControllerDeletionStatus**](docs/AccountApi.md#accountcontrollerdeletionstatus) | **GET** /v1/account/deletion | 查询注销申请状态 |
+| *AccountApi* | [**accountControllerExport**](docs/AccountApi.md#accountcontrollerexport) | **GET** /v1/account/export | 导出本人全量数据（查阅/复制权） |
+| *AccountApi* | [**accountControllerRequestDeletion**](docs/AccountApi.md#accountcontrollerrequestdeletion) | **POST** /v1/account/deletion | 申请注销（立即冻结登录，冷却期内可验证码撤回） |
 | *AuthApi* | [**authControllerLogout**](docs/AuthApi.md#authcontrollerlogout) | **POST** /v1/auth/logout | 登出：撤销会话，旧 access / refresh 一律失效 |
 | *AuthApi* | [**authControllerMe**](docs/AuthApi.md#authcontrollerme) | **GET** /v1/auth/me | 当前登录用户（演示 access 校验；撤销后旧 token 失效） |
 | *AuthApi* | [**authControllerRefresh**](docs/AuthApi.md#authcontrollerrefresh) | **POST** /v1/auth/token/refresh | 刷新令牌（设备绑定；refresh 轮换） |
@@ -61,12 +65,16 @@ All URIs are relative to *http://localhost*
 <a id="documentation-for-models"></a>
 ## Documentation for Models
 
+ - [org.openapitools.client.models.AccountExportDto](docs/AccountExportDto.md)
  - [org.openapitools.client.models.AgreementDto](docs/AgreementDto.md)
  - [org.openapitools.client.models.AgreementsResponseDto](docs/AgreementsResponseDto.md)
+ - [org.openapitools.client.models.CancelDeletionResponseDto](docs/CancelDeletionResponseDto.md)
  - [org.openapitools.client.models.CapabilitiesResponseDto](docs/CapabilitiesResponseDto.md)
  - [org.openapitools.client.models.CapabilityFlagsDto](docs/CapabilityFlagsDto.md)
  - [org.openapitools.client.models.ConsentStatusItemDto](docs/ConsentStatusItemDto.md)
  - [org.openapitools.client.models.ConsentStatusResponseDto](docs/ConsentStatusResponseDto.md)
+ - [org.openapitools.client.models.DeletionRequestDto](docs/DeletionRequestDto.md)
+ - [org.openapitools.client.models.DeletionStatusResponseDto](docs/DeletionStatusResponseDto.md)
  - [org.openapitools.client.models.HealthResponseDto](docs/HealthResponseDto.md)
  - [org.openapitools.client.models.LogoutResponseDto](docs/LogoutResponseDto.md)
  - [org.openapitools.client.models.MeResponseDto](docs/MeResponseDto.md)

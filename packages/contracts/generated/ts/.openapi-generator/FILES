@@ -2,6 +2,7 @@
 .npmignore
 README.md
 package.json
+src/apis/AccountApi.ts
 src/apis/AuthApi.ts
 src/apis/ClientApi.ts
 src/apis/ConsentApi.ts

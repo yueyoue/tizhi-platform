@@ -3,6 +3,25 @@
 /**
  * 
  * @export
+ * @interface AccountExportDto
+ */
+export interface AccountExportDto {
+    /**
+     * 导出时间（ISO8601）
+     * @type {string}
+     * @memberof AccountExportDto
+     */
+    exportedAt: string;
+    /**
+     * 按数据域组织的全量数据：profile / identities / sessions / consents / deletionRequests；健康与评测数据域（T2.4 建表后）并入同一 sections，不另开接口。会话域不含 refresh 令牌哈希。
+     * @type {{ [key: string]: any; }}
+     * @memberof AccountExportDto
+     */
+    sections: { [key: string]: any; };
+}
+/**
+ * 
+ * @export
  * @interface AgreementDto
  */
 export interface AgreementDto {
@@ -61,6 +80,25 @@ export interface AgreementsResponseDto {
      * @memberof AgreementsResponseDto
      */
     items: Array<AgreementDto>;
+}
+/**
+ * 
+ * @export
+ * @interface CancelDeletionResponseDto
+ */
+export interface CancelDeletionResponseDto {
+    /**
+     * 是否撤回成功
+     * @type {boolean}
+     * @memberof CancelDeletionResponseDto
+     */
+    ok: boolean;
+    /**
+     * 原冷却期截止时间（ISO8601）
+     * @type {string}
+     * @memberof CancelDeletionResponseDto
+     */
+    coolingOffUntil: string;
 }
 /**
  * 
@@ -214,6 +252,74 @@ export interface ConsentStatusResponseDto {
      * @memberof ConsentStatusResponseDto
      */
     items: Array<ConsentStatusItemDto>;
+}
+/**
+ * 
+ * @export
+ * @interface DeletionRequestDto
+ */
+export interface DeletionRequestDto {
+    /**
+     * 注销申请状态
+     * @type {string}
+     * @memberof DeletionRequestDto
+     */
+    status: DeletionRequestDtoStatusEnum;
+    /**
+     * 申请原因（用户填写，可为 null）
+     * @type {string}
+     * @memberof DeletionRequestDto
+     */
+    reason: string | null;
+    /**
+     * 申请时间（ISO8601）
+     * @type {string}
+     * @memberof DeletionRequestDto
+     */
+    requestedAt: string;
+    /**
+     * 冷却期截止时间（ISO8601，期内可撤回）
+     * @type {string}
+     * @memberof DeletionRequestDto
+     */
+    coolingOffUntil: string;
+    /**
+     * 撤回时间（ISO8601，未撤回为 null）
+     * @type {string}
+     * @memberof DeletionRequestDto
+     */
+    cancelledAt: string | null;
+    /**
+     * 清理完成时间（ISO8601，未完成为 null）
+     * @type {string}
+     * @memberof DeletionRequestDto
+     */
+    completedAt: string | null;
+}
+
+
+/**
+ * @export
+ */
+export const DeletionRequestDtoStatusEnum = {
+    Pending: 'pending',
+    Cancelled: 'cancelled',
+    Completed: 'completed'
+} as const;
+export type DeletionRequestDtoStatusEnum = typeof DeletionRequestDtoStatusEnum[keyof typeof DeletionRequestDtoStatusEnum];
+
+/**
+ * 
+ * @export
+ * @interface DeletionStatusResponseDto
+ */
+export interface DeletionStatusResponseDto {
+    /**
+     * 最近一次注销申请（从未申请为 null）
+     * @type {DeletionRequestDto}
+     * @memberof DeletionStatusResponseDto
+     */
+    item: DeletionRequestDto | null;
 }
 /**
  * 
