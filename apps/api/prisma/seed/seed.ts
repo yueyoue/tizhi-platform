@@ -1,5 +1,7 @@
 import { AdminRole, AgreementCode, AuthProvider, BodyPart, PrismaClient } from '@prisma/client';
+import { ADVICE_LIBRARY_CODE } from '@tizhi/shared';
 
+import { computeAdviceChecksum } from '../../src/modules/advice/advice.service';
 import {
   computeScaleChecksum,
   PLACEHOLDER_VERSION,
@@ -110,6 +112,141 @@ async function ensureLabelMappings(version: string): Promise<number> {
   return created;
 }
 
+/** 食材白名单（T2.5）：先落 12 个常见药食同源食材；名称需按《既是食品又是中药材的物质目录》人工核对 */
+const FOOD_SEEDS = [
+  { code: 'yam', name: '山药', category: '药食同源' },
+  { code: 'lotus_seed', name: '莲子', category: '药食同源' },
+  { code: 'adzuki', name: '赤小豆', category: '谷豆' },
+  { code: 'job_tears', name: '薏苡仁', category: '谷豆' },
+  { code: 'poria', name: '茯苓', category: '药食同源' },
+  { code: 'jujube', name: '大枣', category: '果' },
+  { code: 'ginger', name: '生姜', category: '药食同源' },
+  { code: 'goji', name: '枸杞子', category: '药食同源' },
+  { code: 'black_sesame', name: '黑芝麻', category: '谷豆' },
+  { code: 'hawthorn', name: '山楂', category: '果' },
+  { code: 'lily', name: '百合', category: '药食同源' },
+  { code: 'longan', name: '龙眼肉', category: '果' },
+] as const;
+
+/** 占位建议条目（四分区各 2 条）：正式文案待内容确认；饮食条目只引用白名单食材 */
+const ADVICE_ENTRY_SEEDS = [
+  {
+    entryCode: 'diet_all_01',
+    partition: 'diet',
+    title: '【占位】饮食清淡适量',
+    body: '可适量选择赤小豆、薏苡仁等常见食材，做法清淡，注意适量。',
+    foodCodes: ['adzuki', 'job_tears'],
+    suitable: [],
+    sortOrder: 1,
+  },
+  {
+    entryCode: 'diet_qixu_01',
+    partition: 'diet',
+    title: '【占位】饮食温和易消化',
+    body: '可适量选择山药、莲子等常见食材，做法以蒸煮为主。',
+    foodCodes: ['yam', 'lotus_seed'],
+    suitable: ['qixu'],
+    sortOrder: 2,
+  },
+  {
+    entryCode: 'routine_all_01',
+    partition: 'routine',
+    title: '【占位】保持规律作息',
+    body: '建议固定入睡与起床时间，保持作息规律。',
+    foodCodes: [],
+    suitable: [],
+    sortOrder: 1,
+  },
+  {
+    entryCode: 'routine_qixu_01',
+    partition: 'routine',
+    title: '【占位】注意保暖与休息',
+    body: '注意保暖，避免长时间熬夜，午后可适当休息。',
+    foodCodes: [],
+    suitable: ['qixu'],
+    sortOrder: 2,
+  },
+  {
+    entryCode: 'exercise_all_01',
+    partition: 'exercise',
+    title: '【占位】舒缓运动日常练习',
+    body: '八段锦动作舒缓，适合日常练习，量力而行。',
+    foodCodes: [],
+    suitable: [],
+    sortOrder: 1,
+  },
+  {
+    entryCode: 'exercise_qixu_01',
+    partition: 'exercise',
+    title: '【占位】低强度活动为主',
+    body: '可选择快走或拉伸，强度以微微出汗为宜。',
+    foodCodes: [],
+    suitable: ['qixu'],
+    sortOrder: 2,
+  },
+  {
+    entryCode: 'emotion_all_01',
+    partition: 'emotion',
+    title: '【占位】尝试放松练习',
+    body: '可尝试深呼吸练习，帮助放松，保持日常兴趣。',
+    foodCodes: [],
+    suitable: [],
+    sortOrder: 1,
+  },
+  {
+    entryCode: 'emotion_qiyu_01',
+    partition: 'emotion',
+    title: '【占位】安排兴趣活动',
+    body: '可安排喜欢的兴趣活动，与朋友交流，帮助舒缓情绪。',
+    foodCodes: [],
+    suitable: ['qiyu'],
+    sortOrder: 2,
+  },
+] as const;
+
+/** 建议条目库（T2.5）：12 个白名单食材 + 0.1.0 占位版本（四分区各 2 条） */
+async function ensureAdviceLibrary(): Promise<{ version: string; entries: number }> {
+  for (const food of FOOD_SEEDS) {
+    await prisma.foodItem.upsert({
+      where: { code: food.code },
+      update: { name: food.name, category: food.category },
+      create: { code: food.code, name: food.name, category: food.category },
+    });
+  }
+
+  const version = '0.1.0';
+  const existing = await prisma.adviceVersion.findUnique({
+    where: { code_version: { code: ADVICE_LIBRARY_CODE, version } },
+  });
+  if (existing) {
+    const count = await prisma.adviceEntry.count({ where: { versionId: existing.id } });
+    return { version, entries: count };
+  }
+
+  const entries = ADVICE_ENTRY_SEEDS.map((entry) => ({
+    entryCode: entry.entryCode,
+    partition: entry.partition,
+    title: entry.title,
+    body: entry.body,
+    foodCodes: [...entry.foodCodes],
+    suitableDimensions: [...entry.suitable],
+    sortOrder: entry.sortOrder,
+  }));
+
+  await prisma.adviceVersion.create({
+    data: {
+      code: ADVICE_LIBRARY_CODE,
+      version,
+      status: 'published',
+      checksum: computeAdviceChecksum(entries),
+      note: '占位建议条目（四分区各 2 条）：正式建议文案待内容确认；食材名需按目录核对',
+      publishedAt: new Date('2026-11-29T00:00:00.000Z'),
+      entries: { create: entries },
+    },
+  });
+  return { version, entries: entries.length };
+}
+
 /**
  * seed 框架入口（演示数据，非生产数据）。
  * 演示账号模型解耦（§2.5-1）：同一 user 挂 phone 与 wxmini 两个 identity。
@@ -164,9 +301,11 @@ async function main(): Promise<void> {
 
   const scaleVersion = await ensurePlaceholderScale();
   const labelCount = await ensureLabelMappings(scaleVersion);
+  const adviceLib = await ensureAdviceLibrary();
 
   console.log(
-    `seed ok: user=${user.id} agreements=${agreementSeeds.length} admin=system_admin scale=${scaleVersion} labels=${labelCount}`,
+    `seed ok: user=${user.id} agreements=${agreementSeeds.length} admin=system_admin ` +
+      `scale=${scaleVersion} labels=${labelCount} advice=${adviceLib.version}(${adviceLib.entries})`,
   );
 }
 

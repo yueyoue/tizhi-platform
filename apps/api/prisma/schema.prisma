@@ -340,3 +340,69 @@ model AssessmentSession {
   @@index([versionId])
   @@map("assessment_sessions")
 }
+
+/// 建议分区（T2.5，§4.1.10 固定四分区，顺序即展示顺序）
+enum AdvicePartition {
+  diet
+  routine
+  exercise
+  emotion
+}
+
+/// 建议库版本状态：draft 可编辑 → published 冻结
+enum AdviceStatus {
+  draft
+  published
+}
+
+/// 食材/药材白名单（T2.5，§4.3 / A-15《既是食品又是中药材的物质目录》）：运营只能按 code 选择
+model FoodItem {
+  id        String   @id @default(cuid())
+  code      String   @unique
+  name      String
+  category  String?
+  catalog   String   @default("food_medicine_catalog")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("food_items")
+}
+
+/// 建议库版本（T2.5）：内容指纹 + 发布冻结，保证历史报告可回溯
+model AdviceVersion {
+  id          String          @id @default(cuid())
+  code        String          @default("default")
+  version     String
+  status      AdviceStatus    @default(draft)
+  /// 内容指纹（条目集合规范化后 sha256），发布时计算
+  checksum    String
+  note        String?
+  publishedAt DateTime?       @map("published_at")
+  createdAt   DateTime        @default(now()) @map("created_at")
+  entries     AdviceEntry[]
+
+  @@unique([code, version])
+  @@index([code, status])
+  @@map("advice_versions")
+}
+
+/// 建议条目（T2.5，四分区之一）：食材只允许引用白名单 code；无品牌/链接/价格字段
+model AdviceEntry {
+  id                 String                @id @default(cuid())
+  versionId          String                @map("version_id")
+  entryCode          String                @map("entry_code")
+  partition          AdvicePartition
+  title              String
+  body               String
+  /// 仅 diet 可用；每个 code 必须在 food_items 内（服务层校验）
+  foodCodes          String[]              @default([]) @map("food_codes")
+  /// 适用体质；空数组 = 通用
+  suitableDimensions ConstitutionDimension[] @default([]) @map("suitable_dimensions")
+  sortOrder          Int                   @default(0) @map("sort_order")
+  createdAt          DateTime              @default(now()) @map("created_at")
+  updatedAt          DateTime              @updatedAt @map("updated_at")
+  version            AdviceVersion         @relation(fields: [versionId], references: [id], onDelete: Cascade)
+
+  @@unique([versionId, entryCode])
+  @@index([versionId, partition])
+  @@map("advice_entries")
+}

@@ -6,6 +6,14 @@ docs/AdminApi.md
 docs/AdminMeDto.md
 docs/AdminUserDto.md
 docs/AdminUserListDto.md
+docs/AdviceApi.md
+docs/AdviceEntryDto.md
+docs/AdviceEntryUpdateResponseDto.md
+docs/AdviceLibraryDto.md
+docs/AdvicePartitionDto.md
+docs/AdviceVersionDetailDto.md
+docs/AdviceVersionDto.md
+docs/AdviceVersionListDto.md
 docs/AgreementDto.md
 docs/AgreementsResponseDto.md
 docs/AssessmentApi.md
@@ -23,6 +31,8 @@ docs/ConsentStatusItemDto.md
 docs/ConsentStatusResponseDto.md
 docs/DeletionRequestDto.md
 docs/DeletionStatusResponseDto.md
+docs/FoodDto.md
+docs/FoodListDto.md
 docs/HealthResponseDto.md
 docs/LabelGroupDto.md
 docs/LabelGroupsDto.md
@@ -52,6 +62,7 @@ gradlew.bat
 settings.gradle
 src/main/kotlin/org/openapitools/client/apis/AccountApi.kt
 src/main/kotlin/org/openapitools/client/apis/AdminApi.kt
+src/main/kotlin/org/openapitools/client/apis/AdviceApi.kt
 src/main/kotlin/org/openapitools/client/apis/AssessmentApi.kt
 src/main/kotlin/org/openapitools/client/apis/AuthApi.kt
 src/main/kotlin/org/openapitools/client/apis/ClientApi.kt
@@ -79,6 +90,13 @@ src/main/kotlin/org/openapitools/client/models/AccountExportDto.kt
 src/main/kotlin/org/openapitools/client/models/AdminMeDto.kt
 src/main/kotlin/org/openapitools/client/models/AdminUserDto.kt
 src/main/kotlin/org/openapitools/client/models/AdminUserListDto.kt
+src/main/kotlin/org/openapitools/client/models/AdviceEntryDto.kt
+src/main/kotlin/org/openapitools/client/models/AdviceEntryUpdateResponseDto.kt
+src/main/kotlin/org/openapitools/client/models/AdviceLibraryDto.kt
+src/main/kotlin/org/openapitools/client/models/AdvicePartitionDto.kt
+src/main/kotlin/org/openapitools/client/models/AdviceVersionDetailDto.kt
+src/main/kotlin/org/openapitools/client/models/AdviceVersionDto.kt
+src/main/kotlin/org/openapitools/client/models/AdviceVersionListDto.kt
 src/main/kotlin/org/openapitools/client/models/AgreementDto.kt
 src/main/kotlin/org/openapitools/client/models/AgreementsResponseDto.kt
 src/main/kotlin/org/openapitools/client/models/AssessmentResultDto.kt
@@ -92,6 +110,8 @@ src/main/kotlin/org/openapitools/client/models/ConsentStatusItemDto.kt
 src/main/kotlin/org/openapitools/client/models/ConsentStatusResponseDto.kt
 src/main/kotlin/org/openapitools/client/models/DeletionRequestDto.kt
 src/main/kotlin/org/openapitools/client/models/DeletionStatusResponseDto.kt
+src/main/kotlin/org/openapitools/client/models/FoodDto.kt
+src/main/kotlin/org/openapitools/client/models/FoodListDto.kt
 src/main/kotlin/org/openapitools/client/models/HealthResponseDto.kt
 src/main/kotlin/org/openapitools/client/models/LabelGroupDto.kt
 src/main/kotlin/org/openapitools/client/models/LabelGroupsDto.kt

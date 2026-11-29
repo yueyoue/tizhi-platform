@@ -119,6 +119,247 @@ export interface AdminUserListDto {
 /**
  * 
  * @export
+ * @interface AdviceEntryDto
+ */
+export interface AdviceEntryDto {
+    /**
+     * 条目内部 ID
+     * @type {string}
+     * @memberof AdviceEntryDto
+     */
+    id: string;
+    /**
+     * 可读稳定 code（AI 白名单校验用）
+     * @type {string}
+     * @memberof AdviceEntryDto
+     */
+    entryCode: string;
+    /**
+     * 分区
+     * @type {string}
+     * @memberof AdviceEntryDto
+     */
+    partition: AdviceEntryDtoPartitionEnum;
+    /**
+     * 短标题
+     * @type {string}
+     * @memberof AdviceEntryDto
+     */
+    title: string;
+    /**
+     * 建议正文（无品牌/链接/剂量）
+     * @type {string}
+     * @memberof AdviceEntryDto
+     */
+    body: string;
+    /**
+     * 
+     * @type {Array<FoodDto>}
+     * @memberof AdviceEntryDto
+     */
+    foods: Array<FoodDto>;
+    /**
+     * 适用体质（空数组 = 通用）
+     * @type {Array<string>}
+     * @memberof AdviceEntryDto
+     */
+    suitableDimensions: Array<string>;
+    /**
+     * 同分区排序
+     * @type {number}
+     * @memberof AdviceEntryDto
+     */
+    sortOrder: number;
+}
+
+
+/**
+ * @export
+ */
+export const AdviceEntryDtoPartitionEnum = {
+    Diet: 'diet',
+    Routine: 'routine',
+    Exercise: 'exercise',
+    Emotion: 'emotion'
+} as const;
+export type AdviceEntryDtoPartitionEnum = typeof AdviceEntryDtoPartitionEnum[keyof typeof AdviceEntryDtoPartitionEnum];
+
+/**
+ * 
+ * @export
+ * @interface AdviceEntryUpdateResponseDto
+ */
+export interface AdviceEntryUpdateResponseDto {
+    /**
+     * 
+     * @type {AdviceEntryDto}
+     * @memberof AdviceEntryUpdateResponseDto
+     */
+    before: AdviceEntryDto | null;
+    /**
+     * 
+     * @type {AdviceEntryDto}
+     * @memberof AdviceEntryUpdateResponseDto
+     */
+    after: AdviceEntryDto;
+}
+/**
+ * 
+ * @export
+ * @interface AdviceLibraryDto
+ */
+export interface AdviceLibraryDto {
+    /**
+     * 建议库版本
+     * @type {string}
+     * @memberof AdviceLibraryDto
+     */
+    version: string;
+    /**
+     * 
+     * @type {Array<AdvicePartitionDto>}
+     * @memberof AdviceLibraryDto
+     */
+    partitions: Array<AdvicePartitionDto>;
+}
+/**
+ * 
+ * @export
+ * @interface AdvicePartitionDto
+ */
+export interface AdvicePartitionDto {
+    /**
+     * 分区
+     * @type {string}
+     * @memberof AdvicePartitionDto
+     */
+    partition: AdvicePartitionDtoPartitionEnum;
+    /**
+     * 分区中文名
+     * @type {string}
+     * @memberof AdvicePartitionDto
+     */
+    label: string;
+    /**
+     * 
+     * @type {Array<AdviceEntryDto>}
+     * @memberof AdvicePartitionDto
+     */
+    entries: Array<AdviceEntryDto>;
+}
+
+
+/**
+ * @export
+ */
+export const AdvicePartitionDtoPartitionEnum = {
+    Diet: 'diet',
+    Routine: 'routine',
+    Exercise: 'exercise',
+    Emotion: 'emotion'
+} as const;
+export type AdvicePartitionDtoPartitionEnum = typeof AdvicePartitionDtoPartitionEnum[keyof typeof AdvicePartitionDtoPartitionEnum];
+
+/**
+ * 
+ * @export
+ * @interface AdviceVersionDetailDto
+ */
+export interface AdviceVersionDetailDto {
+    /**
+     * 版本号
+     * @type {string}
+     * @memberof AdviceVersionDetailDto
+     */
+    version: string;
+    /**
+     * 状态
+     * @type {string}
+     * @memberof AdviceVersionDetailDto
+     */
+    status: AdviceVersionDetailDtoStatusEnum;
+    /**
+     * 
+     * @type {Array<AdviceEntryDto>}
+     * @memberof AdviceVersionDetailDto
+     */
+    entries: Array<AdviceEntryDto>;
+}
+
+
+/**
+ * @export
+ */
+export const AdviceVersionDetailDtoStatusEnum = {
+    Draft: 'draft',
+    Published: 'published'
+} as const;
+export type AdviceVersionDetailDtoStatusEnum = typeof AdviceVersionDetailDtoStatusEnum[keyof typeof AdviceVersionDetailDtoStatusEnum];
+
+/**
+ * 
+ * @export
+ * @interface AdviceVersionDto
+ */
+export interface AdviceVersionDto {
+    /**
+     * 版本号
+     * @type {string}
+     * @memberof AdviceVersionDto
+     */
+    version: string;
+    /**
+     * 状态
+     * @type {string}
+     * @memberof AdviceVersionDto
+     */
+    status: AdviceVersionDtoStatusEnum;
+    /**
+     * 备注
+     * @type {string}
+     * @memberof AdviceVersionDto
+     */
+    note: string | null;
+    /**
+     * 条目数
+     * @type {number}
+     * @memberof AdviceVersionDto
+     */
+    entryCount: number;
+    /**
+     * 发布时间（ISO8601）
+     * @type {string}
+     * @memberof AdviceVersionDto
+     */
+    publishedAt: string | null;
+}
+
+
+/**
+ * @export
+ */
+export const AdviceVersionDtoStatusEnum = {
+    Draft: 'draft',
+    Published: 'published'
+} as const;
+export type AdviceVersionDtoStatusEnum = typeof AdviceVersionDtoStatusEnum[keyof typeof AdviceVersionDtoStatusEnum];
+
+/**
+ * 
+ * @export
+ * @interface AdviceVersionListDto
+ */
+export interface AdviceVersionListDto {
+    /**
+     * 
+     * @type {Array<AdviceVersionDto>}
+     * @memberof AdviceVersionListDto
+     */
+    items: Array<AdviceVersionDto>;
+}
+/**
+ * 
+ * @export
  * @interface AgreementDto
  */
 export interface AgreementDto {
@@ -664,6 +905,44 @@ export interface DeletionStatusResponseDto {
      * @memberof DeletionStatusResponseDto
      */
     item: DeletionRequestDto | null;
+}
+/**
+ * 
+ * @export
+ * @interface FoodDto
+ */
+export interface FoodDto {
+    /**
+     * 白名单 code
+     * @type {string}
+     * @memberof FoodDto
+     */
+    code: string;
+    /**
+     * 食材通用名（不含品牌）
+     * @type {string}
+     * @memberof FoodDto
+     */
+    name: string;
+    /**
+     * 目录分类
+     * @type {string}
+     * @memberof FoodDto
+     */
+    category: string | null;
+}
+/**
+ * 
+ * @export
+ * @interface FoodListDto
+ */
+export interface FoodListDto {
+    /**
+     * 
+     * @type {Array<FoodDto>}
+     * @memberof FoodListDto
+     */
+    items: Array<FoodDto>;
 }
 /**
  * 

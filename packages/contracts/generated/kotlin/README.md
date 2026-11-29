@@ -49,15 +49,23 @@ All URIs are relative to *http://localhost*
 | *AccountApi* | [**accountControllerDeletionStatus**](docs/AccountApi.md#accountcontrollerdeletionstatus) | **GET** /v1/account/deletion | 查询注销申请状态 |
 | *AccountApi* | [**accountControllerExport**](docs/AccountApi.md#accountcontrollerexport) | **GET** /v1/account/export | 导出本人全量数据（查阅/复制权） |
 | *AccountApi* | [**accountControllerRequestDeletion**](docs/AccountApi.md#accountcontrollerrequestdeletion) | **POST** /v1/account/deletion | 申请注销（立即冻结登录，冷却期内可验证码撤回） |
+| *AdminApi* | [**adminControllerAdviceVersion**](docs/AdminApi.md#admincontrolleradviceversion) | **GET** /v1/admin/advice/versions/{version} | 建议库版本明细（条目 + 食材名） |
+| *AdminApi* | [**adminControllerAdviceVersions**](docs/AdminApi.md#admincontrolleradviceversions) | **GET** /v1/admin/advice/versions | 建议库版本列表（含 draft） |
 | *AdminApi* | [**adminControllerAuditLogs**](docs/AdminApi.md#admincontrollerauditlogs) | **GET** /v1/admin/audit-logs | 审计日志查询/导出（按时间倒序，只读） |
+| *AdminApi* | [**adminControllerCreateAdviceEntry**](docs/AdminApi.md#admincontrollercreateadviceentry) | **POST** /v1/admin/advice/entries | 新建建议条目（食材必须来自白名单；写审计） |
+| *AdminApi* | [**adminControllerCreateAdviceVersion**](docs/AdminApi.md#admincontrollercreateadviceversion) | **POST** /v1/admin/advice/versions | 新建建议库版本（draft） |
 | *AdminApi* | [**adminControllerMe**](docs/AdminApi.md#admincontrollerme) | **GET** /v1/admin/me | 当前后台账号的角色与权限位（未分配角色 403） |
+| *AdminApi* | [**adminControllerPublishAdviceVersion**](docs/AdminApi.md#admincontrollerpublishadviceversion) | **POST** /v1/admin/advice/versions/{version}/publish | 发布建议库版本（计算指纹并冻结） |
 | *AdminApi* | [**adminControllerRoles**](docs/AdminApi.md#admincontrollerroles) | **GET** /v1/admin/roles | 角色权限矩阵（后台菜单与权限页复用同一份） |
 | *AdminApi* | [**adminControllerScaleLabels**](docs/AdminApi.md#admincontrollerscalelabels) | **GET** /v1/admin/scale/labels | 标签映射（按部位分组，只读） |
 | *AdminApi* | [**adminControllerScaleVersion**](docs/AdminApi.md#admincontrollerscaleversion) | **GET** /v1/admin/scale/versions/{version} | 量表版本详情（只读，题目按 seq 升序） |
 | *AdminApi* | [**adminControllerScaleVersions**](docs/AdminApi.md#admincontrollerscaleversions) | **GET** /v1/admin/scale/versions | 量表版本列表（只读；后台没有任何增删题/改计分的路由） |
 | *AdminApi* | [**adminControllerSetRole**](docs/AdminApi.md#admincontrollersetrole) | **PUT** /v1/admin/users/{userId}/role | 指派/变更/撤销后台角色（写审计，含前后值） |
+| *AdminApi* | [**adminControllerUpdateAdviceEntry**](docs/AdminApi.md#admincontrollerupdateadviceentry) | **PUT** /v1/admin/advice/entries/{id} | 修改建议条目（仅 draft 版本；写审计含前后值） |
 | *AdminApi* | [**adminControllerUpdateScaleLabel**](docs/AdminApi.md#admincontrollerupdatescalelabel) | **PUT** /v1/admin/scale/questions/{seq}/label | 更新单题标签映射（部位/短语限定枚举，写审计含前后值） |
 | *AdminApi* | [**adminControllerUsers**](docs/AdminApi.md#admincontrollerusers) | **GET** /v1/admin/users | 用户列表（手机号服务端脱敏，不含健康内容） |
+| *AdviceApi* | [**adviceControllerCurrent**](docs/AdviceApi.md#advicecontrollercurrent) | **GET** /v1/advice/current | 当前建议库（四分区固定顺序） |
+| *AdviceApi* | [**adviceControllerFoods**](docs/AdviceApi.md#advicecontrollerfoods) | **GET** /v1/advice/foods | 食材白名单目录（《既是食品又是中药材的物质目录》） |
 | *AssessmentApi* | [**assessmentControllerCreate**](docs/AssessmentApi.md#assessmentcontrollercreate) | **POST** /v1/assessments | 创建评测会话（锁定当前量表版本） |
 | *AssessmentApi* | [**assessmentControllerDetail**](docs/AssessmentApi.md#assessmentcontrollerdetail) | **GET** /v1/assessments/{id} | 会话详情（含已作答与进度） |
 | *AssessmentApi* | [**assessmentControllerResult**](docs/AssessmentApi.md#assessmentcontrollerresult) | **GET** /v1/assessments/{id}/result | 读取已冻结的判定结果（未提交 404） |
@@ -87,6 +95,13 @@ All URIs are relative to *http://localhost*
  - [org.openapitools.client.models.AdminMeDto](docs/AdminMeDto.md)
  - [org.openapitools.client.models.AdminUserDto](docs/AdminUserDto.md)
  - [org.openapitools.client.models.AdminUserListDto](docs/AdminUserListDto.md)
+ - [org.openapitools.client.models.AdviceEntryDto](docs/AdviceEntryDto.md)
+ - [org.openapitools.client.models.AdviceEntryUpdateResponseDto](docs/AdviceEntryUpdateResponseDto.md)
+ - [org.openapitools.client.models.AdviceLibraryDto](docs/AdviceLibraryDto.md)
+ - [org.openapitools.client.models.AdvicePartitionDto](docs/AdvicePartitionDto.md)
+ - [org.openapitools.client.models.AdviceVersionDetailDto](docs/AdviceVersionDetailDto.md)
+ - [org.openapitools.client.models.AdviceVersionDto](docs/AdviceVersionDto.md)
+ - [org.openapitools.client.models.AdviceVersionListDto](docs/AdviceVersionListDto.md)
  - [org.openapitools.client.models.AgreementDto](docs/AgreementDto.md)
  - [org.openapitools.client.models.AgreementsResponseDto](docs/AgreementsResponseDto.md)
  - [org.openapitools.client.models.AssessmentResultDto](docs/AssessmentResultDto.md)
@@ -100,6 +115,8 @@ All URIs are relative to *http://localhost*
  - [org.openapitools.client.models.ConsentStatusResponseDto](docs/ConsentStatusResponseDto.md)
  - [org.openapitools.client.models.DeletionRequestDto](docs/DeletionRequestDto.md)
  - [org.openapitools.client.models.DeletionStatusResponseDto](docs/DeletionStatusResponseDto.md)
+ - [org.openapitools.client.models.FoodDto](docs/FoodDto.md)
+ - [org.openapitools.client.models.FoodListDto](docs/FoodListDto.md)
  - [org.openapitools.client.models.HealthResponseDto](docs/HealthResponseDto.md)
  - [org.openapitools.client.models.LabelGroupDto](docs/LabelGroupDto.md)
  - [org.openapitools.client.models.LabelGroupsDto](docs/LabelGroupsDto.md)

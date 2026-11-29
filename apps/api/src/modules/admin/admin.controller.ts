@@ -6,6 +6,7 @@ import {
   Get,
   NotFoundException,
   Param,
+  Post,
   Put,
   Query,
   Req,
@@ -15,6 +16,20 @@ import { ApiBearerAuth, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swa
 import type { AuditLog } from '@prisma/client';
 import { permissionsOf } from '@tizhi/shared';
 
+import { AdviceService } from '../advice/advice.service';
+import {
+  AdviceEntryDto,
+  AdviceEntryUpdateResponseDto,
+  AdviceVersionDetailDto,
+  AdviceVersionDto,
+  AdviceVersionListDto,
+  adviceEntryCreateSchema,
+  adviceEntryUpdateSchema,
+  adviceVersionCreateSchema,
+  parseAdviceBody,
+  toAdviceEntryDto,
+  toAdviceVersionDto,
+} from '../advice/dto/advice.dto';
 import { AccessTokenGuard } from '../auth/access-token.guard';
 import { AuthUser } from '../auth/current-user.decorator';
 import { LabelGroupsDto, LabelUpdateResponseDto, parseLabelBody } from '../scale/dto/label.dto';
@@ -75,6 +90,7 @@ export class AdminController {
     private readonly audit: AuditService,
     private readonly scale: ScaleService,
     private readonly labels: LabelService,
+    private readonly advice: AdviceService,
   ) {}
 
   @Get('me')
@@ -244,6 +260,137 @@ export class AdminController {
         bodyPartLabel: result.after.bodyPartLabel,
       },
     };
+  }
+
+  @Get('advice/versions')
+  @RequirePermission('system', 'read')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: '建议库版本列表（含 draft）' })
+  @ApiOkResponse({ type: AdviceVersionListDto })
+  async adviceVersions(): Promise<AdviceVersionListDto> {
+    const items = await this.advice.listVersions();
+    return { items: items.map(toAdviceVersionDto) };
+  }
+
+  @Get('advice/versions/:version')
+  @RequirePermission('system', 'read')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: '建议库版本明细（条目 + 食材名）' })
+  @ApiOkResponse({ type: AdviceVersionDetailDto })
+  async adviceVersion(@Param('version') version: string): Promise<AdviceVersionDetailDto> {
+    const detail = await this.advice.getVersion(version);
+    return {
+      version: detail.version,
+      status: detail.status,
+      entries: detail.entries.map(toAdviceEntryDto),
+    };
+  }
+
+  @Post('advice/versions')
+  @RequirePermission('system', 'config')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: '新建建议库版本（draft）' })
+  @ApiOkResponse({ type: AdviceVersionDto })
+  async createAdviceVersion(
+    @AuthUser() user: { userId: string },
+    @Body() body: unknown,
+    @Req() req: AdminRequest,
+  ): Promise<AdviceVersionDto> {
+    const parsed = parseAdviceBody(adviceVersionCreateSchema, body ?? {});
+    const created = await this.advice.createVersion(parsed.version, parsed.note);
+    await this.auditAdviceWrite(user.userId, req, 'advice.version.create', created.version, null, {
+      version: created.version,
+    });
+    return toAdviceVersionDto(created);
+  }
+
+  @Post('advice/entries')
+  @RequirePermission('system', 'config')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: '新建建议条目（食材必须来自白名单；写审计）' })
+  @ApiOkResponse({ type: AdviceEntryDto })
+  async createAdviceEntry(
+    @AuthUser() user: { userId: string },
+    @Body() body: unknown,
+    @Req() req: AdminRequest,
+  ): Promise<AdviceEntryDto> {
+    const parsed = parseAdviceBody(adviceEntryCreateSchema, body ?? {});
+    const created = await this.advice.createEntry({
+      ...parsed,
+      foodCodes: parsed.foodCodes ?? [],
+      suitableDimensions: parsed.suitableDimensions ?? [],
+      sortOrder: parsed.sortOrder ?? 0,
+    });
+    await this.auditAdviceWrite(
+      user.userId,
+      req,
+      'advice.entry.create',
+      created.id,
+      null,
+      toAdviceEntryDto(created),
+    );
+    return toAdviceEntryDto(created);
+  }
+
+  @Put('advice/entries/:id')
+  @RequirePermission('system', 'config')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: '修改建议条目（仅 draft 版本；写审计含前后值）' })
+  @ApiOkResponse({ type: AdviceEntryUpdateResponseDto })
+  async updateAdviceEntry(
+    @AuthUser() user: { userId: string },
+    @Param('id') id: string,
+    @Body() body: unknown,
+    @Req() req: AdminRequest,
+  ): Promise<AdviceEntryUpdateResponseDto> {
+    const parsed = parseAdviceBody(adviceEntryUpdateSchema, body ?? {});
+    const result = await this.advice.updateEntry(id, parsed);
+    const before = toAdviceEntryDto(result.before);
+    const after = toAdviceEntryDto(result.after);
+    await this.auditAdviceWrite(user.userId, req, 'advice.entry.update', id, before, after);
+    return { before, after };
+  }
+
+  @Post('advice/versions/:version/publish')
+  @RequirePermission('system', 'config')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: '发布建议库版本（计算指纹并冻结）' })
+  @ApiOkResponse({ type: AdviceVersionDto })
+  async publishAdviceVersion(
+    @AuthUser() user: { userId: string },
+    @Param('version') version: string,
+    @Req() req: AdminRequest,
+  ): Promise<AdviceVersionDto> {
+    const published = await this.advice.publish(version);
+    await this.auditAdviceWrite(user.userId, req, 'advice.version.publish', version, null, {
+      version: published.version,
+    });
+    return toAdviceVersionDto(published);
+  }
+
+  private async auditAdviceWrite(
+    actorId: string,
+    req: AdminRequest,
+    action: string,
+    resourceId: string,
+    before: unknown,
+    after: unknown,
+  ): Promise<void> {
+    const userAgent = req.headers['user-agent'];
+    await this.audit.record({
+      actorId,
+      actorRole: req.adminRole ?? null,
+      action,
+      resource: 'advice',
+      resourceId,
+      result: 'success',
+      method: req.method ?? 'POST',
+      path: req.url ?? '',
+      ip: req.ip,
+      userAgent: typeof userAgent === 'string' ? userAgent : undefined,
+      before,
+      after,
+    });
   }
 
   @Put('users/:userId/role')

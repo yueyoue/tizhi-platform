@@ -17,6 +17,11 @@ import * as runtime from '../runtime';
 import type {
   AdminMeDto,
   AdminUserListDto,
+  AdviceEntryDto,
+  AdviceEntryUpdateResponseDto,
+  AdviceVersionDetailDto,
+  AdviceVersionDto,
+  AdviceVersionListDto,
   AuditLogListDto,
   LabelGroupsDto,
   LabelUpdateResponseDto,
@@ -26,12 +31,24 @@ import type {
   ScaleVersionListDto,
 } from '../models/index';
 
+export interface AdminControllerAdviceVersionRequest {
+    version: string;
+}
+
+export interface AdminControllerPublishAdviceVersionRequest {
+    version: string;
+}
+
 export interface AdminControllerScaleVersionRequest {
     version: string;
 }
 
 export interface AdminControllerSetRoleRequest {
     userId: string;
+}
+
+export interface AdminControllerUpdateAdviceEntryRequest {
+    id: string;
 }
 
 export interface AdminControllerUpdateScaleLabelRequest {
@@ -42,6 +59,65 @@ export interface AdminControllerUpdateScaleLabelRequest {
  * 
  */
 export class AdminApi extends runtime.BaseAPI {
+
+    /**
+     * 建议库版本明细（条目 + 食材名）
+     */
+    async adminControllerAdviceVersionRaw(requestParameters: AdminControllerAdviceVersionRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<AdviceVersionDetailDto>> {
+        if (requestParameters['version'] == null) {
+            throw new runtime.RequiredError(
+                'version',
+                'Required parameter "version" was null or undefined when calling adminControllerAdviceVersion().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/admin/advice/versions/{version}`.replace(`{${"version"}}`, encodeURIComponent(String(requestParameters['version']))),
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 建议库版本明细（条目 + 食材名）
+     */
+    async adminControllerAdviceVersion(requestParameters: AdminControllerAdviceVersionRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AdviceVersionDetailDto> {
+        const response = await this.adminControllerAdviceVersionRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * 建议库版本列表（含 draft）
+     */
+    async adminControllerAdviceVersionsRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<AdviceVersionListDto>> {
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/admin/advice/versions`,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 建议库版本列表（含 draft）
+     */
+    async adminControllerAdviceVersions(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AdviceVersionListDto> {
+        const response = await this.adminControllerAdviceVersionsRaw(initOverrides);
+        return await response.value();
+    }
 
     /**
      * 审计日志查询/导出（按时间倒序，只读）
@@ -70,6 +146,58 @@ export class AdminApi extends runtime.BaseAPI {
     }
 
     /**
+     * 新建建议条目（食材必须来自白名单；写审计）
+     */
+    async adminControllerCreateAdviceEntryRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<AdviceEntryDto>> {
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/admin/advice/entries`,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 新建建议条目（食材必须来自白名单；写审计）
+     */
+    async adminControllerCreateAdviceEntry(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AdviceEntryDto> {
+        const response = await this.adminControllerCreateAdviceEntryRaw(initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * 新建建议库版本（draft）
+     */
+    async adminControllerCreateAdviceVersionRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<AdviceVersionDto>> {
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/admin/advice/versions`,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 新建建议库版本（draft）
+     */
+    async adminControllerCreateAdviceVersion(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AdviceVersionDto> {
+        const response = await this.adminControllerCreateAdviceVersionRaw(initOverrides);
+        return await response.value();
+    }
+
+    /**
      * 当前后台账号的角色与权限位（未分配角色 403）
      */
     async adminControllerMeRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<AdminMeDto>> {
@@ -92,6 +220,39 @@ export class AdminApi extends runtime.BaseAPI {
      */
     async adminControllerMe(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AdminMeDto> {
         const response = await this.adminControllerMeRaw(initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * 发布建议库版本（计算指纹并冻结）
+     */
+    async adminControllerPublishAdviceVersionRaw(requestParameters: AdminControllerPublishAdviceVersionRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<AdviceVersionDto>> {
+        if (requestParameters['version'] == null) {
+            throw new runtime.RequiredError(
+                'version',
+                'Required parameter "version" was null or undefined when calling adminControllerPublishAdviceVersion().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/admin/advice/versions/{version}/publish`.replace(`{${"version"}}`, encodeURIComponent(String(requestParameters['version']))),
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 发布建议库版本（计算指纹并冻结）
+     */
+    async adminControllerPublishAdviceVersion(requestParameters: AdminControllerPublishAdviceVersionRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AdviceVersionDto> {
+        const response = await this.adminControllerPublishAdviceVersionRaw(requestParameters, initOverrides);
         return await response.value();
     }
 
@@ -236,6 +397,39 @@ export class AdminApi extends runtime.BaseAPI {
      */
     async adminControllerSetRole(requestParameters: AdminControllerSetRoleRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<RoleAssignmentResponseDto> {
         const response = await this.adminControllerSetRoleRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * 修改建议条目（仅 draft 版本；写审计含前后值）
+     */
+    async adminControllerUpdateAdviceEntryRaw(requestParameters: AdminControllerUpdateAdviceEntryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<AdviceEntryUpdateResponseDto>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling adminControllerUpdateAdviceEntry().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/admin/advice/entries/{id}`.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id']))),
+            method: 'PUT',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 修改建议条目（仅 draft 版本；写审计含前后值）
+     */
+    async adminControllerUpdateAdviceEntry(requestParameters: AdminControllerUpdateAdviceEntryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AdviceEntryUpdateResponseDto> {
+        const response = await this.adminControllerUpdateAdviceEntryRaw(requestParameters, initOverrides);
         return await response.value();
     }
 

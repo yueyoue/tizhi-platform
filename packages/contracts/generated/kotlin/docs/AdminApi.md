@@ -4,16 +4,107 @@ All URIs are relative to *http://localhost*
 
 | Method | HTTP request | Description |
 | ------------- | ------------- | ------------- |
+| [**adminControllerAdviceVersion**](AdminApi.md#adminControllerAdviceVersion) | **GET** /v1/admin/advice/versions/{version} | 建议库版本明细（条目 + 食材名） |
+| [**adminControllerAdviceVersions**](AdminApi.md#adminControllerAdviceVersions) | **GET** /v1/admin/advice/versions | 建议库版本列表（含 draft） |
 | [**adminControllerAuditLogs**](AdminApi.md#adminControllerAuditLogs) | **GET** /v1/admin/audit-logs | 审计日志查询/导出（按时间倒序，只读） |
+| [**adminControllerCreateAdviceEntry**](AdminApi.md#adminControllerCreateAdviceEntry) | **POST** /v1/admin/advice/entries | 新建建议条目（食材必须来自白名单；写审计） |
+| [**adminControllerCreateAdviceVersion**](AdminApi.md#adminControllerCreateAdviceVersion) | **POST** /v1/admin/advice/versions | 新建建议库版本（draft） |
 | [**adminControllerMe**](AdminApi.md#adminControllerMe) | **GET** /v1/admin/me | 当前后台账号的角色与权限位（未分配角色 403） |
+| [**adminControllerPublishAdviceVersion**](AdminApi.md#adminControllerPublishAdviceVersion) | **POST** /v1/admin/advice/versions/{version}/publish | 发布建议库版本（计算指纹并冻结） |
 | [**adminControllerRoles**](AdminApi.md#adminControllerRoles) | **GET** /v1/admin/roles | 角色权限矩阵（后台菜单与权限页复用同一份） |
 | [**adminControllerScaleLabels**](AdminApi.md#adminControllerScaleLabels) | **GET** /v1/admin/scale/labels | 标签映射（按部位分组，只读） |
 | [**adminControllerScaleVersion**](AdminApi.md#adminControllerScaleVersion) | **GET** /v1/admin/scale/versions/{version} | 量表版本详情（只读，题目按 seq 升序） |
 | [**adminControllerScaleVersions**](AdminApi.md#adminControllerScaleVersions) | **GET** /v1/admin/scale/versions | 量表版本列表（只读；后台没有任何增删题/改计分的路由） |
 | [**adminControllerSetRole**](AdminApi.md#adminControllerSetRole) | **PUT** /v1/admin/users/{userId}/role | 指派/变更/撤销后台角色（写审计，含前后值） |
+| [**adminControllerUpdateAdviceEntry**](AdminApi.md#adminControllerUpdateAdviceEntry) | **PUT** /v1/admin/advice/entries/{id} | 修改建议条目（仅 draft 版本；写审计含前后值） |
 | [**adminControllerUpdateScaleLabel**](AdminApi.md#adminControllerUpdateScaleLabel) | **PUT** /v1/admin/scale/questions/{seq}/label | 更新单题标签映射（部位/短语限定枚举，写审计含前后值） |
 | [**adminControllerUsers**](AdminApi.md#adminControllerUsers) | **GET** /v1/admin/users | 用户列表（手机号服务端脱敏，不含健康内容） |
 
+
+<a id="adminControllerAdviceVersion"></a>
+# **adminControllerAdviceVersion**
+> AdviceVersionDetailDto adminControllerAdviceVersion(version)
+
+建议库版本明细（条目 + 食材名）
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = AdminApi()
+val version : kotlin.String = version_example // kotlin.String | 
+try {
+    val result : AdviceVersionDetailDto = apiInstance.adminControllerAdviceVersion(version)
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling AdminApi#adminControllerAdviceVersion")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling AdminApi#adminControllerAdviceVersion")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **version** | **kotlin.String**|  | |
+
+### Return type
+
+[**AdviceVersionDetailDto**](AdviceVersionDetailDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a id="adminControllerAdviceVersions"></a>
+# **adminControllerAdviceVersions**
+> AdviceVersionListDto adminControllerAdviceVersions()
+
+建议库版本列表（含 draft）
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = AdminApi()
+try {
+    val result : AdviceVersionListDto = apiInstance.adminControllerAdviceVersions()
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling AdminApi#adminControllerAdviceVersions")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling AdminApi#adminControllerAdviceVersions")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+This endpoint does not need any parameter.
+
+### Return type
+
+[**AdviceVersionListDto**](AdviceVersionListDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
 
 <a id="adminControllerAuditLogs"></a>
 # **adminControllerAuditLogs**
@@ -56,6 +147,88 @@ No authorization required
  - **Content-Type**: Not defined
  - **Accept**: application/json
 
+<a id="adminControllerCreateAdviceEntry"></a>
+# **adminControllerCreateAdviceEntry**
+> AdviceEntryDto adminControllerCreateAdviceEntry()
+
+新建建议条目（食材必须来自白名单；写审计）
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = AdminApi()
+try {
+    val result : AdviceEntryDto = apiInstance.adminControllerCreateAdviceEntry()
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling AdminApi#adminControllerCreateAdviceEntry")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling AdminApi#adminControllerCreateAdviceEntry")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+This endpoint does not need any parameter.
+
+### Return type
+
+[**AdviceEntryDto**](AdviceEntryDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a id="adminControllerCreateAdviceVersion"></a>
+# **adminControllerCreateAdviceVersion**
+> AdviceVersionDto adminControllerCreateAdviceVersion()
+
+新建建议库版本（draft）
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = AdminApi()
+try {
+    val result : AdviceVersionDto = apiInstance.adminControllerCreateAdviceVersion()
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling AdminApi#adminControllerCreateAdviceVersion")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling AdminApi#adminControllerCreateAdviceVersion")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+This endpoint does not need any parameter.
+
+### Return type
+
+[**AdviceVersionDto**](AdviceVersionDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
 <a id="adminControllerMe"></a>
 # **adminControllerMe**
 > AdminMeDto adminControllerMe()
@@ -87,6 +260,50 @@ This endpoint does not need any parameter.
 ### Return type
 
 [**AdminMeDto**](AdminMeDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a id="adminControllerPublishAdviceVersion"></a>
+# **adminControllerPublishAdviceVersion**
+> AdviceVersionDto adminControllerPublishAdviceVersion(version)
+
+发布建议库版本（计算指纹并冻结）
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = AdminApi()
+val version : kotlin.String = version_example // kotlin.String | 
+try {
+    val result : AdviceVersionDto = apiInstance.adminControllerPublishAdviceVersion(version)
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling AdminApi#adminControllerPublishAdviceVersion")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling AdminApi#adminControllerPublishAdviceVersion")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **version** | **kotlin.String**|  | |
+
+### Return type
+
+[**AdviceVersionDto**](AdviceVersionDto.md)
 
 ### Authorization
 
@@ -298,6 +515,50 @@ try {
 ### Return type
 
 [**RoleAssignmentResponseDto**](RoleAssignmentResponseDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a id="adminControllerUpdateAdviceEntry"></a>
+# **adminControllerUpdateAdviceEntry**
+> AdviceEntryUpdateResponseDto adminControllerUpdateAdviceEntry(id)
+
+修改建议条目（仅 draft 版本；写审计含前后值）
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = AdminApi()
+val id : kotlin.String = id_example // kotlin.String | 
+try {
+    val result : AdviceEntryUpdateResponseDto = apiInstance.adminControllerUpdateAdviceEntry(id)
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling AdminApi#adminControllerUpdateAdviceEntry")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling AdminApi#adminControllerUpdateAdviceEntry")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **id** | **kotlin.String**|  | |
+
+### Return type
+
+[**AdviceEntryUpdateResponseDto**](AdviceEntryUpdateResponseDto.md)
 
 ### Authorization
 
