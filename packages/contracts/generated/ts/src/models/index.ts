@@ -1181,6 +1181,244 @@ export interface MeResponseDto {
 /**
  * 
  * @export
+ * @interface ReportListDto
+ */
+export interface ReportListDto {
+    /**
+     * 
+     * @type {Array<ReportSnapshotDto>}
+     * @memberof ReportListDto
+     */
+    items: Array<ReportSnapshotDto>;
+    /**
+     * 总条数
+     * @type {number}
+     * @memberof ReportListDto
+     */
+    total: number;
+}
+/**
+ * 
+ * @export
+ * @interface ReportSnapshotDetailDto
+ */
+export interface ReportSnapshotDetailDto {
+    /**
+     * 快照 ID
+     * @type {string}
+     * @memberof ReportSnapshotDetailDto
+     */
+    id: string;
+    /**
+     * 评测会话 ID
+     * @type {string}
+     * @memberof ReportSnapshotDetailDto
+     */
+    assessmentSessionId: string;
+    /**
+     * 量表版本（会话锁定的版本）
+     * @type {string}
+     * @memberof ReportSnapshotDetailDto
+     */
+    scaleVersion: string;
+    /**
+     * 映射版本（量表版本 + 映射内容指纹）
+     * @type {string}
+     * @memberof ReportSnapshotDetailDto
+     */
+    mappingVersion: string;
+    /**
+     * 建议库版本
+     * @type {string}
+     * @memberof ReportSnapshotDetailDto
+     */
+    adviceVersion: string;
+    /**
+     * 模板版本
+     * @type {string}
+     * @memberof ReportSnapshotDetailDto
+     */
+    templateVersion: string;
+    /**
+     * AI 模型版本（T2.7 接入后填充）
+     * @type {string}
+     * @memberof ReportSnapshotDetailDto
+     */
+    aiModelVersion: string | null;
+    /**
+     * 提示词版本（T2.7 接入后填充）
+     * @type {string}
+     * @memberof ReportSnapshotDetailDto
+     */
+    promptVersion: string | null;
+    /**
+     * 生成时间（ISO8601）
+     * @type {string}
+     * @memberof ReportSnapshotDetailDto
+     */
+    generatedAt: string;
+    /**
+     * 落库时间（ISO8601）
+     * @type {string}
+     * @memberof ReportSnapshotDetailDto
+     */
+    createdAt: string;
+    /**
+     * 渲染后的完整 HTML 快照
+     * @type {string}
+     * @memberof ReportSnapshotDetailDto
+     */
+    html: string;
+    /**
+     * 结论副本（判定结果 + 当时命中的建议 entryCode）
+     * @type {object}
+     * @memberof ReportSnapshotDetailDto
+     */
+    conclusion: object;
+}
+/**
+ * 
+ * @export
+ * @interface ReportSnapshotDto
+ */
+export interface ReportSnapshotDto {
+    /**
+     * 快照 ID
+     * @type {string}
+     * @memberof ReportSnapshotDto
+     */
+    id: string;
+    /**
+     * 评测会话 ID
+     * @type {string}
+     * @memberof ReportSnapshotDto
+     */
+    assessmentSessionId: string;
+    /**
+     * 量表版本（会话锁定的版本）
+     * @type {string}
+     * @memberof ReportSnapshotDto
+     */
+    scaleVersion: string;
+    /**
+     * 映射版本（量表版本 + 映射内容指纹）
+     * @type {string}
+     * @memberof ReportSnapshotDto
+     */
+    mappingVersion: string;
+    /**
+     * 建议库版本
+     * @type {string}
+     * @memberof ReportSnapshotDto
+     */
+    adviceVersion: string;
+    /**
+     * 模板版本
+     * @type {string}
+     * @memberof ReportSnapshotDto
+     */
+    templateVersion: string;
+    /**
+     * AI 模型版本（T2.7 接入后填充）
+     * @type {string}
+     * @memberof ReportSnapshotDto
+     */
+    aiModelVersion: string | null;
+    /**
+     * 提示词版本（T2.7 接入后填充）
+     * @type {string}
+     * @memberof ReportSnapshotDto
+     */
+    promptVersion: string | null;
+    /**
+     * 生成时间（ISO8601）
+     * @type {string}
+     * @memberof ReportSnapshotDto
+     */
+    generatedAt: string;
+    /**
+     * 落库时间（ISO8601）
+     * @type {string}
+     * @memberof ReportSnapshotDto
+     */
+    createdAt: string;
+}
+/**
+ * 
+ * @export
+ * @interface ReportTemplateDto
+ */
+export interface ReportTemplateDto {
+    /**
+     * 模板版本
+     * @type {string}
+     * @memberof ReportTemplateDto
+     */
+    version: string;
+    /**
+     * 状态
+     * @type {string}
+     * @memberof ReportTemplateDto
+     */
+    status: ReportTemplateDtoStatusEnum;
+    /**
+     * 版式参数
+     * @type {object}
+     * @memberof ReportTemplateDto
+     */
+    layout: object;
+    /**
+     * 版式指纹（发布时计算）
+     * @type {string}
+     * @memberof ReportTemplateDto
+     */
+    checksum: string;
+    /**
+     * 备注
+     * @type {string}
+     * @memberof ReportTemplateDto
+     */
+    note: string | null;
+    /**
+     * 发布时间（ISO8601）
+     * @type {string}
+     * @memberof ReportTemplateDto
+     */
+    publishedAt: string | null;
+    /**
+     * 创建时间（ISO8601）
+     * @type {string}
+     * @memberof ReportTemplateDto
+     */
+    createdAt: string;
+}
+
+
+/**
+ * @export
+ */
+export const ReportTemplateDtoStatusEnum = {
+    Draft: 'draft',
+    Published: 'published'
+} as const;
+export type ReportTemplateDtoStatusEnum = typeof ReportTemplateDtoStatusEnum[keyof typeof ReportTemplateDtoStatusEnum];
+
+/**
+ * 
+ * @export
+ * @interface ReportTemplateListDto
+ */
+export interface ReportTemplateListDto {
+    /**
+     * 
+     * @type {Array<ReportTemplateDto>}
+     * @memberof ReportTemplateListDto
+     */
+    items: Array<ReportTemplateDto>;
+}
+/**
+ * 
+ * @export
  * @interface RevokeConsentResponseDto
  */
 export interface RevokeConsentResponseDto {

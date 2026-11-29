@@ -9,6 +9,7 @@ src/apis/AssessmentApi.ts
 src/apis/AuthApi.ts
 src/apis/ClientApi.ts
 src/apis/ConsentApi.ts
+src/apis/ReportApi.ts
 src/apis/ScaleApi.ts
 src/apis/SystemApi.ts
 src/apis/index.ts

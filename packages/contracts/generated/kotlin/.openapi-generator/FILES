@@ -41,6 +41,12 @@ docs/LabelMappingDto.md
 docs/LabelUpdateResponseDto.md
 docs/LogoutResponseDto.md
 docs/MeResponseDto.md
+docs/ReportApi.md
+docs/ReportListDto.md
+docs/ReportSnapshotDetailDto.md
+docs/ReportSnapshotDto.md
+docs/ReportTemplateDto.md
+docs/ReportTemplateListDto.md
 docs/RevokeConsentResponseDto.md
 docs/RoleAssignmentResponseDto.md
 docs/RolePolicyDto.md
@@ -67,6 +73,7 @@ src/main/kotlin/org/openapitools/client/apis/AssessmentApi.kt
 src/main/kotlin/org/openapitools/client/apis/AuthApi.kt
 src/main/kotlin/org/openapitools/client/apis/ClientApi.kt
 src/main/kotlin/org/openapitools/client/apis/ConsentApi.kt
+src/main/kotlin/org/openapitools/client/apis/ReportApi.kt
 src/main/kotlin/org/openapitools/client/apis/ScaleApi.kt
 src/main/kotlin/org/openapitools/client/apis/SystemApi.kt
 src/main/kotlin/org/openapitools/client/infrastructure/ApiAbstractions.kt
@@ -120,6 +127,11 @@ src/main/kotlin/org/openapitools/client/models/LabelMappingDto.kt
 src/main/kotlin/org/openapitools/client/models/LabelUpdateResponseDto.kt
 src/main/kotlin/org/openapitools/client/models/LogoutResponseDto.kt
 src/main/kotlin/org/openapitools/client/models/MeResponseDto.kt
+src/main/kotlin/org/openapitools/client/models/ReportListDto.kt
+src/main/kotlin/org/openapitools/client/models/ReportSnapshotDetailDto.kt
+src/main/kotlin/org/openapitools/client/models/ReportSnapshotDto.kt
+src/main/kotlin/org/openapitools/client/models/ReportTemplateDto.kt
+src/main/kotlin/org/openapitools/client/models/ReportTemplateListDto.kt
 src/main/kotlin/org/openapitools/client/models/RevokeConsentResponseDto.kt
 src/main/kotlin/org/openapitools/client/models/RoleAssignmentResponseDto.kt
 src/main/kotlin/org/openapitools/client/models/RolePolicyDto.kt

@@ -1,4 +1,11 @@
-import { AdminRole, AgreementCode, AuthProvider, BodyPart, PrismaClient } from '@prisma/client';
+import {
+  AdminRole,
+  AgreementCode,
+  AuthProvider,
+  BodyPart,
+  Prisma,
+  PrismaClient,
+} from '@prisma/client';
 import { ADVICE_LIBRARY_CODE } from '@tizhi/shared';
 
 import { computeAdviceChecksum } from '../../src/modules/advice/advice.service';
@@ -274,7 +281,7 @@ async function ensureReportTemplate(): Promise<string> {
       code: REPORT_TEMPLATE_CODE,
       version,
       status: 'published',
-      layout,
+      layout: layout as Prisma.InputJsonValue,
       checksum: computeTemplateChecksum(layout),
       note: '默认报告模板 v1：只含版式参数；合规必填元素由渲染器硬编码',
       publishedAt: new Date('2026-11-29T00:00:00.000Z'),

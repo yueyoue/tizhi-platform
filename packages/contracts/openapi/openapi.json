@@ -835,6 +835,130 @@
         ]
       }
     },
+    "/v1/admin/report-templates": {
+      "get": {
+        "operationId": "AdminController_reportTemplates",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportTemplateListDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "报告模板版本列表（含 draft，只读）",
+        "tags": [
+          "admin"
+        ]
+      },
+      "post": {
+        "operationId": "AdminController_createReportTemplate",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportTemplateDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "新建报告模板（draft；layout 只允许版式字段）",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/report-templates/{version}": {
+      "get": {
+        "operationId": "AdminController_reportTemplate",
+        "parameters": [
+          {
+            "name": "version",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportTemplateDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "报告模板版本明细（版式参数 + 版式指纹）",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/report-templates/{version}/publish": {
+      "post": {
+        "operationId": "AdminController_publishReportTemplate",
+        "parameters": [
+          {
+            "name": "version",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportTemplateDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "发布报告模板（计算版式指纹并冻结）",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
     "/v1/scale/current": {
       "get": {
         "operationId": "ScaleController_current",
@@ -983,6 +1107,172 @@
         "summary": "食材白名单目录（《既是食品又是中药材的物质目录》）",
         "tags": [
           "advice"
+        ]
+      }
+    },
+    "/v1/assessments/{id}/report": {
+      "post": {
+        "operationId": "ReportController_create",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportSnapshotDetailDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "渲染并落报告快照（会话须已提交；同模板重复请求幂等）",
+        "tags": [
+          "report"
+        ]
+      },
+      "get": {
+        "operationId": "ReportController_latest",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "format",
+            "required": false,
+            "in": "query",
+            "description": "html = 直接返回 text/html",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportSnapshotDetailDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "会话最新报告（默认 JSON；format=html 直接给 WebView）",
+        "tags": [
+          "report"
+        ]
+      }
+    },
+    "/v1/reports": {
+      "get": {
+        "operationId": "ReportController_list",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "默认 20，最大 100",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "offset",
+            "required": false,
+            "in": "query",
+            "description": "默认 0",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportListDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "本人历史报告列表（只返回元信息，不含 HTML）",
+        "tags": [
+          "report"
+        ]
+      }
+    },
+    "/v1/reports/{snapshotId}": {
+      "get": {
+        "operationId": "ReportController_detail",
+        "parameters": [
+          {
+            "name": "snapshotId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "format",
+            "required": false,
+            "in": "query",
+            "description": "html = 直接返回 text/html",
+            "schema": {}
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportSnapshotDetailDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "单条报告快照（本人；历史快照只读）",
+        "tags": [
+          "report"
         ]
       }
     },
@@ -2413,6 +2703,69 @@
           "role"
         ]
       },
+      "ReportTemplateDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "string",
+            "description": "模板版本",
+            "example": "1"
+          },
+          "status": {
+            "type": "string",
+            "description": "状态",
+            "enum": [
+              "draft",
+              "published"
+            ]
+          },
+          "layout": {
+            "type": "object",
+            "description": "版式参数"
+          },
+          "checksum": {
+            "type": "string",
+            "description": "版式指纹（发布时计算）"
+          },
+          "note": {
+            "type": "string",
+            "description": "备注",
+            "nullable": true
+          },
+          "publishedAt": {
+            "type": "string",
+            "description": "发布时间（ISO8601）",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "创建时间（ISO8601）"
+          }
+        },
+        "required": [
+          "version",
+          "status",
+          "layout",
+          "checksum",
+          "note",
+          "publishedAt",
+          "createdAt"
+        ]
+      },
+      "ReportTemplateListDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReportTemplateDto"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
       "AdvicePartitionDto": {
         "type": "object",
         "properties": {
@@ -2476,6 +2829,161 @@
         },
         "required": [
           "items"
+        ]
+      },
+      "ReportSnapshotDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "快照 ID"
+          },
+          "assessmentSessionId": {
+            "type": "string",
+            "description": "评测会话 ID"
+          },
+          "scaleVersion": {
+            "type": "string",
+            "description": "量表版本（会话锁定的版本）",
+            "example": "0.1.0"
+          },
+          "mappingVersion": {
+            "type": "string",
+            "description": "映射版本（量表版本 + 映射内容指纹）",
+            "example": "0.1.0-1a2b3c4d5e6f"
+          },
+          "adviceVersion": {
+            "type": "string",
+            "description": "建议库版本",
+            "example": "0.1.0"
+          },
+          "templateVersion": {
+            "type": "string",
+            "description": "模板版本",
+            "example": "1"
+          },
+          "aiModelVersion": {
+            "type": "string",
+            "description": "AI 模型版本（T2.7 接入后填充）",
+            "nullable": true
+          },
+          "promptVersion": {
+            "type": "string",
+            "description": "提示词版本（T2.7 接入后填充）",
+            "nullable": true
+          },
+          "generatedAt": {
+            "type": "string",
+            "description": "生成时间（ISO8601）"
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "落库时间（ISO8601）"
+          },
+          "html": {
+            "type": "string",
+            "description": "渲染后的完整 HTML 快照"
+          },
+          "conclusion": {
+            "type": "object",
+            "description": "结论副本（判定结果 + 当时命中的建议 entryCode）"
+          }
+        },
+        "required": [
+          "id",
+          "assessmentSessionId",
+          "scaleVersion",
+          "mappingVersion",
+          "adviceVersion",
+          "templateVersion",
+          "aiModelVersion",
+          "promptVersion",
+          "generatedAt",
+          "createdAt",
+          "html",
+          "conclusion"
+        ]
+      },
+      "ReportSnapshotDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "快照 ID"
+          },
+          "assessmentSessionId": {
+            "type": "string",
+            "description": "评测会话 ID"
+          },
+          "scaleVersion": {
+            "type": "string",
+            "description": "量表版本（会话锁定的版本）",
+            "example": "0.1.0"
+          },
+          "mappingVersion": {
+            "type": "string",
+            "description": "映射版本（量表版本 + 映射内容指纹）",
+            "example": "0.1.0-1a2b3c4d5e6f"
+          },
+          "adviceVersion": {
+            "type": "string",
+            "description": "建议库版本",
+            "example": "0.1.0"
+          },
+          "templateVersion": {
+            "type": "string",
+            "description": "模板版本",
+            "example": "1"
+          },
+          "aiModelVersion": {
+            "type": "string",
+            "description": "AI 模型版本（T2.7 接入后填充）",
+            "nullable": true
+          },
+          "promptVersion": {
+            "type": "string",
+            "description": "提示词版本（T2.7 接入后填充）",
+            "nullable": true
+          },
+          "generatedAt": {
+            "type": "string",
+            "description": "生成时间（ISO8601）"
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "落库时间（ISO8601）"
+          }
+        },
+        "required": [
+          "id",
+          "assessmentSessionId",
+          "scaleVersion",
+          "mappingVersion",
+          "adviceVersion",
+          "templateVersion",
+          "aiModelVersion",
+          "promptVersion",
+          "generatedAt",
+          "createdAt"
+        ]
+      },
+      "ReportListDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReportSnapshotDto"
+            }
+          },
+          "total": {
+            "type": "number",
+            "description": "总条数"
+          }
+        },
+        "required": [
+          "items",
+          "total"
         ]
       },
       "AssessmentSessionDto": {

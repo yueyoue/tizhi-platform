@@ -54,8 +54,12 @@ All URIs are relative to *http://localhost*
 | *AdminApi* | [**adminControllerAuditLogs**](docs/AdminApi.md#admincontrollerauditlogs) | **GET** /v1/admin/audit-logs | 审计日志查询/导出（按时间倒序，只读） |
 | *AdminApi* | [**adminControllerCreateAdviceEntry**](docs/AdminApi.md#admincontrollercreateadviceentry) | **POST** /v1/admin/advice/entries | 新建建议条目（食材必须来自白名单；写审计） |
 | *AdminApi* | [**adminControllerCreateAdviceVersion**](docs/AdminApi.md#admincontrollercreateadviceversion) | **POST** /v1/admin/advice/versions | 新建建议库版本（draft） |
+| *AdminApi* | [**adminControllerCreateReportTemplate**](docs/AdminApi.md#admincontrollercreatereporttemplate) | **POST** /v1/admin/report-templates | 新建报告模板（draft；layout 只允许版式字段） |
 | *AdminApi* | [**adminControllerMe**](docs/AdminApi.md#admincontrollerme) | **GET** /v1/admin/me | 当前后台账号的角色与权限位（未分配角色 403） |
 | *AdminApi* | [**adminControllerPublishAdviceVersion**](docs/AdminApi.md#admincontrollerpublishadviceversion) | **POST** /v1/admin/advice/versions/{version}/publish | 发布建议库版本（计算指纹并冻结） |
+| *AdminApi* | [**adminControllerPublishReportTemplate**](docs/AdminApi.md#admincontrollerpublishreporttemplate) | **POST** /v1/admin/report-templates/{version}/publish | 发布报告模板（计算版式指纹并冻结） |
+| *AdminApi* | [**adminControllerReportTemplate**](docs/AdminApi.md#admincontrollerreporttemplate) | **GET** /v1/admin/report-templates/{version} | 报告模板版本明细（版式参数 + 版式指纹） |
+| *AdminApi* | [**adminControllerReportTemplates**](docs/AdminApi.md#admincontrollerreporttemplates) | **GET** /v1/admin/report-templates | 报告模板版本列表（含 draft，只读） |
 | *AdminApi* | [**adminControllerRoles**](docs/AdminApi.md#admincontrollerroles) | **GET** /v1/admin/roles | 角色权限矩阵（后台菜单与权限页复用同一份） |
 | *AdminApi* | [**adminControllerScaleLabels**](docs/AdminApi.md#admincontrollerscalelabels) | **GET** /v1/admin/scale/labels | 标签映射（按部位分组，只读） |
 | *AdminApi* | [**adminControllerScaleVersion**](docs/AdminApi.md#admincontrollerscaleversion) | **GET** /v1/admin/scale/versions/{version} | 量表版本详情（只读，题目按 seq 升序） |
@@ -81,6 +85,10 @@ All URIs are relative to *http://localhost*
 | *ConsentApi* | [**consentControllerGrant**](docs/ConsentApi.md#consentcontrollergrant) | **POST** /v1/consents/grant | 授予同意（健康数据必须单独提交，不得与其他协议打包） |
 | *ConsentApi* | [**consentControllerRevoke**](docs/ConsentApi.md#consentcontrollerrevoke) | **POST** /v1/consents/revoke | 撤回同意（只置撤回时间，历史留痕不删除） |
 | *ConsentApi* | [**consentControllerStatus**](docs/ConsentApi.md#consentcontrollerstatus) | **GET** /v1/consents/status | 当前用户各协议的同意状态 |
+| *ReportApi* | [**reportControllerCreate**](docs/ReportApi.md#reportcontrollercreate) | **POST** /v1/assessments/{id}/report | 渲染并落报告快照（会话须已提交；同模板重复请求幂等） |
+| *ReportApi* | [**reportControllerDetail**](docs/ReportApi.md#reportcontrollerdetail) | **GET** /v1/reports/{snapshotId} | 单条报告快照（本人；历史快照只读） |
+| *ReportApi* | [**reportControllerLatest**](docs/ReportApi.md#reportcontrollerlatest) | **GET** /v1/assessments/{id}/report | 会话最新报告（默认 JSON；format=html 直接给 WebView） |
+| *ReportApi* | [**reportControllerList**](docs/ReportApi.md#reportcontrollerlist) | **GET** /v1/reports | 本人历史报告列表（只返回元信息，不含 HTML） |
 | *ScaleApi* | [**scaleControllerCurrent**](docs/ScaleApi.md#scalecontrollercurrent) | **GET** /v1/scale/current | 当前生效量表（27 题结构 + 5 级选项） |
 | *ScaleApi* | [**scaleControllerLabelGroups**](docs/ScaleApi.md#scalecontrollerlabelgroups) | **GET** /v1/scale/labels | 标签映射（按部位分组，每部位最多 3 个，超出折叠） |
 | *ScaleApi* | [**scaleControllerVersion**](docs/ScaleApi.md#scalecontrollerversion) | **GET** /v1/scale/versions/{version} | 指定版本量表详情（题目按 seq 升序） |
@@ -125,6 +133,11 @@ All URIs are relative to *http://localhost*
  - [org.openapitools.client.models.LabelUpdateResponseDto](docs/LabelUpdateResponseDto.md)
  - [org.openapitools.client.models.LogoutResponseDto](docs/LogoutResponseDto.md)
  - [org.openapitools.client.models.MeResponseDto](docs/MeResponseDto.md)
+ - [org.openapitools.client.models.ReportListDto](docs/ReportListDto.md)
+ - [org.openapitools.client.models.ReportSnapshotDetailDto](docs/ReportSnapshotDetailDto.md)
+ - [org.openapitools.client.models.ReportSnapshotDto](docs/ReportSnapshotDto.md)
+ - [org.openapitools.client.models.ReportTemplateDto](docs/ReportTemplateDto.md)
+ - [org.openapitools.client.models.ReportTemplateListDto](docs/ReportTemplateListDto.md)
  - [org.openapitools.client.models.RevokeConsentResponseDto](docs/RevokeConsentResponseDto.md)
  - [org.openapitools.client.models.RoleAssignmentResponseDto](docs/RoleAssignmentResponseDto.md)
  - [org.openapitools.client.models.RolePolicyDto](docs/RolePolicyDto.md)

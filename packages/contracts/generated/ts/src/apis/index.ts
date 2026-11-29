@@ -7,5 +7,6 @@ export * from './AssessmentApi';
 export * from './AuthApi';
 export * from './ClientApi';
 export * from './ConsentApi';
+export * from './ReportApi';
 export * from './ScaleApi';
 export * from './SystemApi';

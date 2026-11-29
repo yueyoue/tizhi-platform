@@ -9,8 +9,12 @@ All URIs are relative to *http://localhost*
 | [**adminControllerAuditLogs**](AdminApi.md#adminControllerAuditLogs) | **GET** /v1/admin/audit-logs | 审计日志查询/导出（按时间倒序，只读） |
 | [**adminControllerCreateAdviceEntry**](AdminApi.md#adminControllerCreateAdviceEntry) | **POST** /v1/admin/advice/entries | 新建建议条目（食材必须来自白名单；写审计） |
 | [**adminControllerCreateAdviceVersion**](AdminApi.md#adminControllerCreateAdviceVersion) | **POST** /v1/admin/advice/versions | 新建建议库版本（draft） |
+| [**adminControllerCreateReportTemplate**](AdminApi.md#adminControllerCreateReportTemplate) | **POST** /v1/admin/report-templates | 新建报告模板（draft；layout 只允许版式字段） |
 | [**adminControllerMe**](AdminApi.md#adminControllerMe) | **GET** /v1/admin/me | 当前后台账号的角色与权限位（未分配角色 403） |
 | [**adminControllerPublishAdviceVersion**](AdminApi.md#adminControllerPublishAdviceVersion) | **POST** /v1/admin/advice/versions/{version}/publish | 发布建议库版本（计算指纹并冻结） |
+| [**adminControllerPublishReportTemplate**](AdminApi.md#adminControllerPublishReportTemplate) | **POST** /v1/admin/report-templates/{version}/publish | 发布报告模板（计算版式指纹并冻结） |
+| [**adminControllerReportTemplate**](AdminApi.md#adminControllerReportTemplate) | **GET** /v1/admin/report-templates/{version} | 报告模板版本明细（版式参数 + 版式指纹） |
+| [**adminControllerReportTemplates**](AdminApi.md#adminControllerReportTemplates) | **GET** /v1/admin/report-templates | 报告模板版本列表（含 draft，只读） |
 | [**adminControllerRoles**](AdminApi.md#adminControllerRoles) | **GET** /v1/admin/roles | 角色权限矩阵（后台菜单与权限页复用同一份） |
 | [**adminControllerScaleLabels**](AdminApi.md#adminControllerScaleLabels) | **GET** /v1/admin/scale/labels | 标签映射（按部位分组，只读） |
 | [**adminControllerScaleVersion**](AdminApi.md#adminControllerScaleVersion) | **GET** /v1/admin/scale/versions/{version} | 量表版本详情（只读，题目按 seq 升序） |
@@ -229,6 +233,47 @@ No authorization required
  - **Content-Type**: Not defined
  - **Accept**: application/json
 
+<a id="adminControllerCreateReportTemplate"></a>
+# **adminControllerCreateReportTemplate**
+> ReportTemplateDto adminControllerCreateReportTemplate()
+
+新建报告模板（draft；layout 只允许版式字段）
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = AdminApi()
+try {
+    val result : ReportTemplateDto = apiInstance.adminControllerCreateReportTemplate()
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling AdminApi#adminControllerCreateReportTemplate")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling AdminApi#adminControllerCreateReportTemplate")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+This endpoint does not need any parameter.
+
+### Return type
+
+[**ReportTemplateDto**](ReportTemplateDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
 <a id="adminControllerMe"></a>
 # **adminControllerMe**
 > AdminMeDto adminControllerMe()
@@ -304,6 +349,135 @@ try {
 ### Return type
 
 [**AdviceVersionDto**](AdviceVersionDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a id="adminControllerPublishReportTemplate"></a>
+# **adminControllerPublishReportTemplate**
+> ReportTemplateDto adminControllerPublishReportTemplate(version)
+
+发布报告模板（计算版式指纹并冻结）
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = AdminApi()
+val version : kotlin.String = version_example // kotlin.String | 
+try {
+    val result : ReportTemplateDto = apiInstance.adminControllerPublishReportTemplate(version)
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling AdminApi#adminControllerPublishReportTemplate")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling AdminApi#adminControllerPublishReportTemplate")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **version** | **kotlin.String**|  | |
+
+### Return type
+
+[**ReportTemplateDto**](ReportTemplateDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a id="adminControllerReportTemplate"></a>
+# **adminControllerReportTemplate**
+> ReportTemplateDto adminControllerReportTemplate(version)
+
+报告模板版本明细（版式参数 + 版式指纹）
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = AdminApi()
+val version : kotlin.String = version_example // kotlin.String | 
+try {
+    val result : ReportTemplateDto = apiInstance.adminControllerReportTemplate(version)
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling AdminApi#adminControllerReportTemplate")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling AdminApi#adminControllerReportTemplate")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **version** | **kotlin.String**|  | |
+
+### Return type
+
+[**ReportTemplateDto**](ReportTemplateDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a id="adminControllerReportTemplates"></a>
+# **adminControllerReportTemplates**
+> ReportTemplateListDto adminControllerReportTemplates()
+
+报告模板版本列表（含 draft，只读）
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = AdminApi()
+try {
+    val result : ReportTemplateListDto = apiInstance.adminControllerReportTemplates()
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling AdminApi#adminControllerReportTemplates")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling AdminApi#adminControllerReportTemplates")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+This endpoint does not need any parameter.
+
+### Return type
+
+[**ReportTemplateListDto**](ReportTemplateListDto.md)
 
 ### Authorization
 
