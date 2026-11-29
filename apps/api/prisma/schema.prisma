@@ -101,7 +101,6 @@ model AgreementVersion {
   requiresSeparateConsent Boolean         @map("requires_separate_consent")
   effectiveAt             DateTime        @map("effective_at")
   createdAt               DateTime        @default(now()) @map("created_at")
-  consents                ConsentRecord[]
 
   @@unique([code, version])
   @@index([code, effectiveAt])
