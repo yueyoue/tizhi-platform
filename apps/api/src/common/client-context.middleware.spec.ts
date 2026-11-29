@@ -1,7 +1,7 @@
 import { clientContextMiddleware, RequestWithClient } from './client-context.middleware';
 
 function run(headers: Record<string, unknown>): string | undefined {
-  const req = { headers, client: undefined } as RequestWithClient;
+  const req = { headers, client: undefined } as unknown as RequestWithClient;
   let called = false;
   clientContextMiddleware(req, {}, () => {
     called = true;
