@@ -18,7 +18,9 @@ export async function createApp(): Promise<INestApplication> {
   app.setGlobalPrefix('v1');
 
   // x-client 端上下文（§2.5-4）
-  app.use(clientContextMiddleware as unknown as (req: unknown, res: unknown, next: () => void) => void);
+  app.use(
+    clientContextMiddleware as unknown as (req: unknown, res: unknown, next: () => void) => void,
+  );
 
   await app.init();
   return app;

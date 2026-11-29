@@ -13,3 +13,15 @@ trim_trailing_whitespace = false
 
 [*.{kt,kts}]
 indent_size = 4
+# ktlint（T0.8 质量门）：初版宽松，后续逐步收紧
+ktlint_code_style = intellij_idea
+ktlint_standard_function-naming = disabled
+ktlint_standard_class-naming = disabled
+ktlint_standard_max-line-length = disabled
+ktlint_standard_indent = disabled
+ktlint_standard_function-signature = disabled
+ktlint_standard_trailing-comma-on-call-site = disabled
+ktlint_standard_trailing-comma-on-declaration-site = disabled
+ktlint_standard_comment-wrapping = disabled
+ktlint_standard_comment-spacing = disabled
+ktlint_standard_string-template-indent = disabled
