@@ -5,6 +5,7 @@ import { HttpExceptionFilter } from './common/http-exception.filter';
 import { JsonLogger } from './common/json-logger';
 import { AccountModule } from './modules/account/account.module';
 import { AdminModule } from './modules/admin/admin.module';
+import { AdviceModule } from './modules/advice/advice.module';
 import { AssessmentModule } from './modules/assessment/assessment.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { CapabilitiesModule } from './modules/capabilities/capabilities.module';
@@ -22,6 +23,7 @@ import { ScaleModule } from './modules/scale/scale.module';
     AdminModule,
     ScaleModule,
     AssessmentModule,
+    AdviceModule,
   ],
   providers: [JsonLogger, { provide: APP_FILTER, useClass: HttpExceptionFilter }],
 })

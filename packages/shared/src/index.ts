@@ -17,6 +17,9 @@ export * from './scoring';
 // 标签映射枚举（T2.3，需求 §4.1.5）：身体部位与每部位标签上限
 export * from './labels';
 
+// 建议条目库枚举（T2.5，需求 §4.1.10）：四分区、限额、食材白名单目录标识
+export * from './advice';
+
 /** 统一错误码（错误体 code 字段取值） */
 export const ErrorCodes = {
   VALIDATION_ERROR: 'VALIDATION_ERROR',
