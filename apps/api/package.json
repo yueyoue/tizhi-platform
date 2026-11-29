@@ -5,9 +5,10 @@
   "description": "业务 API（NestJS + TypeScript strict）",
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
-    "lint": "eslint src test prisma",
+    "lint": "eslint src test prisma scripts",
     "test": "jest",
     "start": "node dist/main.js",
+    "gen:openapi": "ts-node scripts/generate-openapi.ts",
     "db:migrate": "prisma migrate deploy",
     "db:seed": "prisma db seed"
   },
@@ -18,6 +19,7 @@
     "@nestjs/common": "^11.0.0",
     "@nestjs/core": "^11.0.0",
     "@nestjs/platform-express": "^11.0.0",
+    "@nestjs/swagger": "^11.0.0",
     "@prisma/client": "^6.2.0",
     "@tizhi/shared": "workspace:*",
     "pino": "^9.5.0",

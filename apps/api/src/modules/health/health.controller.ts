@@ -1,9 +1,15 @@
 import { Controller, Get } from '@nestjs/common';
+import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
+import { HealthResponseDto } from './dto/health-response.dto';
+
+@ApiTags('system')
 @Controller('health')
 export class HealthController {
   @Get()
-  check(): { status: string; timestamp: string } {
+  @ApiOperation({ summary: '健康检查' })
+  @ApiOkResponse({ type: HealthResponseDto })
+  check(): HealthResponseDto {
     return { status: 'ok', timestamp: new Date().toISOString() };
   }
 }
