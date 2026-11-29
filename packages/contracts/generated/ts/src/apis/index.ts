@@ -2,6 +2,7 @@
 /* eslint-disable */
 export * from './AccountApi';
 export * from './AdminApi';
+export * from './AdviceApi';
 export * from './AssessmentApi';
 export * from './AuthApi';
 export * from './ClientApi';

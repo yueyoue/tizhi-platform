@@ -612,6 +612,193 @@
         ]
       }
     },
+    "/v1/admin/advice/versions": {
+      "get": {
+        "operationId": "AdminController_adviceVersions",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdviceVersionListDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "建议库版本列表（含 draft）",
+        "tags": [
+          "admin"
+        ]
+      },
+      "post": {
+        "operationId": "AdminController_createAdviceVersion",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdviceVersionDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "新建建议库版本（draft）",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/advice/versions/{version}": {
+      "get": {
+        "operationId": "AdminController_adviceVersion",
+        "parameters": [
+          {
+            "name": "version",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdviceVersionDetailDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "建议库版本明细（条目 + 食材名）",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/advice/entries": {
+      "post": {
+        "operationId": "AdminController_createAdviceEntry",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdviceEntryDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "新建建议条目（食材必须来自白名单；写审计）",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/advice/entries/{id}": {
+      "put": {
+        "operationId": "AdminController_updateAdviceEntry",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdviceEntryUpdateResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "修改建议条目（仅 draft 版本；写审计含前后值）",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/advice/versions/{version}/publish": {
+      "post": {
+        "operationId": "AdminController_publishAdviceVersion",
+        "parameters": [
+          {
+            "name": "version",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdviceVersionDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "发布建议库版本（计算指纹并冻结）",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
     "/v1/admin/users/{userId}/role": {
       "put": {
         "operationId": "AdminController_setRole",
@@ -742,6 +929,60 @@
         "summary": "标签映射（按部位分组，每部位最多 3 个，超出折叠）",
         "tags": [
           "scale"
+        ]
+      }
+    },
+    "/v1/advice/current": {
+      "get": {
+        "operationId": "AdviceController_current",
+        "parameters": [
+          {
+            "name": "dimension",
+            "required": false,
+            "in": "query",
+            "description": "optional 体质维度，过滤通用+适配条目",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdviceLibraryDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "当前建议库（四分区固定顺序）",
+        "tags": [
+          "advice"
+        ]
+      }
+    },
+    "/v1/advice/foods": {
+      "get": {
+        "operationId": "AdviceController_foods",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FoodListDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "食材白名单目录（《既是食品又是中药材的物质目录》）",
+        "tags": [
+          "advice"
         ]
       }
     },
@@ -1965,6 +2206,195 @@
           "after"
         ]
       },
+      "AdviceVersionDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "string",
+            "description": "版本号"
+          },
+          "status": {
+            "type": "string",
+            "description": "状态",
+            "enum": [
+              "draft",
+              "published"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "description": "备注",
+            "nullable": true
+          },
+          "entryCount": {
+            "type": "number",
+            "description": "条目数",
+            "example": 8
+          },
+          "publishedAt": {
+            "type": "string",
+            "description": "发布时间（ISO8601）",
+            "nullable": true
+          }
+        },
+        "required": [
+          "version",
+          "status",
+          "note",
+          "entryCount",
+          "publishedAt"
+        ]
+      },
+      "AdviceVersionListDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdviceVersionDto"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "FoodDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "白名单 code",
+            "example": "yam"
+          },
+          "name": {
+            "type": "string",
+            "description": "食材通用名（不含品牌）",
+            "example": "山药"
+          },
+          "category": {
+            "type": "string",
+            "description": "目录分类",
+            "nullable": true,
+            "example": "药食同源"
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "category"
+        ]
+      },
+      "AdviceEntryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "条目内部 ID"
+          },
+          "entryCode": {
+            "type": "string",
+            "description": "可读稳定 code（AI 白名单校验用）",
+            "example": "diet_qixu_01"
+          },
+          "partition": {
+            "type": "string",
+            "description": "分区",
+            "enum": [
+              "diet",
+              "routine",
+              "exercise",
+              "emotion"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "description": "短标题",
+            "example": "可适量选择山药莲子"
+          },
+          "body": {
+            "type": "string",
+            "description": "建议正文（无品牌/链接/剂量）"
+          },
+          "foods": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FoodDto"
+            }
+          },
+          "suitableDimensions": {
+            "description": "适用体质（空数组 = 通用）",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "sortOrder": {
+            "type": "number",
+            "description": "同分区排序",
+            "example": 0
+          }
+        },
+        "required": [
+          "id",
+          "entryCode",
+          "partition",
+          "title",
+          "body",
+          "foods",
+          "suitableDimensions",
+          "sortOrder"
+        ]
+      },
+      "AdviceVersionDetailDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "string",
+            "description": "版本号"
+          },
+          "status": {
+            "type": "string",
+            "description": "状态",
+            "enum": [
+              "draft",
+              "published"
+            ]
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdviceEntryDto"
+            }
+          }
+        },
+        "required": [
+          "version",
+          "status",
+          "entries"
+        ]
+      },
+      "AdviceEntryUpdateResponseDto": {
+        "type": "object",
+        "properties": {
+          "before": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AdviceEntryDto"
+              }
+            ]
+          },
+          "after": {
+            "$ref": "#/components/schemas/AdviceEntryDto"
+          }
+        },
+        "required": [
+          "before",
+          "after"
+        ]
+      },
       "RoleAssignmentResponseDto": {
         "type": "object",
         "properties": {
@@ -1981,6 +2411,71 @@
         "required": [
           "userId",
           "role"
+        ]
+      },
+      "AdvicePartitionDto": {
+        "type": "object",
+        "properties": {
+          "partition": {
+            "type": "string",
+            "description": "分区",
+            "enum": [
+              "diet",
+              "routine",
+              "exercise",
+              "emotion"
+            ]
+          },
+          "label": {
+            "type": "string",
+            "description": "分区中文名",
+            "example": "饮食建议"
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdviceEntryDto"
+            }
+          }
+        },
+        "required": [
+          "partition",
+          "label",
+          "entries"
+        ]
+      },
+      "AdviceLibraryDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "string",
+            "description": "建议库版本",
+            "example": "0.1.0"
+          },
+          "partitions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdvicePartitionDto"
+            }
+          }
+        },
+        "required": [
+          "version",
+          "partitions"
+        ]
+      },
+      "FoodListDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FoodDto"
+            }
+          }
+        },
+        "required": [
+          "items"
         ]
       },
       "AssessmentSessionDto": {
