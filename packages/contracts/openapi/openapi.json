@@ -97,7 +97,78 @@
             }
           }
         },
-        "summary": "短信验证码登录（AuthProvider.verify(凭证) → userId）",
+        "summary": "短信验证码登录（AuthProvider.verify(凭证) → userId + 会话令牌）",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/v1/auth/token/refresh": {
+      "post": {
+        "operationId": "AuthController_refresh",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenPairDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "刷新令牌（设备绑定；refresh 轮换）",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/v1/auth/logout": {
+      "post": {
+        "operationId": "AuthController_logout",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LogoutResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "登出：撤销会话，旧 access / refresh 一律失效",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/v1/auth/me": {
+      "get": {
+        "operationId": "AuthController_me",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "当前登录用户（演示 access 校验；撤销后旧 token 失效）",
         "tags": [
           "auth"
         ]
@@ -195,13 +266,80 @@
       "SmsLoginResponseDto": {
         "type": "object",
         "properties": {
+          "accessToken": {
+            "type": "string",
+            "description": "访问令牌（Bearer）"
+          },
+          "refreshToken": {
+            "type": "string",
+            "description": "刷新令牌（仅存哈希；设备绑定）"
+          },
+          "expiresIn": {
+            "type": "number",
+            "description": "access token 有效期（秒）"
+          },
           "userId": {
             "type": "string",
             "description": "内部用户 ID（user_id，非手机号）"
           }
         },
         "required": [
+          "accessToken",
+          "refreshToken",
+          "expiresIn",
           "userId"
+        ]
+      },
+      "TokenPairDto": {
+        "type": "object",
+        "properties": {
+          "accessToken": {
+            "type": "string",
+            "description": "访问令牌（Bearer）"
+          },
+          "refreshToken": {
+            "type": "string",
+            "description": "刷新令牌（仅存哈希；设备绑定）"
+          },
+          "expiresIn": {
+            "type": "number",
+            "description": "access token 有效期（秒）"
+          }
+        },
+        "required": [
+          "accessToken",
+          "refreshToken",
+          "expiresIn"
+        ]
+      },
+      "LogoutResponseDto": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "description": "是否已撤销会话",
+            "example": true
+          }
+        },
+        "required": [
+          "ok"
+        ]
+      },
+      "MeResponseDto": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "description": "内部用户 ID"
+          },
+          "sessionId": {
+            "type": "string",
+            "description": "会话 ID"
+          }
+        },
+        "required": [
+          "userId",
+          "sessionId"
         ]
       }
     }

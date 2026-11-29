@@ -26,6 +26,7 @@ model User {
   updatedAt  DateTime   @updatedAt
   deletedAt  DateTime?  @map("deleted_at")
   identities Identity[]
+  sessions   Session[]
 
   @@map("users")
 }
@@ -43,6 +44,21 @@ model Identity {
   @@unique([provider, externalId])
   @@index([userId])
   @@map("identity")
+}
+
+/// 登录会话（T1.2）：refresh 凭证只存哈希；设备绑定 + 撤销（登出）
+model Session {
+  id               String    @id @default(cuid())
+  userId           String    @map("user_id")
+  deviceId         String    @map("device_id")
+  refreshTokenHash String    @map("refresh_token_hash")
+  createdAt        DateTime  @default(now())
+  expiresAt        DateTime  @map("expires_at")
+  revokedAt        DateTime? @map("revoked_at")
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("sessions")
 }
 
 /// 短信验证码（本地生成落库；SmsProvider 只负责送达）

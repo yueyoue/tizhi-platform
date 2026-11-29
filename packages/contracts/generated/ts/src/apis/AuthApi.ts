@@ -15,14 +15,95 @@
 
 import * as runtime from '../runtime';
 import type {
+  LogoutResponseDto,
+  MeResponseDto,
   SendSmsResponseDto,
   SmsLoginResponseDto,
+  TokenPairDto,
 } from '../models/index';
 
 /**
  * 
  */
 export class AuthApi extends runtime.BaseAPI {
+
+    /**
+     * 登出：撤销会话，旧 access / refresh 一律失效
+     */
+    async authControllerLogoutRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<LogoutResponseDto>> {
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/auth/logout`,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 登出：撤销会话，旧 access / refresh 一律失效
+     */
+    async authControllerLogout(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<LogoutResponseDto> {
+        const response = await this.authControllerLogoutRaw(initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * 当前登录用户（演示 access 校验；撤销后旧 token 失效）
+     */
+    async authControllerMeRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<MeResponseDto>> {
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/auth/me`,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 当前登录用户（演示 access 校验；撤销后旧 token 失效）
+     */
+    async authControllerMe(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<MeResponseDto> {
+        const response = await this.authControllerMeRaw(initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * 刷新令牌（设备绑定；refresh 轮换）
+     */
+    async authControllerRefreshRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<TokenPairDto>> {
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/auth/token/refresh`,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 刷新令牌（设备绑定；refresh 轮换）
+     */
+    async authControllerRefresh(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<TokenPairDto> {
+        const response = await this.authControllerRefreshRaw(initOverrides);
+        return await response.value();
+    }
 
     /**
      * 发送登录验证码（60s 频控 + 单日上限）
@@ -51,7 +132,7 @@ export class AuthApi extends runtime.BaseAPI {
     }
 
     /**
-     * 短信验证码登录（AuthProvider.verify(凭证) → userId）
+     * 短信验证码登录（AuthProvider.verify(凭证) → userId + 会话令牌）
      */
     async authControllerSmsLoginRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<SmsLoginResponseDto>> {
         const queryParameters: any = {};
@@ -69,7 +150,7 @@ export class AuthApi extends runtime.BaseAPI {
     }
 
     /**
-     * 短信验证码登录（AuthProvider.verify(凭证) → userId）
+     * 短信验证码登录（AuthProvider.verify(凭证) → userId + 会话令牌）
      */
     async authControllerSmsLogin(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<SmsLoginResponseDto> {
         const response = await this.authControllerSmsLoginRaw(initOverrides);
