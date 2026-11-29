@@ -38,7 +38,7 @@ import kotlinx.coroutines.launch
  * 缺项不可提交。判定与结果页不在这里——结果页在 T2.10 用 H5 + WebView 呈现。
  */
 @Composable
-fun AssessmentScreen(api: AssessmentApi? = null) {
+fun AssessmentScreen(api: AssessmentApi? = null, onSubmitted: (String) -> Unit = {}) {
     // 默认实现只建一次：若把 MockAssessmentApi() 写在默认参数里，每次重组都会换实例并重开会话
     val assessmentApi = remember(api) { api ?: MockAssessmentApi() }
     var state by remember { mutableStateOf<AssessmentUiState?>(null) }
@@ -68,8 +68,11 @@ fun AssessmentScreen(api: AssessmentApi? = null) {
                     runCatching {
                         assessmentApi.saveAnswers(submitting.sessionId, submitting.answers)
                         assessmentApi.submit(submitting.sessionId)
-                    }.onSuccess { result -> state = submitting.submitted(result) }
-                        .onFailure { error -> state = submitting.failed(error.message ?: "提交失败") }
+                    }.onSuccess { result ->
+                        state = submitting.submitted(result)
+                        // T2.10：提交后进结果页（H5 + WebView）
+                        onSubmitted(result.sessionId)
+                    }.onFailure { error -> state = submitting.failed(error.message ?: "提交失败") }
                 }
             },
         )

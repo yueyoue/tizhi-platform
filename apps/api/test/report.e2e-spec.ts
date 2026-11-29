@@ -163,6 +163,26 @@ describe('报告渲染与快照（T2.6 验收）', () => {
     expect(html).not.toMatch(/https?:\/\//i);
     expect(html).not.toContain('<details');
     expect(firstSnapshot.conclusion.adviceEntryCodes.length).toBeGreaterThan(0);
+
+    // T2.10 结果页：§4.1.8 四分法标题 + §4.1.9 ⑥ 作答回看（均常驻正文，不可折叠）
+    expect(html).toContain('体质倾向：');
+    expect(html).toContain('我的作答');
+    expect(html).toMatch(/<ol class="answers-list">/);
+    const answersBlock = html.slice(html.indexOf('我的作答'));
+    expect((answersBlock.match(/<li>/g) ?? []).length).toBe(27);
+    expect(answersBlock).toContain('（3 分）');
+    expect(answersBlock).not.toContain('<details');
+  });
+
+  it('结果页标签来自映射配置：HTML 标签与 /v1/scale/labels 文案一致', async () => {
+    const groups = await request(app.getHttpServer()).get('/v1/scale/labels').expect(200);
+    const labelTexts = (groups.body.groups as Array<{ items: Array<{ labelText: string }> }>)
+      .flatMap((group) => group.items.map((item) => item.labelText))
+      .filter((text) => text.length > 0);
+    expect(labelTexts.length).toBeGreaterThan(0);
+    for (const labelText of labelTexts) {
+      expect(firstSnapshot.html).toContain(labelText);
+    }
   });
 
   it('同会话同模板重复生成 → 同一快照（幂等，不重复渲染）', async () => {

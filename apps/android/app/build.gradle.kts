@@ -11,9 +11,11 @@ android {
     defaultConfig {
         applicationId = "com.tizhi.app"
         minSdk = 26
-        targetSdk = 35
+targetSdk = 35
         versionCode = 1
         versionName = "0.1.0"
+        // 结果页 H5（T2.10）：模拟器用 10.0.2.2 访问宿主 API；真机联调时改成局域网地址
+        buildConfigField("String", "API_BASE_URL", "\"http://10.0.2.2:3000\"")
     }
 
     buildTypes {
@@ -31,8 +33,9 @@ android {
         jvmTarget = "17"
     }
 
-    buildFeatures {
+buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
@@ -41,6 +44,7 @@ dependencies {
     implementation(project(":core:design"))
     implementation(project(":core:network"))
     implementation(project(":feature:assessment"))
+    implementation(project(":feature:result"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
