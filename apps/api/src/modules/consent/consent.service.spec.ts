@@ -26,6 +26,9 @@ interface ConsentRow {
 
 const BASE_TIME = new Date('2026-11-29T00:00:00.000Z');
 
+/** Prisma/PG 枚举的声明顺序（排序依据，非字母序） */
+const CODE_ORDER: AgreementCode[] = ['privacy_policy', 'user_agreement', 'health_data'];
+
 function agreement(code: AgreementCode, version: string, effectiveAt = BASE_TIME): AgreementRow {
   return {
     code,
@@ -41,12 +44,13 @@ function makePrisma(agreements: AgreementRow[]): { prisma: PrismaService; record
   const records: ConsentRow[] = [];
   const fake = {
     agreementVersion: {
-      // 与真实查询一致：按 code 升序、effectiveAt 降序（同一协议最新版本在前）
+      // 与真实查询一致：按枚举声明顺序、effectiveAt 降序（同一协议最新版本在前）
+      // 注意 PG 枚举按声明顺序排序，不是字母序（health_data 在最后）
       findMany: jest.fn(async () =>
         [...agreements].sort((a, b) =>
           a.code === b.code
             ? b.effectiveAt.getTime() - a.effectiveAt.getTime()
-            : a.code.localeCompare(b.code),
+            : CODE_ORDER.indexOf(a.code) - CODE_ORDER.indexOf(b.code),
         ),
       ),
     },
