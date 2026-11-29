@@ -44,6 +44,3 @@ src/main/kotlin/org/openapitools/client/models/MeResponseDto.kt
 src/main/kotlin/org/openapitools/client/models/SendSmsResponseDto.kt
 src/main/kotlin/org/openapitools/client/models/SmsLoginResponseDto.kt
 src/main/kotlin/org/openapitools/client/models/TokenPairDto.kt
-src/test/kotlin/org/openapitools/client/models/LogoutResponseDtoTest.kt
-src/test/kotlin/org/openapitools/client/models/MeResponseDtoTest.kt
-src/test/kotlin/org/openapitools/client/models/TokenPairDtoTest.kt
