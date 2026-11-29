@@ -1,0 +1,35 @@
+# deps & build outputs
+node_modules/
+dist/
+build/
+out/
+coverage/
+.turbo/
+*.tsbuildinfo
+
+# logs
+*.log
+npm-debug.log*
+
+# env & secrets（仓库只放 .env.example）
+.env
+.env.*
+!.env.example
+
+# ide / os
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# android
+*.apk
+*.aab
+local.properties
+.gradle/
+.cxx/
+captures/
+
+# test artifacts
+test-results/
+playwright-report/
