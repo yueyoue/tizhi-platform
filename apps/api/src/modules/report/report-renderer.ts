@@ -55,16 +55,17 @@ export function computeTemplateChecksum(layout: ReportLayout): string {
 
 /** 区块顺序：模板只决定「谁在前」，未列出的区块按声明序补在后面（不能被隐藏） */
 export function normalizeSectionOrder(order?: readonly string[]): ReportSection[] {
-  const picked = new Set<ReportSection>();
+  const ordered: ReportSection[] = [];
   for (const item of order ?? []) {
-    if ((REPORT_SECTIONS as readonly string[]).includes(item)) {
-      picked.add(item as ReportSection);
+    if (!(REPORT_SECTIONS as readonly string[]).includes(item)) {
+      continue;
+    }
+    const section = item as ReportSection;
+    if (!ordered.includes(section)) {
+      ordered.push(section);
     }
   }
-  return [
-    ...REPORT_SECTIONS.filter((section) => picked.has(section)),
-    ...REPORT_SECTIONS.filter((section) => !picked.has(section)),
-  ];
+  return [...ordered, ...REPORT_SECTIONS.filter((section) => !ordered.includes(section))];
 }
 
 export function escapeHtml(value: string): string {
