@@ -29,6 +29,8 @@ import org.openapitools.client.models.AdviceVersionListDto
 import org.openapitools.client.models.AuditLogListDto
 import org.openapitools.client.models.LabelGroupsDto
 import org.openapitools.client.models.LabelUpdateResponseDto
+import org.openapitools.client.models.ReportTemplateDto
+import org.openapitools.client.models.ReportTemplateListDto
 import org.openapitools.client.models.RoleAssignmentResponseDto
 import org.openapitools.client.models.RolesResponseDto
 import org.openapitools.client.models.ScaleVersionDetailDto
@@ -402,6 +404,74 @@ class AdminApi(basePath: kotlin.String = defaultBasePath, client: Call.Factory =
     }
 
     /**
+     * 新建报告模板（draft；layout 只允许版式字段）
+     * 
+     * @return ReportTemplateDto
+     * @throws IllegalStateException If the request is not correctly configured
+     * @throws IOException Rethrows the OkHttp execute method exception
+     * @throws UnsupportedOperationException If the API returns an informational or redirection response
+     * @throws ClientException If the API returns a client error response
+     * @throws ServerException If the API returns a server error response
+     */
+    @Suppress("UNCHECKED_CAST")
+    @Throws(IllegalStateException::class, IOException::class, UnsupportedOperationException::class, ClientException::class, ServerException::class)
+    fun adminControllerCreateReportTemplate() : ReportTemplateDto {
+        val localVarResponse = adminControllerCreateReportTemplateWithHttpInfo()
+
+        return when (localVarResponse.responseType) {
+            ResponseType.Success -> (localVarResponse as Success<*>).data as ReportTemplateDto
+            ResponseType.Informational -> throw UnsupportedOperationException("Client does not support Informational responses.")
+            ResponseType.Redirection -> throw UnsupportedOperationException("Client does not support Redirection responses.")
+            ResponseType.ClientError -> {
+                val localVarError = localVarResponse as ClientError<*>
+                throw ClientException("Client error : ${localVarError.statusCode} ${localVarError.message.orEmpty()}", localVarError.statusCode, localVarResponse)
+            }
+            ResponseType.ServerError -> {
+                val localVarError = localVarResponse as ServerError<*>
+                throw ServerException("Server error : ${localVarError.statusCode} ${localVarError.message.orEmpty()} ${localVarError.body}", localVarError.statusCode, localVarResponse)
+            }
+        }
+    }
+
+    /**
+     * 新建报告模板（draft；layout 只允许版式字段）
+     * 
+     * @return ApiResponse<ReportTemplateDto?>
+     * @throws IllegalStateException If the request is not correctly configured
+     * @throws IOException Rethrows the OkHttp execute method exception
+     */
+    @Suppress("UNCHECKED_CAST")
+    @Throws(IllegalStateException::class, IOException::class)
+    fun adminControllerCreateReportTemplateWithHttpInfo() : ApiResponse<ReportTemplateDto?> {
+        val localVariableConfig = adminControllerCreateReportTemplateRequestConfig()
+
+        return request<Unit, ReportTemplateDto>(
+            localVariableConfig
+        )
+    }
+
+    /**
+     * To obtain the request config of the operation adminControllerCreateReportTemplate
+     *
+     * @return RequestConfig
+     */
+    fun adminControllerCreateReportTemplateRequestConfig() : RequestConfig<Unit> {
+        val localVariableBody = null
+        val localVariableQuery: MultiValueMap = mutableMapOf()
+        val localVariableHeaders: MutableMap<String, String> = mutableMapOf()
+        localVariableHeaders["Accept"] = "application/json"
+
+        return RequestConfig(
+            method = RequestMethod.POST,
+            path = "/v1/admin/report-templates",
+            query = localVariableQuery,
+            headers = localVariableHeaders,
+            requiresAuthentication = false,
+            body = localVariableBody
+        )
+    }
+
+    /**
      * 当前后台账号的角色与权限位（未分配角色 403）
      * 
      * @return AdminMeDto
@@ -533,6 +603,216 @@ class AdminApi(basePath: kotlin.String = defaultBasePath, client: Call.Factory =
         return RequestConfig(
             method = RequestMethod.POST,
             path = "/v1/admin/advice/versions/{version}/publish".replace("{"+"version"+"}", encodeURIComponent(version.toString())),
+            query = localVariableQuery,
+            headers = localVariableHeaders,
+            requiresAuthentication = false,
+            body = localVariableBody
+        )
+    }
+
+    /**
+     * 发布报告模板（计算版式指纹并冻结）
+     * 
+     * @param version 
+     * @return ReportTemplateDto
+     * @throws IllegalStateException If the request is not correctly configured
+     * @throws IOException Rethrows the OkHttp execute method exception
+     * @throws UnsupportedOperationException If the API returns an informational or redirection response
+     * @throws ClientException If the API returns a client error response
+     * @throws ServerException If the API returns a server error response
+     */
+    @Suppress("UNCHECKED_CAST")
+    @Throws(IllegalStateException::class, IOException::class, UnsupportedOperationException::class, ClientException::class, ServerException::class)
+    fun adminControllerPublishReportTemplate(version: kotlin.String) : ReportTemplateDto {
+        val localVarResponse = adminControllerPublishReportTemplateWithHttpInfo(version = version)
+
+        return when (localVarResponse.responseType) {
+            ResponseType.Success -> (localVarResponse as Success<*>).data as ReportTemplateDto
+            ResponseType.Informational -> throw UnsupportedOperationException("Client does not support Informational responses.")
+            ResponseType.Redirection -> throw UnsupportedOperationException("Client does not support Redirection responses.")
+            ResponseType.ClientError -> {
+                val localVarError = localVarResponse as ClientError<*>
+                throw ClientException("Client error : ${localVarError.statusCode} ${localVarError.message.orEmpty()}", localVarError.statusCode, localVarResponse)
+            }
+            ResponseType.ServerError -> {
+                val localVarError = localVarResponse as ServerError<*>
+                throw ServerException("Server error : ${localVarError.statusCode} ${localVarError.message.orEmpty()} ${localVarError.body}", localVarError.statusCode, localVarResponse)
+            }
+        }
+    }
+
+    /**
+     * 发布报告模板（计算版式指纹并冻结）
+     * 
+     * @param version 
+     * @return ApiResponse<ReportTemplateDto?>
+     * @throws IllegalStateException If the request is not correctly configured
+     * @throws IOException Rethrows the OkHttp execute method exception
+     */
+    @Suppress("UNCHECKED_CAST")
+    @Throws(IllegalStateException::class, IOException::class)
+    fun adminControllerPublishReportTemplateWithHttpInfo(version: kotlin.String) : ApiResponse<ReportTemplateDto?> {
+        val localVariableConfig = adminControllerPublishReportTemplateRequestConfig(version = version)
+
+        return request<Unit, ReportTemplateDto>(
+            localVariableConfig
+        )
+    }
+
+    /**
+     * To obtain the request config of the operation adminControllerPublishReportTemplate
+     *
+     * @param version 
+     * @return RequestConfig
+     */
+    fun adminControllerPublishReportTemplateRequestConfig(version: kotlin.String) : RequestConfig<Unit> {
+        val localVariableBody = null
+        val localVariableQuery: MultiValueMap = mutableMapOf()
+        val localVariableHeaders: MutableMap<String, String> = mutableMapOf()
+        localVariableHeaders["Accept"] = "application/json"
+
+        return RequestConfig(
+            method = RequestMethod.POST,
+            path = "/v1/admin/report-templates/{version}/publish".replace("{"+"version"+"}", encodeURIComponent(version.toString())),
+            query = localVariableQuery,
+            headers = localVariableHeaders,
+            requiresAuthentication = false,
+            body = localVariableBody
+        )
+    }
+
+    /**
+     * 报告模板版本明细（版式参数 + 版式指纹）
+     * 
+     * @param version 
+     * @return ReportTemplateDto
+     * @throws IllegalStateException If the request is not correctly configured
+     * @throws IOException Rethrows the OkHttp execute method exception
+     * @throws UnsupportedOperationException If the API returns an informational or redirection response
+     * @throws ClientException If the API returns a client error response
+     * @throws ServerException If the API returns a server error response
+     */
+    @Suppress("UNCHECKED_CAST")
+    @Throws(IllegalStateException::class, IOException::class, UnsupportedOperationException::class, ClientException::class, ServerException::class)
+    fun adminControllerReportTemplate(version: kotlin.String) : ReportTemplateDto {
+        val localVarResponse = adminControllerReportTemplateWithHttpInfo(version = version)
+
+        return when (localVarResponse.responseType) {
+            ResponseType.Success -> (localVarResponse as Success<*>).data as ReportTemplateDto
+            ResponseType.Informational -> throw UnsupportedOperationException("Client does not support Informational responses.")
+            ResponseType.Redirection -> throw UnsupportedOperationException("Client does not support Redirection responses.")
+            ResponseType.ClientError -> {
+                val localVarError = localVarResponse as ClientError<*>
+                throw ClientException("Client error : ${localVarError.statusCode} ${localVarError.message.orEmpty()}", localVarError.statusCode, localVarResponse)
+            }
+            ResponseType.ServerError -> {
+                val localVarError = localVarResponse as ServerError<*>
+                throw ServerException("Server error : ${localVarError.statusCode} ${localVarError.message.orEmpty()} ${localVarError.body}", localVarError.statusCode, localVarResponse)
+            }
+        }
+    }
+
+    /**
+     * 报告模板版本明细（版式参数 + 版式指纹）
+     * 
+     * @param version 
+     * @return ApiResponse<ReportTemplateDto?>
+     * @throws IllegalStateException If the request is not correctly configured
+     * @throws IOException Rethrows the OkHttp execute method exception
+     */
+    @Suppress("UNCHECKED_CAST")
+    @Throws(IllegalStateException::class, IOException::class)
+    fun adminControllerReportTemplateWithHttpInfo(version: kotlin.String) : ApiResponse<ReportTemplateDto?> {
+        val localVariableConfig = adminControllerReportTemplateRequestConfig(version = version)
+
+        return request<Unit, ReportTemplateDto>(
+            localVariableConfig
+        )
+    }
+
+    /**
+     * To obtain the request config of the operation adminControllerReportTemplate
+     *
+     * @param version 
+     * @return RequestConfig
+     */
+    fun adminControllerReportTemplateRequestConfig(version: kotlin.String) : RequestConfig<Unit> {
+        val localVariableBody = null
+        val localVariableQuery: MultiValueMap = mutableMapOf()
+        val localVariableHeaders: MutableMap<String, String> = mutableMapOf()
+        localVariableHeaders["Accept"] = "application/json"
+
+        return RequestConfig(
+            method = RequestMethod.GET,
+            path = "/v1/admin/report-templates/{version}".replace("{"+"version"+"}", encodeURIComponent(version.toString())),
+            query = localVariableQuery,
+            headers = localVariableHeaders,
+            requiresAuthentication = false,
+            body = localVariableBody
+        )
+    }
+
+    /**
+     * 报告模板版本列表（含 draft，只读）
+     * 
+     * @return ReportTemplateListDto
+     * @throws IllegalStateException If the request is not correctly configured
+     * @throws IOException Rethrows the OkHttp execute method exception
+     * @throws UnsupportedOperationException If the API returns an informational or redirection response
+     * @throws ClientException If the API returns a client error response
+     * @throws ServerException If the API returns a server error response
+     */
+    @Suppress("UNCHECKED_CAST")
+    @Throws(IllegalStateException::class, IOException::class, UnsupportedOperationException::class, ClientException::class, ServerException::class)
+    fun adminControllerReportTemplates() : ReportTemplateListDto {
+        val localVarResponse = adminControllerReportTemplatesWithHttpInfo()
+
+        return when (localVarResponse.responseType) {
+            ResponseType.Success -> (localVarResponse as Success<*>).data as ReportTemplateListDto
+            ResponseType.Informational -> throw UnsupportedOperationException("Client does not support Informational responses.")
+            ResponseType.Redirection -> throw UnsupportedOperationException("Client does not support Redirection responses.")
+            ResponseType.ClientError -> {
+                val localVarError = localVarResponse as ClientError<*>
+                throw ClientException("Client error : ${localVarError.statusCode} ${localVarError.message.orEmpty()}", localVarError.statusCode, localVarResponse)
+            }
+            ResponseType.ServerError -> {
+                val localVarError = localVarResponse as ServerError<*>
+                throw ServerException("Server error : ${localVarError.statusCode} ${localVarError.message.orEmpty()} ${localVarError.body}", localVarError.statusCode, localVarResponse)
+            }
+        }
+    }
+
+    /**
+     * 报告模板版本列表（含 draft，只读）
+     * 
+     * @return ApiResponse<ReportTemplateListDto?>
+     * @throws IllegalStateException If the request is not correctly configured
+     * @throws IOException Rethrows the OkHttp execute method exception
+     */
+    @Suppress("UNCHECKED_CAST")
+    @Throws(IllegalStateException::class, IOException::class)
+    fun adminControllerReportTemplatesWithHttpInfo() : ApiResponse<ReportTemplateListDto?> {
+        val localVariableConfig = adminControllerReportTemplatesRequestConfig()
+
+        return request<Unit, ReportTemplateListDto>(
+            localVariableConfig
+        )
+    }
+
+    /**
+     * To obtain the request config of the operation adminControllerReportTemplates
+     *
+     * @return RequestConfig
+     */
+    fun adminControllerReportTemplatesRequestConfig() : RequestConfig<Unit> {
+        val localVariableBody = null
+        val localVariableQuery: MultiValueMap = mutableMapOf()
+        val localVariableHeaders: MutableMap<String, String> = mutableMapOf()
+        localVariableHeaders["Accept"] = "application/json"
+
+        return RequestConfig(
+            method = RequestMethod.GET,
+            path = "/v1/admin/report-templates",
             query = localVariableQuery,
             headers = localVariableHeaders,
             requiresAuthentication = false,

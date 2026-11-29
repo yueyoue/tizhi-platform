@@ -1,7 +1,19 @@
-import { AdminRole, AgreementCode, AuthProvider, BodyPart, PrismaClient } from '@prisma/client';
+import {
+  AdminRole,
+  AgreementCode,
+  AuthProvider,
+  BodyPart,
+  Prisma,
+  PrismaClient,
+} from '@prisma/client';
 import { ADVICE_LIBRARY_CODE } from '@tizhi/shared';
 
 import { computeAdviceChecksum } from '../../src/modules/advice/advice.service';
+import {
+  computeTemplateChecksum,
+  type ReportLayout,
+} from '../../src/modules/report/report-renderer';
+import { REPORT_TEMPLATE_CODE } from '../../src/modules/report/report.service';
 import {
   computeScaleChecksum,
   PLACEHOLDER_VERSION,
@@ -248,6 +260,37 @@ async function ensureAdviceLibrary(): Promise<{ version: string; entries: number
 }
 
 /**
+ * 报告模板（T2.6）：默认模板 v1（浅色、区块声明序）。
+ * 版式参数之外的一切（AI 标识/标准依据/非诊断/生成时间/AI 分工）由渲染器硬编码，模板改不了。
+ */
+async function ensureReportTemplate(): Promise<string> {
+  const version = '1';
+  const existing = await prisma.reportTemplate.findUnique({
+    where: { code_version: { code: REPORT_TEMPLATE_CODE, version } },
+  });
+  if (existing) {
+    return version;
+  }
+  const layout: ReportLayout = {
+    theme: 'light',
+    showBasicInfo: true,
+    showHistoryEntry: true,
+  };
+  await prisma.reportTemplate.create({
+    data: {
+      code: REPORT_TEMPLATE_CODE,
+      version,
+      status: 'published',
+      layout: layout as Prisma.InputJsonValue,
+      checksum: computeTemplateChecksum(layout),
+      note: '默认报告模板 v1：只含版式参数；合规必填元素由渲染器硬编码',
+      publishedAt: new Date('2026-11-29T00:00:00.000Z'),
+    },
+  });
+  return version;
+}
+
+/**
  * seed 框架入口（演示数据，非生产数据）。
  * 演示账号模型解耦（§2.5-1）：同一 user 挂 phone 与 wxmini 两个 identity。
  */
@@ -302,10 +345,12 @@ async function main(): Promise<void> {
   const scaleVersion = await ensurePlaceholderScale();
   const labelCount = await ensureLabelMappings(scaleVersion);
   const adviceLib = await ensureAdviceLibrary();
+  const templateVersion = await ensureReportTemplate();
 
   console.log(
     `seed ok: user=${user.id} agreements=${agreementSeeds.length} admin=system_admin ` +
-      `scale=${scaleVersion} labels=${labelCount} advice=${adviceLib.version}(${adviceLib.entries})`,
+      `scale=${scaleVersion} labels=${labelCount} advice=${adviceLib.version}(${adviceLib.entries}) ` +
+      `reportTemplate=${templateVersion}`,
   );
 }
 

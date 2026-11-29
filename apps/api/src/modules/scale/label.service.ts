@@ -87,9 +87,11 @@ export class LabelService {
     return new Map(phrases.map((phrase) => [phrase.code, phrase.text]));
   }
 
-  /** 当前版本的映射（按题序升序，未分组） */
-  async listMappings(): Promise<LabelMappingView[]> {
-    const versionId = await this.currentVersionId();
+  /**
+   * 指定量表版本的映射（按题序升序，未分组）。
+   * 报告快照按会话锁定的版本取，不能用「当前版本」——否则历史会话会读到新映射（A6）。
+   */
+  async listMappingsByVersion(versionId: string): Promise<LabelMappingView[]> {
     const [rows, phraseText] = await Promise.all([
       this.prisma.questionLabelMapping.findMany({
         where: { versionId },
@@ -100,9 +102,14 @@ export class LabelService {
     return rows.map((row) => toMapping(row, phraseText));
   }
 
+  /** 当前版本的映射（按题序升序，未分组） */
+  async listMappings(): Promise<LabelMappingView[]> {
+    return this.listMappingsByVersion(await this.currentVersionId());
+  }
+
   /** 按部位分组（部位顺序固定为 BODY_PARTS 声明序，组内按题序，最多 3 个） */
-  async listGrouped(): Promise<LabelGroupView[]> {
-    const mappings = await this.listMappings();
+  async listGroupedForVersion(versionId: string): Promise<LabelGroupView[]> {
+    const mappings = await this.listMappingsByVersion(versionId);
     return BODY_PARTS.map((bodyPart) => {
       const items = mappings.filter((item) => item.bodyPart === bodyPart);
       return {
@@ -118,6 +125,10 @@ export class LabelService {
         })),
       };
     }).filter((group) => group.total > 0);
+  }
+
+  async listGrouped(): Promise<LabelGroupView[]> {
+    return this.listGroupedForVersion(await this.currentVersionId());
   }
 
   /** 更新单题映射：部位必须在枚举内、短语必须在库内（否则 400）；题序必须存在（否则 404） */

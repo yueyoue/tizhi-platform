@@ -39,6 +39,14 @@ import {
   toScaleDetailDto,
   toScaleVersionDto,
 } from '../scale/dto/scale.dto';
+import {
+  ReportTemplateDto,
+  ReportTemplateListDto,
+  parseReportBody,
+  reportTemplateCreateSchema,
+  toReportTemplateDto,
+} from '../report/dto/report.dto';
+import { ReportService } from '../report/report.service';
 import { LabelService } from '../scale/label.service';
 import { ScaleService } from '../scale/scale.service';
 import { AdminService } from './admin.service';
@@ -91,6 +99,7 @@ export class AdminController {
     private readonly scale: ScaleService,
     private readonly labels: LabelService,
     private readonly advice: AdviceService,
+    private readonly reports: ReportService,
   ) {}
 
   @Get('me')
@@ -425,5 +434,86 @@ export class AdminController {
     });
 
     return { userId: targetUserId, role: saved ? saved.role : null };
+  }
+
+  @Get('report-templates')
+  @RequirePermission('system', 'read')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: '报告模板版本列表（含 draft，只读）' })
+  @ApiOkResponse({ type: ReportTemplateListDto })
+  async reportTemplates(): Promise<ReportTemplateListDto> {
+    const items = await this.reports.listTemplates();
+    return { items: items.map(toReportTemplateDto) };
+  }
+
+  @Get('report-templates/:version')
+  @RequirePermission('system', 'read')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: '报告模板版本明细（版式参数 + 版式指纹）' })
+  @ApiOkResponse({ type: ReportTemplateDto })
+  async reportTemplate(@Param('version') version: string): Promise<ReportTemplateDto> {
+    return toReportTemplateDto(await this.reports.getTemplate(version));
+  }
+
+  @Post('report-templates')
+  @RequirePermission('system', 'config')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: '新建报告模板（draft；layout 只允许版式字段）' })
+  @ApiOkResponse({ type: ReportTemplateDto })
+  async createReportTemplate(
+    @AuthUser() user: { userId: string },
+    @Body() body: unknown,
+    @Req() req: AdminRequest,
+  ): Promise<ReportTemplateDto> {
+    const parsed = parseReportBody(reportTemplateCreateSchema, body ?? {});
+    const created = await this.reports.createTemplate(parsed.version, parsed.layout, parsed.note);
+    await this.auditReportWrite(user.userId, req, 'report.template.create', created.version, null, {
+      version: created.version,
+      checksum: created.checksum,
+    });
+    return toReportTemplateDto(created);
+  }
+
+  @Post('report-templates/:version/publish')
+  @RequirePermission('system', 'config')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: '发布报告模板（计算版式指纹并冻结）' })
+  @ApiOkResponse({ type: ReportTemplateDto })
+  async publishReportTemplate(
+    @AuthUser() user: { userId: string },
+    @Param('version') version: string,
+    @Req() req: AdminRequest,
+  ): Promise<ReportTemplateDto> {
+    const published = await this.reports.publishTemplate(version);
+    await this.auditReportWrite(user.userId, req, 'report.template.publish', version, null, {
+      version: published.version,
+      checksum: published.checksum,
+    });
+    return toReportTemplateDto(published);
+  }
+
+  private async auditReportWrite(
+    actorId: string,
+    req: AdminRequest,
+    action: string,
+    resourceId: string,
+    before: unknown,
+    after: unknown,
+  ): Promise<void> {
+    const userAgent = req.headers['user-agent'];
+    await this.audit.record({
+      actorId,
+      actorRole: req.adminRole ?? null,
+      action,
+      resource: 'report',
+      resourceId,
+      result: 'success',
+      method: req.method ?? 'POST',
+      path: req.url ?? '',
+      ip: req.ip,
+      userAgent: typeof userAgent === 'string' ? userAgent : undefined,
+      before,
+      after,
+    });
   }
 }

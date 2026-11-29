@@ -25,6 +25,8 @@ import type {
   AuditLogListDto,
   LabelGroupsDto,
   LabelUpdateResponseDto,
+  ReportTemplateDto,
+  ReportTemplateListDto,
   RoleAssignmentResponseDto,
   RolesResponseDto,
   ScaleVersionDetailDto,
@@ -36,6 +38,14 @@ export interface AdminControllerAdviceVersionRequest {
 }
 
 export interface AdminControllerPublishAdviceVersionRequest {
+    version: string;
+}
+
+export interface AdminControllerPublishReportTemplateRequest {
+    version: string;
+}
+
+export interface AdminControllerReportTemplateRequest {
     version: string;
 }
 
@@ -198,6 +208,32 @@ export class AdminApi extends runtime.BaseAPI {
     }
 
     /**
+     * 新建报告模板（draft；layout 只允许版式字段）
+     */
+    async adminControllerCreateReportTemplateRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ReportTemplateDto>> {
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/admin/report-templates`,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 新建报告模板（draft；layout 只允许版式字段）
+     */
+    async adminControllerCreateReportTemplate(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ReportTemplateDto> {
+        const response = await this.adminControllerCreateReportTemplateRaw(initOverrides);
+        return await response.value();
+    }
+
+    /**
      * 当前后台账号的角色与权限位（未分配角色 403）
      */
     async adminControllerMeRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<AdminMeDto>> {
@@ -253,6 +289,98 @@ export class AdminApi extends runtime.BaseAPI {
      */
     async adminControllerPublishAdviceVersion(requestParameters: AdminControllerPublishAdviceVersionRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AdviceVersionDto> {
         const response = await this.adminControllerPublishAdviceVersionRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * 发布报告模板（计算版式指纹并冻结）
+     */
+    async adminControllerPublishReportTemplateRaw(requestParameters: AdminControllerPublishReportTemplateRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ReportTemplateDto>> {
+        if (requestParameters['version'] == null) {
+            throw new runtime.RequiredError(
+                'version',
+                'Required parameter "version" was null or undefined when calling adminControllerPublishReportTemplate().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/admin/report-templates/{version}/publish`.replace(`{${"version"}}`, encodeURIComponent(String(requestParameters['version']))),
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 发布报告模板（计算版式指纹并冻结）
+     */
+    async adminControllerPublishReportTemplate(requestParameters: AdminControllerPublishReportTemplateRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ReportTemplateDto> {
+        const response = await this.adminControllerPublishReportTemplateRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * 报告模板版本明细（版式参数 + 版式指纹）
+     */
+    async adminControllerReportTemplateRaw(requestParameters: AdminControllerReportTemplateRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ReportTemplateDto>> {
+        if (requestParameters['version'] == null) {
+            throw new runtime.RequiredError(
+                'version',
+                'Required parameter "version" was null or undefined when calling adminControllerReportTemplate().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/admin/report-templates/{version}`.replace(`{${"version"}}`, encodeURIComponent(String(requestParameters['version']))),
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 报告模板版本明细（版式参数 + 版式指纹）
+     */
+    async adminControllerReportTemplate(requestParameters: AdminControllerReportTemplateRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ReportTemplateDto> {
+        const response = await this.adminControllerReportTemplateRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * 报告模板版本列表（含 draft，只读）
+     */
+    async adminControllerReportTemplatesRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ReportTemplateListDto>> {
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/admin/report-templates`,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 报告模板版本列表（含 draft，只读）
+     */
+    async adminControllerReportTemplates(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ReportTemplateListDto> {
+        const response = await this.adminControllerReportTemplatesRaw(initOverrides);
         return await response.value();
     }
 

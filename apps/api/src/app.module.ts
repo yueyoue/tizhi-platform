@@ -11,6 +11,7 @@ import { AuthModule } from './modules/auth/auth.module';
 import { CapabilitiesModule } from './modules/capabilities/capabilities.module';
 import { ConsentModule } from './modules/consent/consent.module';
 import { HealthModule } from './modules/health/health.module';
+import { ReportModule } from './modules/report/report.module';
 import { ScaleModule } from './modules/scale/scale.module';
 
 @Module({
@@ -24,6 +25,7 @@ import { ScaleModule } from './modules/scale/scale.module';
     ScaleModule,
     AssessmentModule,
     AdviceModule,
+    ReportModule,
   ],
   providers: [JsonLogger, { provide: APP_FILTER, useClass: HttpExceptionFilter }],
 })
