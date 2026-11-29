@@ -744,6 +744,177 @@
           "scale"
         ]
       }
+    },
+    "/v1/assessments": {
+      "post": {
+        "operationId": "AssessmentController_create",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssessmentSessionDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "创建评测会话（锁定当前量表版本）",
+        "tags": [
+          "assessment"
+        ]
+      }
+    },
+    "/v1/assessments/{id}": {
+      "get": {
+        "operationId": "AssessmentController_detail",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssessmentSessionDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "会话详情（含已作答与进度）",
+        "tags": [
+          "assessment"
+        ]
+      }
+    },
+    "/v1/assessments/{id}/answers": {
+      "put": {
+        "operationId": "AssessmentController_saveAnswers",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssessmentSessionDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "分屏保存作答（按题序合并；已提交 409）",
+        "tags": [
+          "assessment"
+        ]
+      }
+    },
+    "/v1/assessments/{id}/submit": {
+      "post": {
+        "operationId": "AssessmentController_submit",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssessmentResultDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "提交并判定（缺项 400；重复提交返回同一结果）",
+        "tags": [
+          "assessment"
+        ]
+      }
+    },
+    "/v1/assessments/{id}/result": {
+      "get": {
+        "operationId": "AssessmentController_result",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssessmentResultDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "读取已冻结的判定结果（未提交 404）",
+        "tags": [
+          "assessment"
+        ]
+      }
     }
   },
   "info": {
@@ -1810,6 +1981,125 @@
         "required": [
           "userId",
           "role"
+        ]
+      },
+      "AssessmentSessionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "会话 ID"
+          },
+          "status": {
+            "type": "string",
+            "description": "会话状态",
+            "enum": [
+              "in_progress",
+              "submitted"
+            ]
+          },
+          "version": {
+            "type": "string",
+            "description": "锁定的量表版本",
+            "example": "0.1.0"
+          },
+          "questionCount": {
+            "type": "number",
+            "description": "题目总数",
+            "example": 27
+          },
+          "answeredCount": {
+            "type": "number",
+            "description": "已答题数",
+            "example": 7
+          },
+          "answeredSeqs": {
+            "description": "已答题序（升序）",
+            "example": [
+              1,
+              2,
+              3
+            ],
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "answers": {
+            "type": "object",
+            "description": "作答快照：题序 → 分值（1-5）",
+            "additionalProperties": {
+              "type": "number"
+            },
+            "example": {
+              "1": 3,
+              "2": 5
+            }
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "创建时间（ISO8601）"
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "最后更新时间（ISO8601）"
+          },
+          "submittedAt": {
+            "type": "string",
+            "description": "提交时间（ISO8601，未提交为 null）",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "version",
+          "questionCount",
+          "answeredCount",
+          "answeredSeqs",
+          "answers",
+          "createdAt",
+          "updatedAt",
+          "submittedAt"
+        ]
+      },
+      "AssessmentResultDto": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "description": "会话 ID"
+          },
+          "status": {
+            "type": "string",
+            "description": "会话状态",
+            "enum": [
+              "in_progress",
+              "submitted"
+            ]
+          },
+          "submittedAt": {
+            "type": "string",
+            "description": "提交时间（ISO8601）",
+            "nullable": true
+          },
+          "result": {
+            "type": "object",
+            "description": "结构化判定结果（各维度分、阈值档位、主体质、兼夹；与 T2.2 纯函数输出一致）",
+            "additionalProperties": true
+          },
+          "conclusion": {
+            "type": "string",
+            "description": "结论文案",
+            "example": "主体质：气虚质；兼夹倾向：痰湿质（倾向）"
+          }
+        },
+        "required": [
+          "sessionId",
+          "status",
+          "submittedAt",
+          "result",
+          "conclusion"
         ]
       }
     }

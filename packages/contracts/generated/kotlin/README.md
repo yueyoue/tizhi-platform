@@ -58,6 +58,11 @@ All URIs are relative to *http://localhost*
 | *AdminApi* | [**adminControllerSetRole**](docs/AdminApi.md#admincontrollersetrole) | **PUT** /v1/admin/users/{userId}/role | 指派/变更/撤销后台角色（写审计，含前后值） |
 | *AdminApi* | [**adminControllerUpdateScaleLabel**](docs/AdminApi.md#admincontrollerupdatescalelabel) | **PUT** /v1/admin/scale/questions/{seq}/label | 更新单题标签映射（部位/短语限定枚举，写审计含前后值） |
 | *AdminApi* | [**adminControllerUsers**](docs/AdminApi.md#admincontrollerusers) | **GET** /v1/admin/users | 用户列表（手机号服务端脱敏，不含健康内容） |
+| *AssessmentApi* | [**assessmentControllerCreate**](docs/AssessmentApi.md#assessmentcontrollercreate) | **POST** /v1/assessments | 创建评测会话（锁定当前量表版本） |
+| *AssessmentApi* | [**assessmentControllerDetail**](docs/AssessmentApi.md#assessmentcontrollerdetail) | **GET** /v1/assessments/{id} | 会话详情（含已作答与进度） |
+| *AssessmentApi* | [**assessmentControllerResult**](docs/AssessmentApi.md#assessmentcontrollerresult) | **GET** /v1/assessments/{id}/result | 读取已冻结的判定结果（未提交 404） |
+| *AssessmentApi* | [**assessmentControllerSaveAnswers**](docs/AssessmentApi.md#assessmentcontrollersaveanswers) | **PUT** /v1/assessments/{id}/answers | 分屏保存作答（按题序合并；已提交 409） |
+| *AssessmentApi* | [**assessmentControllerSubmit**](docs/AssessmentApi.md#assessmentcontrollersubmit) | **POST** /v1/assessments/{id}/submit | 提交并判定（缺项 400；重复提交返回同一结果） |
 | *AuthApi* | [**authControllerLogout**](docs/AuthApi.md#authcontrollerlogout) | **POST** /v1/auth/logout | 登出：撤销会话，旧 access / refresh 一律失效 |
 | *AuthApi* | [**authControllerMe**](docs/AuthApi.md#authcontrollerme) | **GET** /v1/auth/me | 当前登录用户（演示 access 校验；撤销后旧 token 失效） |
 | *AuthApi* | [**authControllerRefresh**](docs/AuthApi.md#authcontrollerrefresh) | **POST** /v1/auth/token/refresh | 刷新令牌（设备绑定；refresh 轮换） |
@@ -84,6 +89,8 @@ All URIs are relative to *http://localhost*
  - [org.openapitools.client.models.AdminUserListDto](docs/AdminUserListDto.md)
  - [org.openapitools.client.models.AgreementDto](docs/AgreementDto.md)
  - [org.openapitools.client.models.AgreementsResponseDto](docs/AgreementsResponseDto.md)
+ - [org.openapitools.client.models.AssessmentResultDto](docs/AssessmentResultDto.md)
+ - [org.openapitools.client.models.AssessmentSessionDto](docs/AssessmentSessionDto.md)
  - [org.openapitools.client.models.AuditLogDto](docs/AuditLogDto.md)
  - [org.openapitools.client.models.AuditLogListDto](docs/AuditLogListDto.md)
  - [org.openapitools.client.models.CancelDeletionResponseDto](docs/CancelDeletionResponseDto.md)

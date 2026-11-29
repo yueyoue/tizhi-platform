@@ -175,6 +175,16 @@ export class AccountService {
           client: consent.client,
         })),
         deletionRequests: deletions.map(pickDeletion),
+        // T2.4：健康/评测域（作答快照 + 判定结果）；注销后随 purge 清理
+        assessments: assessments.map((session) => ({
+          id: session.id,
+          status: session.status,
+          versionId: session.versionId,
+          answers: session.answers,
+          result: session.result,
+          createdAt: session.createdAt,
+          submittedAt: session.submittedAt,
+        })),
       },
     };
   }

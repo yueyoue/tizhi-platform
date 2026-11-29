@@ -181,6 +181,132 @@ export interface AgreementsResponseDto {
 /**
  * 
  * @export
+ * @interface AssessmentResultDto
+ */
+export interface AssessmentResultDto {
+    /**
+     * 会话 ID
+     * @type {string}
+     * @memberof AssessmentResultDto
+     */
+    sessionId: string;
+    /**
+     * 会话状态
+     * @type {string}
+     * @memberof AssessmentResultDto
+     */
+    status: AssessmentResultDtoStatusEnum;
+    /**
+     * 提交时间（ISO8601）
+     * @type {string}
+     * @memberof AssessmentResultDto
+     */
+    submittedAt: string | null;
+    /**
+     * 结构化判定结果（各维度分、阈值档位、主体质、兼夹；与 T2.2 纯函数输出一致）
+     * @type {{ [key: string]: any; }}
+     * @memberof AssessmentResultDto
+     */
+    result: { [key: string]: any; };
+    /**
+     * 结论文案
+     * @type {string}
+     * @memberof AssessmentResultDto
+     */
+    conclusion: string;
+}
+
+
+/**
+ * @export
+ */
+export const AssessmentResultDtoStatusEnum = {
+    InProgress: 'in_progress',
+    Submitted: 'submitted'
+} as const;
+export type AssessmentResultDtoStatusEnum = typeof AssessmentResultDtoStatusEnum[keyof typeof AssessmentResultDtoStatusEnum];
+
+/**
+ * 
+ * @export
+ * @interface AssessmentSessionDto
+ */
+export interface AssessmentSessionDto {
+    /**
+     * 会话 ID
+     * @type {string}
+     * @memberof AssessmentSessionDto
+     */
+    id: string;
+    /**
+     * 会话状态
+     * @type {string}
+     * @memberof AssessmentSessionDto
+     */
+    status: AssessmentSessionDtoStatusEnum;
+    /**
+     * 锁定的量表版本
+     * @type {string}
+     * @memberof AssessmentSessionDto
+     */
+    version: string;
+    /**
+     * 题目总数
+     * @type {number}
+     * @memberof AssessmentSessionDto
+     */
+    questionCount: number;
+    /**
+     * 已答题数
+     * @type {number}
+     * @memberof AssessmentSessionDto
+     */
+    answeredCount: number;
+    /**
+     * 已答题序（升序）
+     * @type {Array<number>}
+     * @memberof AssessmentSessionDto
+     */
+    answeredSeqs: Array<number>;
+    /**
+     * 作答快照：题序 → 分值（1-5）
+     * @type {{ [key: string]: number; }}
+     * @memberof AssessmentSessionDto
+     */
+    answers: { [key: string]: number; };
+    /**
+     * 创建时间（ISO8601）
+     * @type {string}
+     * @memberof AssessmentSessionDto
+     */
+    createdAt: string;
+    /**
+     * 最后更新时间（ISO8601）
+     * @type {string}
+     * @memberof AssessmentSessionDto
+     */
+    updatedAt: string;
+    /**
+     * 提交时间（ISO8601，未提交为 null）
+     * @type {string}
+     * @memberof AssessmentSessionDto
+     */
+    submittedAt: string | null;
+}
+
+
+/**
+ * @export
+ */
+export const AssessmentSessionDtoStatusEnum = {
+    InProgress: 'in_progress',
+    Submitted: 'submitted'
+} as const;
+export type AssessmentSessionDtoStatusEnum = typeof AssessmentSessionDtoStatusEnum[keyof typeof AssessmentSessionDtoStatusEnum];
+
+/**
+ * 
+ * @export
  * @interface AuditLogDto
  */
 export interface AuditLogDto {
