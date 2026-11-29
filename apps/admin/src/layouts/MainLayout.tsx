@@ -1,0 +1,55 @@
+import {
+  AppstoreOutlined,
+  FileTextOutlined,
+  HomeOutlined,
+  ShoppingOutlined,
+  ToolOutlined,
+  UserOutlined,
+} from '@ant-design/icons';
+import { Dropdown, Layout, Menu, Typography } from 'antd';
+import { Link, Outlet, useLocation } from 'react-router-dom';
+
+const { Header, Sider, Content } = Layout;
+
+const MENU = [
+  { key: '/', icon: <HomeOutlined />, label: <Link to="/">工作台</Link> },
+  { key: '/products', icon: <AppstoreOutlined />, label: <Link to="/products">商品</Link> },
+  { key: '/orders', icon: <ShoppingOutlined />, label: <Link to="/orders">订单</Link> },
+  { key: '/content', icon: <FileTextOutlined />, label: <Link to="/content">内容</Link> },
+  {
+    key: '/assessment',
+    icon: <ToolOutlined />,
+    label: <Link to="/assessment">评测管理</Link>,
+  },
+  { key: '/system', icon: <UserOutlined />, label: <Link to="/system">系统</Link> },
+];
+
+export function MainLayout() {
+  const location = useLocation();
+  const selected = MENU.find((m) => m.key === location.pathname)?.key ?? '/';
+
+  return (
+    <Layout style={{ minHeight: '100vh' }}>
+      <Sider theme="dark" breakpoint="lg" collapsedWidth={64}>
+        <div style={{ color: '#fff', padding: 16, fontWeight: 600 }}>体质养生平台</div>
+        <Menu theme="dark" mode="inline" selectedKeys={[selected]} items={MENU} />
+      </Sider>
+      <Layout>
+        <Header style={{ background: '#fff', paddingInline: 24 }}>
+          <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 16 }}>
+            <Typography.Text type="secondary">平台运营</Typography.Text>
+            <Dropdown
+              menu={{ items: [{ key: 'logout', label: '退出登录' }] }}
+              placement="bottomRight"
+            >
+              <UserOutlined style={{ fontSize: 18 }} />
+            </Dropdown>
+          </div>
+        </Header>
+        <Content style={{ margin: 24 }}>
+          <Outlet />
+        </Content>
+      </Layout>
+    </Layout>
+  );
+}
