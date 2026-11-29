@@ -19,20 +19,32 @@ const MENU = [
   {
     key: '/assessment',
     icon: <ToolOutlined />,
-    label: <Link to="/assessment">评测管理</Link>,
+    label: '评测管理',
+    children: [
+      { key: '/assessment/scale', label: <Link to="/assessment/scale">量表</Link> },
+      { key: '/assessment/labels', label: <Link to="/assessment/labels">标签映射</Link> },
+      { key: '/assessment/advice', label: <Link to="/assessment/advice">建议库</Link> },
+      { key: '/assessment/reports', label: <Link to="/assessment/reports">报告快照</Link> },
+    ],
   },
   { key: '/system', icon: <UserOutlined />, label: <Link to="/system">系统</Link> },
 ];
 
 export function MainLayout() {
   const location = useLocation();
-  const selected = MENU.find((m) => m.key === location.pathname)?.key ?? '/';
+  const selected = location.pathname === '/' ? '/' : location.pathname;
 
   return (
     <Layout style={{ minHeight: '100vh' }}>
       <Sider theme="dark" breakpoint="lg" collapsedWidth={64}>
         <div style={{ color: '#fff', padding: 16, fontWeight: 600 }}>体质养生平台</div>
-        <Menu theme="dark" mode="inline" selectedKeys={[selected]} items={MENU} />
+        <Menu
+          theme="dark"
+          mode="inline"
+          selectedKeys={[selected]}
+          defaultOpenKeys={['/assessment']}
+          items={MENU}
+        />
       </Sider>
       <Layout>
         <Header style={{ background: '#fff', paddingInline: 24 }}>

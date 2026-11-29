@@ -1,9 +1,13 @@
-import { Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes } from 'react-router-dom';
 
 import { MainLayout } from './layouts/MainLayout';
 import { DashboardPage } from './pages/DashboardPage';
 import { LoginPage } from './pages/LoginPage';
 import { NotFoundPage } from './pages/NotFoundPage';
+import { AdvicePage } from './pages/assessment/AdvicePage';
+import { LabelMappingPage } from './pages/assessment/LabelMappingPage';
+import { ReportsPage } from './pages/assessment/ReportsPage';
+import { ScalePage } from './pages/assessment/ScalePage';
 
 export function AppRoutes() {
   return (
@@ -14,7 +18,11 @@ export function AppRoutes() {
         <Route path="products" element={<NotFoundPage />} />
         <Route path="orders" element={<NotFoundPage />} />
         <Route path="content" element={<NotFoundPage />} />
-        <Route path="assessment" element={<NotFoundPage />} />
+        <Route path="assessment" element={<Navigate to="/assessment/scale" replace />} />
+        <Route path="assessment/scale" element={<ScalePage />} />
+        <Route path="assessment/labels" element={<LabelMappingPage />} />
+        <Route path="assessment/advice" element={<AdvicePage />} />
+        <Route path="assessment/reports" element={<ReportsPage />} />
         <Route path="system" element={<NotFoundPage />} />
       </Route>
       <Route path="*" element={<NotFoundPage />} />
