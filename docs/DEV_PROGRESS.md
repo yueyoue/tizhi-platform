@@ -45,7 +45,7 @@
 | 安卓 | Kotlin + Jetpack Compose | 你的主场，一套包单商户无需多租户 |
 | 数据库 | PostgreSQL 16 + Prisma | 迁移可版本化，CI 用 service container 即可 |
 | 契约 | OpenAPI 3.1（由代码生成，再生成 TS/Kotlin 客户端） | 三方共用同一份定义，防止漂移 |
-| 对象存储 | S3 兼容（本地用 MinIO 容器） | CI 可跑，未来换云不改代码 |
+| 对象存储 | S3 兼容（本地用 pgsty/silo 容器，MinIO 社区维护分支） | CI 可跑，未来换云不改代码（注：minio/minio 已于 2026-09 被官方从 Docker Hub 删除） |
 
 > **为什么不走 ShopXO fork**：AI 在陌生 PHP 代码上改核心表（订单/商品/结算）出错率高，Actions 里跑 PHP+MySQL 也比 Node+Postgres 麻烦；而 V2.1 已收缩为单商户自营，ShopXO 的主要优势（现成商城）换来的是"永久 fork + 补丁手工合并"。若你仍想走 ShopXO，受影响的是 T0.2/T0.3/T3.1–T3.5（改为二次开发任务），P1/P2/P4/P5 基本不变。
 
@@ -402,7 +402,7 @@ jobs:
 | T0.6 | 安卓骨架 | 已验证 | [#6](https://github.com/yueyoue/tizhi-platform/pull/6) | [ci](https://github.com/yueyoue/tizhi-platform/actions/runs/46219695062) | 2026-11-29 | Gradle+Compose 多模块（core/{common,network,design}+feature/assessment+app）；assembleDebug+单测绿；APK artifact 可下载；真机验收通过（2026-11-29 截图确认：题目列表/国标标注/无布局异常） |
 | T0.7 | CI 三作业 | 已验证 | [#7](https://github.com/yueyoue/tizhi-platform/pull/7) | [ci](https://github.com/yueyoue/tizhi-platform/actions/runs/46221686730) | 2026-11-29 | changes+contract/api/web/android 路径过滤；pnpm/Gradle 缓存二次跑命中（attempt 2 仅 79s）；artifact×3；docs-only 变更全 job 跳过 |
 | T0.8 | 质量门 | 已验证 | [#8](https://github.com/yueyoue/tizhi-platform/pull/8) | [ci](https://github.com/yueyoue/tizhi-platform/actions/runs/46224090479) | 2026-11-29 | prettier/eslint/ktlint/detekt 四门禁 + 后端覆盖率≥60% + ci-ok 汇总（分支保护 required check 已切至 ci-ok）；破坏性验证红灯→恢复绿 |
-| T0.9 | 统一开发容器 | 未开始 | — | — | — | — |
+| T0.9 | 统一开发容器 | 已验证 | [#9](https://github.com/yueyoue/tizhi-platform/pull/9) | [ci](https://github.com/yueyoue/tizhi-platform/actions/runs/46228132446) | 2026-11-29 | devcontainer.json+post-create.sh+compose 一键起 pg/minio/api；CI 用 compose 驱动同一 dev 服务做「容器内 pnpm test 与 CI 结果一致」验证（6 套 18 用例全绿）；devcontainers/ci 与 `devcontainer up` 在当前 runner 不可用（bake fs.read 权限拦截 + compose up 子进程报错被吞），改为 compose 驱动；对象存储镜像 minio/minio 已被官方从 Docker Hub 删除（2026-09），换用 pgsty/silo（MinIO 社区维护分支，配置/数据格式零改动兼容）；顺带修复 postgres 缺 POSTGRES_DB=tizhi 导致 migrate 必失败的 bug |
 | T1.1 | 验证码登录 | 未开始 | — | — | — | — |
 | T1.2 | 会话与令牌 | 未开始 | — | — | — | — |
 | T1.3 | 协议与同意 | 未开始 | — | — | — | — |
