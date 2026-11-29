@@ -156,9 +156,3 @@ src/main/kotlin/org/openapitools/client/models/ScaleVersionListDto.kt
 src/main/kotlin/org/openapitools/client/models/SendSmsResponseDto.kt
 src/main/kotlin/org/openapitools/client/models/SmsLoginResponseDto.kt
 src/main/kotlin/org/openapitools/client/models/TokenPairDto.kt
-src/test/kotlin/org/openapitools/client/models/AiCachePurgeDtoTest.kt
-src/test/kotlin/org/openapitools/client/models/AiHealthDtoTest.kt
-src/test/kotlin/org/openapitools/client/models/AiInvocationDtoTest.kt
-src/test/kotlin/org/openapitools/client/models/AiInvocationListDtoTest.kt
-src/test/kotlin/org/openapitools/client/models/AiPromptDtoTest.kt
-src/test/kotlin/org/openapitools/client/models/AiPromptListDtoTest.kt
