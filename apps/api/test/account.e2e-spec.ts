@@ -85,7 +85,7 @@ describe('用户权利（T1.4 验收）', () => {
     expect(res.body.exportedAt).toBeTruthy();
     expect(res.body.sections.profile.id).toBe(userId);
     expect(res.body.sections.identities).toEqual([
-      expect.objectContaining({ provider: 'phone', externalId: PHONE }),
+      expect.objectContaining({ provider: 'phone', externalId: '139****0001' }),
     ]);
     expect(res.body.sections.consents).toEqual([
       expect.objectContaining({ code: 'privacy_policy', version: '1.0.0' }),
@@ -95,6 +95,9 @@ describe('用户权利（T1.4 验收）', () => {
     const raw = JSON.stringify(res.body);
     expect(raw).not.toContain('refreshTokenHash');
     expect(raw).not.toContain(refreshToken);
+    // T1.6 验收：任何响应都不含明文手机号（导出走脱敏）
+    expect(raw).not.toContain(PHONE);
+    expect(raw).not.toMatch(/1[3-9]\d{9}/);
   });
 
   it('申请注销 → pending 且冷却期为 7 天；重复申请 409', async () => {

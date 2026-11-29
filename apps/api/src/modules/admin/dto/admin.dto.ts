@@ -122,3 +122,41 @@ export class AuditLogListDto {
   @ApiProperty({ description: '命中总数（分页前）' })
   total!: number;
 }
+
+/** 后台用户列表查询（分页） */
+export const userQuerySchema = z.object({
+  limit: z.coerce.number().int().min(1).max(100).optional(),
+  offset: z.coerce.number().int().min(0).optional(),
+});
+
+export type UserQueryInput = z.infer<typeof userQuerySchema>;
+
+export class AdminUserDto {
+  @ApiProperty({ description: '用户内部 ID' })
+  userId!: string;
+
+  @ApiProperty({
+    description: '脱敏手机号（保留前 3 后 4，服务端脱敏，无 phone 身份为 null）',
+    type: String,
+    nullable: true,
+    example: '138****1234',
+  })
+  phoneMasked!: string | null;
+
+  @ApiProperty({ description: '身份提供方列表', type: [String], example: ['phone'] })
+  providers!: string[];
+
+  @ApiProperty({ description: '注册时间（ISO8601）' })
+  createdAt!: string;
+
+  @ApiProperty({ description: '是否已注销', example: false })
+  deleted!: boolean;
+}
+
+export class AdminUserListDto {
+  @ApiProperty({ type: [AdminUserDto] })
+  items!: AdminUserDto[];
+
+  @ApiProperty({ description: '命中总数（分页前）' })
+  total!: number;
+}

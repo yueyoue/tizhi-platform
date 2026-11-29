@@ -28,6 +28,8 @@ export const RBAC_RESOURCES = [
   'compliance',
   'finance',
   'supply',
+  // 用户基础信息（手机号等，出参一律服务端脱敏；健康内容仍走 health 权限）
+  'user',
   'system',
   'audit',
 ] as const;
