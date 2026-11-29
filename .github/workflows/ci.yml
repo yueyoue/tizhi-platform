@@ -24,6 +24,7 @@ jobs:
       api: ${{ steps.f.outputs.api }}
       web: ${{ steps.f.outputs.web }}
       android: ${{ steps.f.outputs.android }}
+      devcontainer: ${{ steps.f.outputs.devcontainer }}
     steps:
       - uses: actions/checkout@v4
       - id: f
@@ -33,6 +34,8 @@ jobs:
             quality:
               - 'apps/**'
               - 'packages/**'
+              - '.devcontainer/**'
+              - 'ops/**'
               - 'package.json'
               - 'pnpm-lock.yaml'
               - '.prettierrc.json'
@@ -55,6 +58,14 @@ jobs:
             android:
               - 'apps/android/**'
               - 'packages/contracts/**'
+              - '.github/workflows/ci.yml'
+            devcontainer:
+              - '.devcontainer/**'
+              - 'ops/**'
+              - 'apps/api/Dockerfile'
+              - 'package.json'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
               - '.github/workflows/ci.yml'
 
   # 质量门：全仓格式（prettier）+ 全量 eslint（api/admin/shared）
@@ -185,19 +196,31 @@ jobs:
           name: app-debug
           path: apps/android/app/build/outputs/apk/debug/*.apk
 
+  # 统一开发容器：真实 devcontainer 内验证「pg+minio+api 一键起 + pnpm test 与 CI 结果一致」
+  devcontainer:
+    needs: changes
+    if: needs.changes.outputs.devcontainer == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: devcontainers/ci@v0.3
+        with:
+          push: never
+          runCmd: bash .devcontainer/ci-check.sh
+
   # 汇总门禁：分支保护只需盯这一个 check；路径过滤跳过的 job 视为通过
   ci-ok:
-    needs: [changes, quality, contract, api, web, android]
+    needs: [changes, quality, contract, api, web, android, devcontainer]
     if: always()
     runs-on: ubuntu-latest
     steps:
       - name: 判定各作业结果
         run: |
-          echo "changes=${{ needs.changes.result }} quality=${{ needs.quality.result }} contract=${{ needs.contract.result }} api=${{ needs.api.result }} web=${{ needs.web.result }} android=${{ needs.android.result }}"
+          echo "changes=${{ needs.changes.result }} quality=${{ needs.quality.result }} contract=${{ needs.contract.result }} api=${{ needs.api.result }} web=${{ needs.web.result }} android=${{ needs.android.result }} devcontainer=${{ needs.devcontainer.result }}"
           if [ "${{ needs.changes.result }}" != "success" ]; then
             echo "changes job 未成功"; exit 1
           fi
-          for r in ${{ needs.quality.result }} ${{ needs.contract.result }} ${{ needs.api.result }} ${{ needs.web.result }} ${{ needs.android.result }}; do
+          for r in ${{ needs.quality.result }} ${{ needs.contract.result }} ${{ needs.api.result }} ${{ needs.web.result }} ${{ needs.android.result }} ${{ needs.devcontainer.result }}; do
             if [ "$r" != "success" ] && [ "$r" != "skipped" ]; then
               echo "存在失败作业"; exit 1
             fi
