@@ -576,6 +576,33 @@
         ]
       }
     },
+    "/v1/admin/scale/phrases": {
+      "get": {
+        "operationId": "AdminController_labelPhrases",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabelPhraseListDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "标签短语库（映射配置下拉选项，只读）",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
     "/v1/admin/scale/questions/{seq}/label": {
       "put": {
         "operationId": "AdminController_updateScaleLabel",
@@ -830,6 +857,69 @@
           }
         ],
         "summary": "指派/变更/撤销后台角色（写审计，含前后值）",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/reports": {
+      "get": {
+        "operationId": "AdminController_adminReports",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminReportListDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "后台快照检索（手机号脱敏、列表不含 HTML；写读审计）",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/reports/{id}": {
+      "get": {
+        "operationId": "AdminController_adminReport",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminReportDetailDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "后台快照明细（含 HTML 与作答明细；写读审计）",
         "tags": [
           "admin"
         ]
@@ -2779,6 +2869,39 @@
           "groups"
         ]
       },
+      "LabelPhraseDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "短语 code（库内值）",
+            "example": "q1"
+          },
+          "text": {
+            "type": "string",
+            "description": "短语文字（表现描述，禁证候名）",
+            "example": "容易疲乏"
+          }
+        },
+        "required": [
+          "code",
+          "text"
+        ]
+      },
+      "LabelPhraseListDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LabelPhraseDto"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
       "LabelMappingDto": {
         "type": "object",
         "properties": {
@@ -3066,6 +3189,183 @@
         "required": [
           "userId",
           "role"
+        ]
+      },
+      "AdminReportSnapshotDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "快照 ID"
+          },
+          "assessmentSessionId": {
+            "type": "string",
+            "description": "评测会话 ID"
+          },
+          "userId": {
+            "type": "string",
+            "description": "用户 ID（内部标识）"
+          },
+          "userPhoneMasked": {
+            "type": "string",
+            "description": "用户手机号（服务端脱敏；无手机号身份为 null）",
+            "nullable": true,
+            "example": "139****0002"
+          },
+          "scaleVersion": {
+            "type": "string",
+            "description": "量表版本",
+            "example": "0.1.0"
+          },
+          "mappingVersion": {
+            "type": "string",
+            "description": "映射版本（量表版本 + 映射指纹）"
+          },
+          "adviceVersion": {
+            "type": "string",
+            "description": "建议库版本",
+            "example": "0.1.0"
+          },
+          "templateVersion": {
+            "type": "string",
+            "description": "模板版本",
+            "example": "1"
+          },
+          "aiModelVersion": {
+            "type": "string",
+            "description": "AI 模型版本",
+            "nullable": true
+          },
+          "promptVersion": {
+            "type": "string",
+            "description": "提示词版本",
+            "nullable": true
+          },
+          "generatedAt": {
+            "type": "string",
+            "description": "生成时间（ISO8601）"
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "落库时间（ISO8601）"
+          }
+        },
+        "required": [
+          "id",
+          "assessmentSessionId",
+          "userId",
+          "userPhoneMasked",
+          "scaleVersion",
+          "mappingVersion",
+          "adviceVersion",
+          "templateVersion",
+          "aiModelVersion",
+          "promptVersion",
+          "generatedAt",
+          "createdAt"
+        ]
+      },
+      "AdminReportListDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminReportSnapshotDto"
+            }
+          },
+          "total": {
+            "type": "number",
+            "description": "符合筛选条件的总数"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ]
+      },
+      "AdminReportDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "快照 ID"
+          },
+          "assessmentSessionId": {
+            "type": "string",
+            "description": "评测会话 ID"
+          },
+          "userId": {
+            "type": "string",
+            "description": "用户 ID（内部标识）"
+          },
+          "userPhoneMasked": {
+            "type": "string",
+            "description": "用户手机号（服务端脱敏；无手机号身份为 null）",
+            "nullable": true,
+            "example": "139****0002"
+          },
+          "scaleVersion": {
+            "type": "string",
+            "description": "量表版本",
+            "example": "0.1.0"
+          },
+          "mappingVersion": {
+            "type": "string",
+            "description": "映射版本（量表版本 + 映射指纹）"
+          },
+          "adviceVersion": {
+            "type": "string",
+            "description": "建议库版本",
+            "example": "0.1.0"
+          },
+          "templateVersion": {
+            "type": "string",
+            "description": "模板版本",
+            "example": "1"
+          },
+          "aiModelVersion": {
+            "type": "string",
+            "description": "AI 模型版本",
+            "nullable": true
+          },
+          "promptVersion": {
+            "type": "string",
+            "description": "提示词版本",
+            "nullable": true
+          },
+          "generatedAt": {
+            "type": "string",
+            "description": "生成时间（ISO8601）"
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "落库时间（ISO8601）"
+          },
+          "html": {
+            "type": "string",
+            "description": "渲染后的完整 HTML 快照（含「我的作答」，即作答明细）"
+          },
+          "conclusion": {
+            "type": "object",
+            "description": "结论副本（判定结果 + 当时命中的建议 entryCode）"
+          }
+        },
+        "required": [
+          "id",
+          "assessmentSessionId",
+          "userId",
+          "userPhoneMasked",
+          "scaleVersion",
+          "mappingVersion",
+          "adviceVersion",
+          "templateVersion",
+          "aiModelVersion",
+          "promptVersion",
+          "generatedAt",
+          "createdAt",
+          "html",
+          "conclusion"
         ]
       },
       "ReportTemplateDto": {

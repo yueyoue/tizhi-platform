@@ -4,6 +4,9 @@ docs/AccountApi.md
 docs/AccountExportDto.md
 docs/AdminApi.md
 docs/AdminMeDto.md
+docs/AdminReportDetailDto.md
+docs/AdminReportListDto.md
+docs/AdminReportSnapshotDto.md
 docs/AdminUserDto.md
 docs/AdminUserListDto.md
 docs/AdviceApi.md
@@ -55,6 +58,8 @@ docs/LabelGroupDto.md
 docs/LabelGroupsDto.md
 docs/LabelItemDto.md
 docs/LabelMappingDto.md
+docs/LabelPhraseDto.md
+docs/LabelPhraseListDto.md
 docs/LabelUpdateResponseDto.md
 docs/LogoutResponseDto.md
 docs/MeResponseDto.md
@@ -113,6 +118,9 @@ src/main/kotlin/org/openapitools/client/infrastructure/URIAdapter.kt
 src/main/kotlin/org/openapitools/client/infrastructure/UUIDAdapter.kt
 src/main/kotlin/org/openapitools/client/models/AccountExportDto.kt
 src/main/kotlin/org/openapitools/client/models/AdminMeDto.kt
+src/main/kotlin/org/openapitools/client/models/AdminReportDetailDto.kt
+src/main/kotlin/org/openapitools/client/models/AdminReportListDto.kt
+src/main/kotlin/org/openapitools/client/models/AdminReportSnapshotDto.kt
 src/main/kotlin/org/openapitools/client/models/AdminUserDto.kt
 src/main/kotlin/org/openapitools/client/models/AdminUserListDto.kt
 src/main/kotlin/org/openapitools/client/models/AdviceEntryDto.kt
@@ -158,6 +166,8 @@ src/main/kotlin/org/openapitools/client/models/LabelGroupDto.kt
 src/main/kotlin/org/openapitools/client/models/LabelGroupsDto.kt
 src/main/kotlin/org/openapitools/client/models/LabelItemDto.kt
 src/main/kotlin/org/openapitools/client/models/LabelMappingDto.kt
+src/main/kotlin/org/openapitools/client/models/LabelPhraseDto.kt
+src/main/kotlin/org/openapitools/client/models/LabelPhraseListDto.kt
 src/main/kotlin/org/openapitools/client/models/LabelUpdateResponseDto.kt
 src/main/kotlin/org/openapitools/client/models/LogoutResponseDto.kt
 src/main/kotlin/org/openapitools/client/models/MeResponseDto.kt

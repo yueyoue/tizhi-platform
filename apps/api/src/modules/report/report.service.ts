@@ -8,6 +8,7 @@ import {
 } from '@tizhi/shared';
 import { createHash } from 'node:crypto';
 
+import { maskPhone } from '../../common/masking';
 import { PrismaService } from '../../common/prisma.service';
 import { AiGatewayService } from '../ai/ai-gateway.service';
 import { LabelService } from '../scale/label.service';
@@ -53,6 +54,28 @@ export interface ReportSnapshotView {
 export interface ReportSnapshotDetailView extends ReportSnapshotView {
   html: string;
   conclusion: ReportConclusionSnapshot;
+}
+
+/** 后台快照检索参数（T2.12）：时间用 ISO 字符串，服务层再转 Date */
+export interface AdminReportQuery {
+  userId?: string;
+  sessionId?: string;
+  from?: string;
+  to?: string;
+  limit?: number;
+  offset?: number;
+}
+
+/** 后台快照列表项：比本人视图多用户标识（手机号只给掩码） */
+export interface AdminReportView extends ReportSnapshotView {
+  userId: string;
+  userPhoneMasked: string | null;
+}
+
+/** 后台快照明细：含 HTML（作答明细已渲染在「我的作答」） */
+export interface AdminReportDetailView extends ReportSnapshotDetailView {
+  userId: string;
+  userPhoneMasked: string | null;
 }
 
 export interface ReportTemplateView {
@@ -397,6 +420,74 @@ export class ReportService {
       throw new NotFoundException('报告快照不存在');
     }
     return toDetailView(row);
+  }
+
+  // ---------- 后台快照检索（T2.12，§5.1 评测管理） ----------
+
+  /** 后台检索：按用户/会话/时间窗过滤；列表不含 HTML，手机号服务端脱敏 */
+  async listForAdmin(
+    query: AdminReportQuery = {},
+  ): Promise<{ items: AdminReportView[]; total: number }> {
+    const from = query.from ? new Date(query.from) : undefined;
+    const to = query.to ? new Date(query.to) : undefined;
+    const where: Prisma.ReportSnapshotWhereInput = {
+      ...(query.userId ? { userId: query.userId } : {}),
+      ...(query.sessionId ? { assessmentSessionId: query.sessionId } : {}),
+      ...(from || to
+        ? {
+            generatedAt: {
+              ...(from ? { gte: from } : {}),
+              ...(to ? { lte: to } : {}),
+            },
+          }
+        : {}),
+    };
+    const take = Math.min(Math.max(query.limit ?? 20, 1), 100);
+    const skip = Math.max(query.offset ?? 0, 0);
+    const [rows, total] = await Promise.all([
+      this.prisma.reportSnapshot.findMany({
+        where,
+        orderBy: [{ generatedAt: 'desc' }, { createdAt: 'desc' }],
+        take,
+        skip,
+      }),
+      this.prisma.reportSnapshot.count({ where }),
+    ]);
+    const phones = await this.phoneMapOf([...new Set(rows.map((row) => row.userId))]);
+    return {
+      items: rows.map((row) => ({
+        ...toSnapshotView(row),
+        userId: row.userId,
+        userPhoneMasked: phones.get(row.userId) ?? null,
+      })),
+      total,
+    };
+  }
+
+  /** 后台快照明细：含 HTML（「我的作答」已把作答明细渲染在正文里） */
+  async getForAdmin(snapshotId: string): Promise<AdminReportDetailView> {
+    const row = await this.prisma.reportSnapshot.findUnique({ where: { id: snapshotId } });
+    if (!row) {
+      throw new NotFoundException('报告快照不存在');
+    }
+    const phones = await this.phoneMapOf([row.userId]);
+    return {
+      ...toDetailView(row),
+      userId: row.userId,
+      userPhoneMasked: phones.get(row.userId) ?? null,
+    };
+  }
+
+  /** 手机号批量脱敏（后台出参只给掩码；无手机号身份为 null） */
+  private async phoneMapOf(userIds: string[]): Promise<Map<string, string>> {
+    if (userIds.length === 0) {
+      return new Map();
+    }
+    const rows = await this.prisma.identity.findMany({
+      where: { userId: { in: userIds }, provider: 'phone' },
+      select: { userId: true, externalId: true },
+    });
+    return new Map(rows.map((row) => [row.userId, maskPhone(row.externalId)]));
   }
 
   // ---------- 模板管理（后台） ----------
