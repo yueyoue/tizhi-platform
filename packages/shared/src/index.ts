@@ -20,6 +20,12 @@ export * from './labels';
 // 建议条目库枚举（T2.5，需求 §4.1.10）：四分区、限额、食材白名单目录标识
 export * from './advice';
 
+// AI 输出契约与内容校验（T2.7，需求 §4.1.7 / §8.1）：api 网关与 T2.8 合规引擎共用词库
+export * from './ai';
+
+// AI 降级预置文案（T2.7，需求 §4.1.7 失败兜底）：合规内容资产，改动走 PR 评审
+export * from './ai-fallback';
+
 /** 统一错误码（错误体 code 字段取值） */
 export const ErrorCodes = {
   VALIDATION_ERROR: 'VALIDATION_ERROR',
