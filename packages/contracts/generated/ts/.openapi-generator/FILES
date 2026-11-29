@@ -4,6 +4,7 @@ README.md
 package.json
 src/apis/AccountApi.ts
 src/apis/AdminApi.ts
+src/apis/AssessmentApi.ts
 src/apis/AuthApi.ts
 src/apis/ClientApi.ts
 src/apis/ConsentApi.ts

@@ -30,6 +30,7 @@ model User {
   consents   ConsentRecord[]
   deletionRequests DeletionRequest[]
   adminAssignment  AdminAssignment?
+  assessments      AssessmentSession[]
 
   @@map("users")
 }
@@ -237,6 +238,7 @@ model ScaleVersion {
   createdAt     DateTime        @default(now()) @map("created_at")
   questions     ScaleQuestion[]
   labelMappings QuestionLabelMapping[]
+  assessments   AssessmentSession[]
 
   @@unique([code, version])
   @@index([code, status])
@@ -310,4 +312,31 @@ model QuestionLabelMapping {
   @@unique([versionId, questionSeq])
   @@index([versionId, bodyPart])
   @@map("question_label_mappings")
+}
+
+/// 评测会话状态（T2.4）：作答中 → 已提交（结果冻结，重复提交返回同一结果）
+enum AssessmentStatus {
+  in_progress
+  submitted
+}
+
+/// 评测会话（T2.4，健康数据首次落库）：答案与判定结果均冻结在提交时刻
+model AssessmentSession {
+  id          String           @id @default(cuid())
+  userId      String           @map("user_id")
+  versionId   String           @map("version_id")
+  status      AssessmentStatus @default(in_progress)
+  /// 作答快照：{ "1": 3, "2": 5, ... }（题序 → 选项值 1-5）
+  answers     Json             @default("{}")
+  /// 判定结果（提交时由 scoreScale 计算并冻结，重复提交不重算）
+  result      Json?
+  createdAt   DateTime         @default(now()) @map("created_at")
+  updatedAt   DateTime         @updatedAt @map("updated_at")
+  submittedAt DateTime?        @map("submitted_at")
+  user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  version     ScaleVersion     @relation(fields: [versionId], references: [id])
+
+  @@index([userId, status])
+  @@index([versionId])
+  @@map("assessment_sessions")
 }

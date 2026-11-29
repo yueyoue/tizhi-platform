@@ -8,6 +8,9 @@ docs/AdminUserDto.md
 docs/AdminUserListDto.md
 docs/AgreementDto.md
 docs/AgreementsResponseDto.md
+docs/AssessmentApi.md
+docs/AssessmentResultDto.md
+docs/AssessmentSessionDto.md
 docs/AuditLogDto.md
 docs/AuditLogListDto.md
 docs/AuthApi.md
@@ -49,6 +52,7 @@ gradlew.bat
 settings.gradle
 src/main/kotlin/org/openapitools/client/apis/AccountApi.kt
 src/main/kotlin/org/openapitools/client/apis/AdminApi.kt
+src/main/kotlin/org/openapitools/client/apis/AssessmentApi.kt
 src/main/kotlin/org/openapitools/client/apis/AuthApi.kt
 src/main/kotlin/org/openapitools/client/apis/ClientApi.kt
 src/main/kotlin/org/openapitools/client/apis/ConsentApi.kt
@@ -77,6 +81,8 @@ src/main/kotlin/org/openapitools/client/models/AdminUserDto.kt
 src/main/kotlin/org/openapitools/client/models/AdminUserListDto.kt
 src/main/kotlin/org/openapitools/client/models/AgreementDto.kt
 src/main/kotlin/org/openapitools/client/models/AgreementsResponseDto.kt
+src/main/kotlin/org/openapitools/client/models/AssessmentResultDto.kt
+src/main/kotlin/org/openapitools/client/models/AssessmentSessionDto.kt
 src/main/kotlin/org/openapitools/client/models/AuditLogDto.kt
 src/main/kotlin/org/openapitools/client/models/AuditLogListDto.kt
 src/main/kotlin/org/openapitools/client/models/CancelDeletionResponseDto.kt
