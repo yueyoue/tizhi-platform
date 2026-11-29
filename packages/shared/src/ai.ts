@@ -7,9 +7,10 @@
  * 模型只做「翻译」：把已给定的结论与建议改写成通俗表述。
  * 因此校验的核心不是「文案好不好」，而是「有没有越界」——新增医学结论、新增建议、
  * 疗效承诺、剂量、导流，一律整包拒绝并回落到预置文案。
+ *
+ * 注：`packages/shared` 刻意不引入 zod（该包只有 typescript/vitest 依赖，词库要能同时在
+ * api、web、安卓 H5 里 import），所以契约校验用手写实现；api 侧的表单仍用 zod。
  */
-import { z } from 'zod';
-
 import { ADVICE_LIMITS } from './advice';
 import {
   CONSTITUTION_DIMENSIONS,
@@ -84,23 +85,100 @@ export interface AiValidationResult {
   output?: AiOutput;
 }
 
-export const aiSuggestionSchema = z
-  .object({
-    entryCode: z.string().min(1).max(64),
-    body: z.string().min(1).max(ADVICE_LIMITS.bodyMax),
-  })
-  .strict();
+export interface AiSuggestion {
+  entryCode: string;
+  body: string;
+}
 
-/** 输出契约：`strict()` 拒绝额外字段，防止模型偷偷附带 `diagnosis` / `medication` 之类 */
-export const aiOutputSchema = z
-  .object({
-    interpretation: z.string().min(1).max(AI_OUTPUT_LIMITS.interpretationMax),
-    suggestions: z.array(aiSuggestionSchema).max(AI_OUTPUT_LIMITS.maxSuggestions),
-  })
-  .strict();
+export interface AiOutput {
+  interpretation: string;
+  suggestions: AiSuggestion[];
+}
 
-export type AiSuggestion = z.infer<typeof aiSuggestionSchema>;
-export type AiOutput = z.infer<typeof aiOutputSchema>;
+/** 契约字段白名单：出现其他字段即拒（防止模型偷偷附带 diagnosis / medication 之类） */
+const AI_OUTPUT_KEYS: readonly string[] = ['interpretation', 'suggestions'];
+const AI_SUGGESTION_KEYS: readonly string[] = ['entryCode', 'body'];
+
+function unexpectedKeys(value: Record<string, unknown>, allowed: readonly string[]): string[] {
+  return Object.keys(value).filter((key) => !allowed.includes(key));
+}
+
+function schemaIssue(field: string, message: string): AiValidationIssue {
+  return { rule: 'V2', reason: 'schema_invalid', field, message };
+}
+
+/** V2 结构校验（手写 strict：对象、字段白名单、类型、长度） */
+function parseAiOutput(value: unknown): AiValidationResult {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    return { ok: false, issues: [schemaIssue('$', '响应必须是 JSON 对象')] };
+  }
+
+  const record = value as Record<string, unknown>;
+  const issues: AiValidationIssue[] = [];
+
+  for (const key of unexpectedKeys(record, AI_OUTPUT_KEYS)) {
+    issues.push(schemaIssue(key, `不允许的输出字段 ${key}`));
+  }
+
+  const interpretation = record.interpretation;
+  if (typeof interpretation !== 'string' || interpretation.trim().length === 0) {
+    issues.push(schemaIssue('interpretation', 'interpretation 必须是非空字符串'));
+  } else if (interpretation.length > AI_OUTPUT_LIMITS.interpretationMax) {
+    issues.push(
+      schemaIssue(
+        'interpretation',
+        `interpretation 不得超过 ${AI_OUTPUT_LIMITS.interpretationMax} 字`,
+      ),
+    );
+  }
+
+  const rawSuggestions = record.suggestions;
+  const suggestions: AiSuggestion[] = [];
+  if (!Array.isArray(rawSuggestions)) {
+    issues.push(schemaIssue('suggestions', 'suggestions 必须是数组'));
+  } else if (rawSuggestions.length > AI_OUTPUT_LIMITS.maxSuggestions) {
+    issues.push(
+      schemaIssue('suggestions', `suggestions 不得超过 ${AI_OUTPUT_LIMITS.maxSuggestions} 条`),
+    );
+  } else {
+    rawSuggestions.forEach((item, index) => {
+      if (typeof item !== 'object' || item === null || Array.isArray(item)) {
+        issues.push(schemaIssue(`suggestions.${index}`, '建议条目必须是对象'));
+        return;
+      }
+      const suggestion = item as Record<string, unknown>;
+      for (const key of unexpectedKeys(suggestion, AI_SUGGESTION_KEYS)) {
+        issues.push(schemaIssue(`suggestions.${index}.${key}`, `不允许的建议字段 ${key}`));
+      }
+      const entryCode = suggestion.entryCode;
+      const body = suggestion.body;
+      if (typeof entryCode !== 'string' || entryCode.length === 0 || entryCode.length > 64) {
+        issues.push(
+          schemaIssue(`suggestions.${index}.entryCode`, 'entryCode 必须是 1–64 位字符串'),
+        );
+      }
+      if (typeof body !== 'string' || body.trim().length === 0) {
+        issues.push(schemaIssue(`suggestions.${index}.body`, 'body 必须是非空字符串'));
+      } else if (body.length > ADVICE_LIMITS.bodyMax) {
+        issues.push(
+          schemaIssue(`suggestions.${index}.body`, `body 不得超过 ${ADVICE_LIMITS.bodyMax} 字`),
+        );
+      }
+      if (typeof entryCode === 'string' && typeof body === 'string') {
+        suggestions.push({ entryCode, body });
+      }
+    });
+  }
+
+  if (issues.length > 0) {
+    return { ok: false, issues: issues.slice(0, 5) };
+  }
+  return {
+    ok: true,
+    issues: [],
+    output: { interpretation: interpretation as string, suggestions },
+  };
+}
 
 /** 疗效/诊断类禁用词（§4.1.10 允许禁止表、§8.1）：正则形式便于限定上下文 */
 export const AI_BANNED_PATTERNS: readonly RegExp[] = [
@@ -267,8 +345,6 @@ export function validateAiOutput(
   allowedEntryCodes: readonly string[],
   allowedDimensions: readonly ConstitutionDimension[],
 ): AiValidationResult {
-  const issues: AiValidationIssue[] = [];
-
   if (utf8Bytes(raw) > AI_OUTPUT_LIMITS.maxResponseBytes) {
     return {
       ok: false,
@@ -294,20 +370,13 @@ export function validateAiOutput(
     };
   }
 
-  const result = aiOutputSchema.safeParse(parsed);
-  if (!result.success) {
-    return {
-      ok: false,
-      issues: result.error.issues.slice(0, 5).map((issue) => ({
-        rule: 'V2',
-        reason: 'schema_invalid',
-        field: issue.path.join('.') || '$',
-        message: issue.message,
-      })),
-    };
+  const contract = parseAiOutput(parsed);
+  if (!contract.ok || !contract.output) {
+    return { ok: false, issues: contract.issues };
   }
 
-  const output = result.data;
+  const output = contract.output;
+  const issues: AiValidationIssue[] = [];
   const allowed = new Set(allowedEntryCodes);
   const seen = new Set<string>();
 
@@ -331,14 +400,6 @@ export function validateAiOutput(
       });
     }
     seen.add(suggestion.entryCode);
-    if (suggestion.body.trim().length === 0) {
-      issues.push({
-        rule: 'V5',
-        reason: 'schema_invalid',
-        field: `suggestions.${suggestion.entryCode}.body`,
-        message: '正文为空',
-      });
-    }
   }
 
   scanText(output.interpretation, 'interpretation', issues, allowedDimensions);
