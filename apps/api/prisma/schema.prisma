@@ -1,0 +1,46 @@
+// Prisma schema — 中医体质养生平台
+// 约束（docs/DEV_PROGRESS.md §2.5 预留项 1）：
+// 用户主键为内部 user_id；身份走 identity 表；禁止把手机号做唯一主键或外键。
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// 身份提供方（预留小程序/公众号：wxmini / wxmp）
+enum AuthProvider {
+  phone
+  wxapp
+  wxmini
+  wxmp
+}
+
+/// 用户（内部主键 user_id）
+model User {
+  id         String     @id @default(cuid())
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+  deletedAt  DateTime?  @map("deleted_at")
+  identities Identity[]
+
+  @@map("users")
+}
+
+/// 外部身份绑定（同一 user 可挂 phone 与 wxmini 等多个 identity）
+model Identity {
+  id         String       @id @default(cuid())
+  userId     String       @map("user_id")
+  provider   AuthProvider
+  externalId String       @map("external_id")
+  unionid    String?      @map("unionid")
+  createdAt  DateTime     @default(now())
+  user       User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, externalId])
+  @@index([userId])
+  @@map("identity")
+}
