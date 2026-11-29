@@ -75,6 +75,9 @@ All URIs are relative to *http://localhost*
 | *AdminApi* | [**adminControllerUpdateAdviceEntry**](docs/AdminApi.md#admincontrollerupdateadviceentry) | **PUT** /v1/admin/advice/entries/{id} | 修改建议条目（仅 draft 版本；写审计含前后值） |
 | *AdminApi* | [**adminControllerUpdateScaleLabel**](docs/AdminApi.md#admincontrollerupdatescalelabel) | **PUT** /v1/admin/scale/questions/{seq}/label | 更新单题标签映射（部位/短语限定枚举，写审计含前后值） |
 | *AdminApi* | [**adminControllerUsers**](docs/AdminApi.md#admincontrollerusers) | **GET** /v1/admin/users | 用户列表（手机号服务端脱敏，不含健康内容） |
+| *AdminApi* | [**complianceAdminControllerHits**](docs/AdminApi.md#complianceadmincontrollerhits) | **GET** /v1/admin/compliance/hits | 命中日志（按场景/规则/业务对象过滤，只读、不存原文） |
+| *AdminApi* | [**complianceAdminControllerRules**](docs/AdminApi.md#complianceadmincontrollerrules) | **GET** /v1/admin/compliance/rules | 合规规则目录（规则 ID / 适用场景 / 规则集版本与指纹，只读） |
+| *AdminApi* | [**complianceAdminControllerStats**](docs/AdminApi.md#complianceadmincontrollerstats) | **GET** /v1/admin/compliance/stats | 拦截统计（窗口内按规则/按场景的命中数） |
 | *AdviceApi* | [**adviceControllerCurrent**](docs/AdviceApi.md#advicecontrollercurrent) | **GET** /v1/advice/current | 当前建议库（四分区固定顺序） |
 | *AdviceApi* | [**adviceControllerFoods**](docs/AdviceApi.md#advicecontrollerfoods) | **GET** /v1/advice/foods | 食材白名单目录（《既是食品又是中药材的物质目录》） |
 | *AssessmentApi* | [**assessmentControllerCreate**](docs/AssessmentApi.md#assessmentcontrollercreate) | **POST** /v1/assessments | 创建评测会话（锁定当前量表版本） |
@@ -88,6 +91,7 @@ All URIs are relative to *http://localhost*
 | *AuthApi* | [**authControllerSendSms**](docs/AuthApi.md#authcontrollersendsms) | **POST** /v1/auth/sms/send | 发送登录验证码（60s 频控 + 单日上限） |
 | *AuthApi* | [**authControllerSmsLogin**](docs/AuthApi.md#authcontrollersmslogin) | **POST** /v1/auth/sms/login | 短信验证码登录（AuthProvider.verify(凭证) → userId + 会话令牌） |
 | *ClientApi* | [**capabilitiesControllerGet**](docs/ClientApi.md#capabilitiescontrollerget) | **GET** /v1/client/capabilities | 端能力开关（按 x-client 返回） |
+| *ComplianceApi* | [**complianceControllerCheck**](docs/ComplianceApi.md#compliancecontrollercheck) | **POST** /v1/compliance/check | 内容合规预检（命中即拦截；命中写命中记录，不存原文） |
 | *ConsentApi* | [**consentControllerAgreements**](docs/ConsentApi.md#consentcontrolleragreements) | **GET** /v1/consents/agreements | 当前生效协议清单（首启弹窗用；公开接口） |
 | *ConsentApi* | [**consentControllerGrant**](docs/ConsentApi.md#consentcontrollergrant) | **POST** /v1/consents/grant | 授予同意（健康数据必须单独提交，不得与其他协议打包） |
 | *ConsentApi* | [**consentControllerRevoke**](docs/ConsentApi.md#consentcontrollerrevoke) | **POST** /v1/consents/revoke | 撤回同意（只置撤回时间，历史留痕不删除） |
@@ -132,6 +136,16 @@ All URIs are relative to *http://localhost*
  - [org.openapitools.client.models.CancelDeletionResponseDto](docs/CancelDeletionResponseDto.md)
  - [org.openapitools.client.models.CapabilitiesResponseDto](docs/CapabilitiesResponseDto.md)
  - [org.openapitools.client.models.CapabilityFlagsDto](docs/CapabilityFlagsDto.md)
+ - [org.openapitools.client.models.ComplianceCheckRequestDto](docs/ComplianceCheckRequestDto.md)
+ - [org.openapitools.client.models.ComplianceCheckResultDto](docs/ComplianceCheckResultDto.md)
+ - [org.openapitools.client.models.ComplianceHitDto](docs/ComplianceHitDto.md)
+ - [org.openapitools.client.models.ComplianceHitLogDto](docs/ComplianceHitLogDto.md)
+ - [org.openapitools.client.models.ComplianceHitLogListDto](docs/ComplianceHitLogListDto.md)
+ - [org.openapitools.client.models.ComplianceRuleDto](docs/ComplianceRuleDto.md)
+ - [org.openapitools.client.models.ComplianceRuleListDto](docs/ComplianceRuleListDto.md)
+ - [org.openapitools.client.models.ComplianceSceneDto](docs/ComplianceSceneDto.md)
+ - [org.openapitools.client.models.ComplianceStatItemDto](docs/ComplianceStatItemDto.md)
+ - [org.openapitools.client.models.ComplianceStatsDto](docs/ComplianceStatsDto.md)
  - [org.openapitools.client.models.ConsentStatusItemDto](docs/ConsentStatusItemDto.md)
  - [org.openapitools.client.models.ConsentStatusResponseDto](docs/ConsentStatusResponseDto.md)
  - [org.openapitools.client.models.DeletionRequestDto](docs/DeletionRequestDto.md)

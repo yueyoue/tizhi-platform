@@ -32,6 +32,9 @@ import org.openapitools.client.models.AiInvocationListDto
 import org.openapitools.client.models.AiPromptDto
 import org.openapitools.client.models.AiPromptListDto
 import org.openapitools.client.models.AuditLogListDto
+import org.openapitools.client.models.ComplianceHitLogListDto
+import org.openapitools.client.models.ComplianceRuleListDto
+import org.openapitools.client.models.ComplianceStatsDto
 import org.openapitools.client.models.LabelGroupsDto
 import org.openapitools.client.models.LabelUpdateResponseDto
 import org.openapitools.client.models.ReportTemplateDto
@@ -1880,6 +1883,210 @@ class AdminApi(basePath: kotlin.String = defaultBasePath, client: Call.Factory =
         return RequestConfig(
             method = RequestMethod.GET,
             path = "/v1/admin/users",
+            query = localVariableQuery,
+            headers = localVariableHeaders,
+            requiresAuthentication = false,
+            body = localVariableBody
+        )
+    }
+
+    /**
+     * 命中日志（按场景/规则/业务对象过滤，只读、不存原文）
+     * 
+     * @return ComplianceHitLogListDto
+     * @throws IllegalStateException If the request is not correctly configured
+     * @throws IOException Rethrows the OkHttp execute method exception
+     * @throws UnsupportedOperationException If the API returns an informational or redirection response
+     * @throws ClientException If the API returns a client error response
+     * @throws ServerException If the API returns a server error response
+     */
+    @Suppress("UNCHECKED_CAST")
+    @Throws(IllegalStateException::class, IOException::class, UnsupportedOperationException::class, ClientException::class, ServerException::class)
+    fun complianceAdminControllerHits() : ComplianceHitLogListDto {
+        val localVarResponse = complianceAdminControllerHitsWithHttpInfo()
+
+        return when (localVarResponse.responseType) {
+            ResponseType.Success -> (localVarResponse as Success<*>).data as ComplianceHitLogListDto
+            ResponseType.Informational -> throw UnsupportedOperationException("Client does not support Informational responses.")
+            ResponseType.Redirection -> throw UnsupportedOperationException("Client does not support Redirection responses.")
+            ResponseType.ClientError -> {
+                val localVarError = localVarResponse as ClientError<*>
+                throw ClientException("Client error : ${localVarError.statusCode} ${localVarError.message.orEmpty()}", localVarError.statusCode, localVarResponse)
+            }
+            ResponseType.ServerError -> {
+                val localVarError = localVarResponse as ServerError<*>
+                throw ServerException("Server error : ${localVarError.statusCode} ${localVarError.message.orEmpty()} ${localVarError.body}", localVarError.statusCode, localVarResponse)
+            }
+        }
+    }
+
+    /**
+     * 命中日志（按场景/规则/业务对象过滤，只读、不存原文）
+     * 
+     * @return ApiResponse<ComplianceHitLogListDto?>
+     * @throws IllegalStateException If the request is not correctly configured
+     * @throws IOException Rethrows the OkHttp execute method exception
+     */
+    @Suppress("UNCHECKED_CAST")
+    @Throws(IllegalStateException::class, IOException::class)
+    fun complianceAdminControllerHitsWithHttpInfo() : ApiResponse<ComplianceHitLogListDto?> {
+        val localVariableConfig = complianceAdminControllerHitsRequestConfig()
+
+        return request<Unit, ComplianceHitLogListDto>(
+            localVariableConfig
+        )
+    }
+
+    /**
+     * To obtain the request config of the operation complianceAdminControllerHits
+     *
+     * @return RequestConfig
+     */
+    fun complianceAdminControllerHitsRequestConfig() : RequestConfig<Unit> {
+        val localVariableBody = null
+        val localVariableQuery: MultiValueMap = mutableMapOf()
+        val localVariableHeaders: MutableMap<String, String> = mutableMapOf()
+        localVariableHeaders["Accept"] = "application/json"
+
+        return RequestConfig(
+            method = RequestMethod.GET,
+            path = "/v1/admin/compliance/hits",
+            query = localVariableQuery,
+            headers = localVariableHeaders,
+            requiresAuthentication = false,
+            body = localVariableBody
+        )
+    }
+
+    /**
+     * 合规规则目录（规则 ID / 适用场景 / 规则集版本与指纹，只读）
+     * 
+     * @return ComplianceRuleListDto
+     * @throws IllegalStateException If the request is not correctly configured
+     * @throws IOException Rethrows the OkHttp execute method exception
+     * @throws UnsupportedOperationException If the API returns an informational or redirection response
+     * @throws ClientException If the API returns a client error response
+     * @throws ServerException If the API returns a server error response
+     */
+    @Suppress("UNCHECKED_CAST")
+    @Throws(IllegalStateException::class, IOException::class, UnsupportedOperationException::class, ClientException::class, ServerException::class)
+    fun complianceAdminControllerRules() : ComplianceRuleListDto {
+        val localVarResponse = complianceAdminControllerRulesWithHttpInfo()
+
+        return when (localVarResponse.responseType) {
+            ResponseType.Success -> (localVarResponse as Success<*>).data as ComplianceRuleListDto
+            ResponseType.Informational -> throw UnsupportedOperationException("Client does not support Informational responses.")
+            ResponseType.Redirection -> throw UnsupportedOperationException("Client does not support Redirection responses.")
+            ResponseType.ClientError -> {
+                val localVarError = localVarResponse as ClientError<*>
+                throw ClientException("Client error : ${localVarError.statusCode} ${localVarError.message.orEmpty()}", localVarError.statusCode, localVarResponse)
+            }
+            ResponseType.ServerError -> {
+                val localVarError = localVarResponse as ServerError<*>
+                throw ServerException("Server error : ${localVarError.statusCode} ${localVarError.message.orEmpty()} ${localVarError.body}", localVarError.statusCode, localVarResponse)
+            }
+        }
+    }
+
+    /**
+     * 合规规则目录（规则 ID / 适用场景 / 规则集版本与指纹，只读）
+     * 
+     * @return ApiResponse<ComplianceRuleListDto?>
+     * @throws IllegalStateException If the request is not correctly configured
+     * @throws IOException Rethrows the OkHttp execute method exception
+     */
+    @Suppress("UNCHECKED_CAST")
+    @Throws(IllegalStateException::class, IOException::class)
+    fun complianceAdminControllerRulesWithHttpInfo() : ApiResponse<ComplianceRuleListDto?> {
+        val localVariableConfig = complianceAdminControllerRulesRequestConfig()
+
+        return request<Unit, ComplianceRuleListDto>(
+            localVariableConfig
+        )
+    }
+
+    /**
+     * To obtain the request config of the operation complianceAdminControllerRules
+     *
+     * @return RequestConfig
+     */
+    fun complianceAdminControllerRulesRequestConfig() : RequestConfig<Unit> {
+        val localVariableBody = null
+        val localVariableQuery: MultiValueMap = mutableMapOf()
+        val localVariableHeaders: MutableMap<String, String> = mutableMapOf()
+        localVariableHeaders["Accept"] = "application/json"
+
+        return RequestConfig(
+            method = RequestMethod.GET,
+            path = "/v1/admin/compliance/rules",
+            query = localVariableQuery,
+            headers = localVariableHeaders,
+            requiresAuthentication = false,
+            body = localVariableBody
+        )
+    }
+
+    /**
+     * 拦截统计（窗口内按规则/按场景的命中数）
+     * 
+     * @return ComplianceStatsDto
+     * @throws IllegalStateException If the request is not correctly configured
+     * @throws IOException Rethrows the OkHttp execute method exception
+     * @throws UnsupportedOperationException If the API returns an informational or redirection response
+     * @throws ClientException If the API returns a client error response
+     * @throws ServerException If the API returns a server error response
+     */
+    @Suppress("UNCHECKED_CAST")
+    @Throws(IllegalStateException::class, IOException::class, UnsupportedOperationException::class, ClientException::class, ServerException::class)
+    fun complianceAdminControllerStats() : ComplianceStatsDto {
+        val localVarResponse = complianceAdminControllerStatsWithHttpInfo()
+
+        return when (localVarResponse.responseType) {
+            ResponseType.Success -> (localVarResponse as Success<*>).data as ComplianceStatsDto
+            ResponseType.Informational -> throw UnsupportedOperationException("Client does not support Informational responses.")
+            ResponseType.Redirection -> throw UnsupportedOperationException("Client does not support Redirection responses.")
+            ResponseType.ClientError -> {
+                val localVarError = localVarResponse as ClientError<*>
+                throw ClientException("Client error : ${localVarError.statusCode} ${localVarError.message.orEmpty()}", localVarError.statusCode, localVarResponse)
+            }
+            ResponseType.ServerError -> {
+                val localVarError = localVarResponse as ServerError<*>
+                throw ServerException("Server error : ${localVarError.statusCode} ${localVarError.message.orEmpty()} ${localVarError.body}", localVarError.statusCode, localVarResponse)
+            }
+        }
+    }
+
+    /**
+     * 拦截统计（窗口内按规则/按场景的命中数）
+     * 
+     * @return ApiResponse<ComplianceStatsDto?>
+     * @throws IllegalStateException If the request is not correctly configured
+     * @throws IOException Rethrows the OkHttp execute method exception
+     */
+    @Suppress("UNCHECKED_CAST")
+    @Throws(IllegalStateException::class, IOException::class)
+    fun complianceAdminControllerStatsWithHttpInfo() : ApiResponse<ComplianceStatsDto?> {
+        val localVariableConfig = complianceAdminControllerStatsRequestConfig()
+
+        return request<Unit, ComplianceStatsDto>(
+            localVariableConfig
+        )
+    }
+
+    /**
+     * To obtain the request config of the operation complianceAdminControllerStats
+     *
+     * @return RequestConfig
+     */
+    fun complianceAdminControllerStatsRequestConfig() : RequestConfig<Unit> {
+        val localVariableBody = null
+        val localVariableQuery: MultiValueMap = mutableMapOf()
+        val localVariableHeaders: MutableMap<String, String> = mutableMapOf()
+        localVariableHeaders["Accept"] = "application/json"
+
+        return RequestConfig(
+            method = RequestMethod.GET,
+            path = "/v1/admin/compliance/stats",
             query = localVariableQuery,
             headers = localVariableHeaders,
             requiresAuthentication = false,

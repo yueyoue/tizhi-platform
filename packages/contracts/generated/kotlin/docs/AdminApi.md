@@ -30,6 +30,9 @@ All URIs are relative to *http://localhost*
 | [**adminControllerUpdateAdviceEntry**](AdminApi.md#adminControllerUpdateAdviceEntry) | **PUT** /v1/admin/advice/entries/{id} | 修改建议条目（仅 draft 版本；写审计含前后值） |
 | [**adminControllerUpdateScaleLabel**](AdminApi.md#adminControllerUpdateScaleLabel) | **PUT** /v1/admin/scale/questions/{seq}/label | 更新单题标签映射（部位/短语限定枚举，写审计含前后值） |
 | [**adminControllerUsers**](AdminApi.md#adminControllerUsers) | **GET** /v1/admin/users | 用户列表（手机号服务端脱敏，不含健康内容） |
+| [**complianceAdminControllerHits**](AdminApi.md#complianceAdminControllerHits) | **GET** /v1/admin/compliance/hits | 命中日志（按场景/规则/业务对象过滤，只读、不存原文） |
+| [**complianceAdminControllerRules**](AdminApi.md#complianceAdminControllerRules) | **GET** /v1/admin/compliance/rules | 合规规则目录（规则 ID / 适用场景 / 规则集版本与指纹，只读） |
+| [**complianceAdminControllerStats**](AdminApi.md#complianceAdminControllerStats) | **GET** /v1/admin/compliance/stats | 拦截统计（窗口内按规则/按场景的命中数） |
 
 
 <a id="adminControllerAdviceVersion"></a>
@@ -1130,6 +1133,129 @@ This endpoint does not need any parameter.
 ### Return type
 
 [**AdminUserListDto**](AdminUserListDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a id="complianceAdminControllerHits"></a>
+# **complianceAdminControllerHits**
+> ComplianceHitLogListDto complianceAdminControllerHits()
+
+命中日志（按场景/规则/业务对象过滤，只读、不存原文）
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = AdminApi()
+try {
+    val result : ComplianceHitLogListDto = apiInstance.complianceAdminControllerHits()
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling AdminApi#complianceAdminControllerHits")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling AdminApi#complianceAdminControllerHits")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+This endpoint does not need any parameter.
+
+### Return type
+
+[**ComplianceHitLogListDto**](ComplianceHitLogListDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a id="complianceAdminControllerRules"></a>
+# **complianceAdminControllerRules**
+> ComplianceRuleListDto complianceAdminControllerRules()
+
+合规规则目录（规则 ID / 适用场景 / 规则集版本与指纹，只读）
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = AdminApi()
+try {
+    val result : ComplianceRuleListDto = apiInstance.complianceAdminControllerRules()
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling AdminApi#complianceAdminControllerRules")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling AdminApi#complianceAdminControllerRules")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+This endpoint does not need any parameter.
+
+### Return type
+
+[**ComplianceRuleListDto**](ComplianceRuleListDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a id="complianceAdminControllerStats"></a>
+# **complianceAdminControllerStats**
+> ComplianceStatsDto complianceAdminControllerStats()
+
+拦截统计（窗口内按规则/按场景的命中数）
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = AdminApi()
+try {
+    val result : ComplianceStatsDto = apiInstance.complianceAdminControllerStats()
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling AdminApi#complianceAdminControllerStats")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling AdminApi#complianceAdminControllerStats")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+This endpoint does not need any parameter.
+
+### Return type
+
+[**ComplianceStatsDto**](ComplianceStatsDto.md)
 
 ### Authorization
 

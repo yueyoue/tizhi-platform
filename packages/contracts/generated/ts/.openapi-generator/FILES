@@ -8,6 +8,7 @@ src/apis/AdviceApi.ts
 src/apis/AssessmentApi.ts
 src/apis/AuthApi.ts
 src/apis/ClientApi.ts
+src/apis/ComplianceApi.ts
 src/apis/ConsentApi.ts
 src/apis/ReportApi.ts
 src/apis/ScaleApi.ts

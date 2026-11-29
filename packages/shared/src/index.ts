@@ -26,6 +26,9 @@ export * from './ai';
 // AI 降级预置文案（T2.7，需求 §4.1.7 失败兜底）：合规内容资产，改动走 PR 评审
 export * from './ai-fallback';
 
+// 内容合规规则引擎（T2.8，需求 §4.3.2 / §4.4 / §5.1）：复用 ai.ts 词库，规则 ID C1–C9
+export * from './compliance';
+
 /** 统一错误码（错误体 code 字段取值） */
 export const ErrorCodes = {
   VALIDATION_ERROR: 'VALIDATION_ERROR',

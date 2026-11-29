@@ -1026,6 +1026,548 @@ export interface CapabilityFlagsDto {
 /**
  * 
  * @export
+ * @interface ComplianceCheckRequestDto
+ */
+export interface ComplianceCheckRequestDto {
+    /**
+     * 合规场景
+     * @type {string}
+     * @memberof ComplianceCheckRequestDto
+     */
+    scene: ComplianceCheckRequestDtoSceneEnum;
+    /**
+     * 待校验文案（1–20000 字，原文不落库）
+     * @type {string}
+     * @memberof ComplianceCheckRequestDto
+     */
+    text: string;
+    /**
+     * 来源字段名，如 title / detail / reply
+     * @type {string}
+     * @memberof ComplianceCheckRequestDto
+     */
+    field?: string;
+    /**
+     * 业务对象类型，如 product / review / content
+     * @type {string}
+     * @memberof ComplianceCheckRequestDto
+     */
+    subjectType?: string;
+    /**
+     * 业务对象 ID（复核时按它回业务表取原文）
+     * @type {string}
+     * @memberof ComplianceCheckRequestDto
+     */
+    subjectId?: string;
+}
+
+
+/**
+ * @export
+ */
+export const ComplianceCheckRequestDtoSceneEnum = {
+    ProductTitle: 'product_title',
+    ProductSellingPoint: 'product_selling_point',
+    ProductDetail: 'product_detail',
+    ProductTag: 'product_tag',
+    ReviewReply: 'review_reply',
+    CsReply: 'cs_reply',
+    Content: 'content',
+    Advice: 'advice',
+    Report: 'report',
+    AiOutput: 'ai_output'
+} as const;
+export type ComplianceCheckRequestDtoSceneEnum = typeof ComplianceCheckRequestDtoSceneEnum[keyof typeof ComplianceCheckRequestDtoSceneEnum];
+
+/**
+ * 
+ * @export
+ * @interface ComplianceCheckResultDto
+ */
+export interface ComplianceCheckResultDto {
+    /**
+     * 放行或拦截
+     * @type {string}
+     * @memberof ComplianceCheckResultDto
+     */
+    verdict: ComplianceCheckResultDtoVerdictEnum;
+    /**
+     * 场景
+     * @type {string}
+     * @memberof ComplianceCheckResultDto
+     */
+    scene: ComplianceCheckResultDtoSceneEnum;
+    /**
+     * 来源字段名
+     * @type {string}
+     * @memberof ComplianceCheckResultDto
+     */
+    field: string;
+    /**
+     * 规则集版本（词库变更必须递增）
+     * @type {string}
+     * @memberof ComplianceCheckResultDto
+     */
+    ruleSetVersion: string;
+    /**
+     * 规则集指纹（规则目录 + 全部词表）
+     * @type {string}
+     * @memberof ComplianceCheckResultDto
+     */
+    ruleSetFingerprint: string;
+    /**
+     * 原文 sha256 前 32 hex（不存原文）
+     * @type {string}
+     * @memberof ComplianceCheckResultDto
+     */
+    textDigest: string;
+    /**
+     * 原文长度（字符数）
+     * @type {number}
+     * @memberof ComplianceCheckResultDto
+     */
+    textLength: number;
+    /**
+     * 
+     * @type {Array<ComplianceHitDto>}
+     * @memberof ComplianceCheckResultDto
+     */
+    hits: Array<ComplianceHitDto>;
+}
+
+
+/**
+ * @export
+ */
+export const ComplianceCheckResultDtoVerdictEnum = {
+    Pass: 'pass',
+    Block: 'block'
+} as const;
+export type ComplianceCheckResultDtoVerdictEnum = typeof ComplianceCheckResultDtoVerdictEnum[keyof typeof ComplianceCheckResultDtoVerdictEnum];
+
+/**
+ * @export
+ */
+export const ComplianceCheckResultDtoSceneEnum = {
+    ProductTitle: 'product_title',
+    ProductSellingPoint: 'product_selling_point',
+    ProductDetail: 'product_detail',
+    ProductTag: 'product_tag',
+    ReviewReply: 'review_reply',
+    CsReply: 'cs_reply',
+    Content: 'content',
+    Advice: 'advice',
+    Report: 'report',
+    AiOutput: 'ai_output'
+} as const;
+export type ComplianceCheckResultDtoSceneEnum = typeof ComplianceCheckResultDtoSceneEnum[keyof typeof ComplianceCheckResultDtoSceneEnum];
+
+/**
+ * 
+ * @export
+ * @interface ComplianceHitDto
+ */
+export interface ComplianceHitDto {
+    /**
+     * 规则 ID
+     * @type {string}
+     * @memberof ComplianceHitDto
+     */
+    ruleId: ComplianceHitDtoRuleIdEnum;
+    /**
+     * 规则中文名
+     * @type {string}
+     * @memberof ComplianceHitDto
+     */
+    ruleName: string;
+    /**
+     * 严重级别：block 命中即拦截
+     * @type {string}
+     * @memberof ComplianceHitDto
+     */
+    severity: string;
+    /**
+     * 命中的词或正则片段
+     * @type {string}
+     * @memberof ComplianceHitDto
+     */
+    term: string;
+    /**
+     * 在原文中的起始位置
+     * @type {number}
+     * @memberof ComplianceHitDto
+     */
+    index: number;
+    /**
+     * 命中说明（规则 ID + 规则名 + 命中词）
+     * @type {string}
+     * @memberof ComplianceHitDto
+     */
+    message: string;
+}
+
+
+/**
+ * @export
+ */
+export const ComplianceHitDtoRuleIdEnum = {
+    C1: 'C1',
+    C2: 'C2',
+    C3: 'C3',
+    C4: 'C4',
+    C5: 'C5',
+    C6: 'C6',
+    C7: 'C7',
+    C8: 'C8',
+    C9: 'C9'
+} as const;
+export type ComplianceHitDtoRuleIdEnum = typeof ComplianceHitDtoRuleIdEnum[keyof typeof ComplianceHitDtoRuleIdEnum];
+
+/**
+ * 
+ * @export
+ * @interface ComplianceHitLogDto
+ */
+export interface ComplianceHitLogDto {
+    /**
+     * 命中记录 ID
+     * @type {string}
+     * @memberof ComplianceHitLogDto
+     */
+    id: string;
+    /**
+     * 场景
+     * @type {string}
+     * @memberof ComplianceHitLogDto
+     */
+    scene: ComplianceHitLogDtoSceneEnum;
+    /**
+     * 规则 ID
+     * @type {string}
+     * @memberof ComplianceHitLogDto
+     */
+    ruleId: ComplianceHitLogDtoRuleIdEnum;
+    /**
+     * 规则中文名
+     * @type {string}
+     * @memberof ComplianceHitLogDto
+     */
+    ruleName: string;
+    /**
+     * 严重级别
+     * @type {string}
+     * @memberof ComplianceHitLogDto
+     */
+    severity: string;
+    /**
+     * 命中的词
+     * @type {string}
+     * @memberof ComplianceHitLogDto
+     */
+    term: string;
+    /**
+     * 来源字段名
+     * @type {string}
+     * @memberof ComplianceHitLogDto
+     */
+    field: string;
+    /**
+     * 原文指纹（不存原文）
+     * @type {string}
+     * @memberof ComplianceHitLogDto
+     */
+    textDigest: string;
+    /**
+     * 原文长度
+     * @type {number}
+     * @memberof ComplianceHitLogDto
+     */
+    textLength: number;
+    /**
+     * 业务对象类型
+     * @type {string}
+     * @memberof ComplianceHitLogDto
+     */
+    subjectType: string | null;
+    /**
+     * 业务对象 ID
+     * @type {string}
+     * @memberof ComplianceHitLogDto
+     */
+    subjectId: string | null;
+    /**
+     * 操作人 user_id
+     * @type {string}
+     * @memberof ComplianceHitLogDto
+     */
+    actorId: string | null;
+    /**
+     * 端类型
+     * @type {string}
+     * @memberof ComplianceHitLogDto
+     */
+    clientType: string | null;
+    /**
+     * 规则集版本
+     * @type {string}
+     * @memberof ComplianceHitLogDto
+     */
+    ruleSetVersion: string;
+    /**
+     * 发生时间（ISO 8601）
+     * @type {string}
+     * @memberof ComplianceHitLogDto
+     */
+    createdAt: string;
+}
+
+
+/**
+ * @export
+ */
+export const ComplianceHitLogDtoSceneEnum = {
+    ProductTitle: 'product_title',
+    ProductSellingPoint: 'product_selling_point',
+    ProductDetail: 'product_detail',
+    ProductTag: 'product_tag',
+    ReviewReply: 'review_reply',
+    CsReply: 'cs_reply',
+    Content: 'content',
+    Advice: 'advice',
+    Report: 'report',
+    AiOutput: 'ai_output'
+} as const;
+export type ComplianceHitLogDtoSceneEnum = typeof ComplianceHitLogDtoSceneEnum[keyof typeof ComplianceHitLogDtoSceneEnum];
+
+/**
+ * @export
+ */
+export const ComplianceHitLogDtoRuleIdEnum = {
+    C1: 'C1',
+    C2: 'C2',
+    C3: 'C3',
+    C4: 'C4',
+    C5: 'C5',
+    C6: 'C6',
+    C7: 'C7',
+    C8: 'C8',
+    C9: 'C9'
+} as const;
+export type ComplianceHitLogDtoRuleIdEnum = typeof ComplianceHitLogDtoRuleIdEnum[keyof typeof ComplianceHitLogDtoRuleIdEnum];
+
+/**
+ * 
+ * @export
+ * @interface ComplianceHitLogListDto
+ */
+export interface ComplianceHitLogListDto {
+    /**
+     * 
+     * @type {Array<ComplianceHitLogDto>}
+     * @memberof ComplianceHitLogListDto
+     */
+    items: Array<ComplianceHitLogDto>;
+    /**
+     * 符合筛选条件的总数
+     * @type {number}
+     * @memberof ComplianceHitLogListDto
+     */
+    total: number;
+}
+/**
+ * 
+ * @export
+ * @interface ComplianceRuleDto
+ */
+export interface ComplianceRuleDto {
+    /**
+     * 规则 ID
+     * @type {string}
+     * @memberof ComplianceRuleDto
+     */
+    id: ComplianceRuleDtoIdEnum;
+    /**
+     * 规则中文名
+     * @type {string}
+     * @memberof ComplianceRuleDto
+     */
+    name: string;
+    /**
+     * 规则说明（含需求依据）
+     * @type {string}
+     * @memberof ComplianceRuleDto
+     */
+    description: string;
+    /**
+     * 严重级别
+     * @type {string}
+     * @memberof ComplianceRuleDto
+     */
+    severity: string;
+    /**
+     * 适用场景
+     * @type {Array<string>}
+     * @memberof ComplianceRuleDto
+     */
+    scenes: Array<ComplianceRuleDtoScenesEnum>;
+}
+
+
+/**
+ * @export
+ */
+export const ComplianceRuleDtoIdEnum = {
+    C1: 'C1',
+    C2: 'C2',
+    C3: 'C3',
+    C4: 'C4',
+    C5: 'C5',
+    C6: 'C6',
+    C7: 'C7',
+    C8: 'C8',
+    C9: 'C9'
+} as const;
+export type ComplianceRuleDtoIdEnum = typeof ComplianceRuleDtoIdEnum[keyof typeof ComplianceRuleDtoIdEnum];
+
+/**
+ * @export
+ */
+export const ComplianceRuleDtoScenesEnum = {
+    ProductTitle: 'product_title',
+    ProductSellingPoint: 'product_selling_point',
+    ProductDetail: 'product_detail',
+    ProductTag: 'product_tag',
+    ReviewReply: 'review_reply',
+    CsReply: 'cs_reply',
+    Content: 'content',
+    Advice: 'advice',
+    Report: 'report',
+    AiOutput: 'ai_output'
+} as const;
+export type ComplianceRuleDtoScenesEnum = typeof ComplianceRuleDtoScenesEnum[keyof typeof ComplianceRuleDtoScenesEnum];
+
+/**
+ * 
+ * @export
+ * @interface ComplianceRuleListDto
+ */
+export interface ComplianceRuleListDto {
+    /**
+     * 规则集版本
+     * @type {string}
+     * @memberof ComplianceRuleListDto
+     */
+    ruleSetVersion: string;
+    /**
+     * 规则集指纹
+     * @type {string}
+     * @memberof ComplianceRuleListDto
+     */
+    ruleSetFingerprint: string;
+    /**
+     * 
+     * @type {Array<ComplianceSceneDto>}
+     * @memberof ComplianceRuleListDto
+     */
+    scenes: Array<ComplianceSceneDto>;
+    /**
+     * 
+     * @type {Array<ComplianceRuleDto>}
+     * @memberof ComplianceRuleListDto
+     */
+    rules: Array<ComplianceRuleDto>;
+}
+/**
+ * 
+ * @export
+ * @interface ComplianceSceneDto
+ */
+export interface ComplianceSceneDto {
+    /**
+     * 场景 code
+     * @type {string}
+     * @memberof ComplianceSceneDto
+     */
+    scene: ComplianceSceneDtoSceneEnum;
+    /**
+     * 场景中文名
+     * @type {string}
+     * @memberof ComplianceSceneDto
+     */
+    label: string;
+}
+
+
+/**
+ * @export
+ */
+export const ComplianceSceneDtoSceneEnum = {
+    ProductTitle: 'product_title',
+    ProductSellingPoint: 'product_selling_point',
+    ProductDetail: 'product_detail',
+    ProductTag: 'product_tag',
+    ReviewReply: 'review_reply',
+    CsReply: 'cs_reply',
+    Content: 'content',
+    Advice: 'advice',
+    Report: 'report',
+    AiOutput: 'ai_output'
+} as const;
+export type ComplianceSceneDtoSceneEnum = typeof ComplianceSceneDtoSceneEnum[keyof typeof ComplianceSceneDtoSceneEnum];
+
+/**
+ * 
+ * @export
+ * @interface ComplianceStatItemDto
+ */
+export interface ComplianceStatItemDto {
+    /**
+     * 规则 ID 或场景 code
+     * @type {string}
+     * @memberof ComplianceStatItemDto
+     */
+    key: string;
+    /**
+     * 命中行数
+     * @type {number}
+     * @memberof ComplianceStatItemDto
+     */
+    count: number;
+}
+/**
+ * 
+ * @export
+ * @interface ComplianceStatsDto
+ */
+export interface ComplianceStatsDto {
+    /**
+     * 统计窗口（天）
+     * @type {number}
+     * @memberof ComplianceStatsDto
+     */
+    windowDays: number;
+    /**
+     * 窗口内命中行数合计
+     * @type {number}
+     * @memberof ComplianceStatsDto
+     */
+    totalHits: number;
+    /**
+     * 
+     * @type {Array<ComplianceStatItemDto>}
+     * @memberof ComplianceStatsDto
+     */
+    byRule: Array<ComplianceStatItemDto>;
+    /**
+     * 
+     * @type {Array<ComplianceStatItemDto>}
+     * @memberof ComplianceStatsDto
+     */
+    byScene: Array<ComplianceStatItemDto>;
+}
+/**
+ * 
+ * @export
  * @interface ConsentStatusItemDto
  */
 export interface ConsentStatusItemDto {
