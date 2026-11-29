@@ -20,7 +20,13 @@ import type {
   AuditLogListDto,
   RoleAssignmentResponseDto,
   RolesResponseDto,
+  ScaleVersionDetailDto,
+  ScaleVersionListDto,
 } from '../models/index';
+
+export interface AdminControllerScaleVersionRequest {
+    version: string;
+}
 
 export interface AdminControllerSetRoleRequest {
     userId: string;
@@ -106,6 +112,65 @@ export class AdminApi extends runtime.BaseAPI {
      */
     async adminControllerRoles(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<RolesResponseDto> {
         const response = await this.adminControllerRolesRaw(initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * 量表版本详情（只读，题目按 seq 升序）
+     */
+    async adminControllerScaleVersionRaw(requestParameters: AdminControllerScaleVersionRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ScaleVersionDetailDto>> {
+        if (requestParameters['version'] == null) {
+            throw new runtime.RequiredError(
+                'version',
+                'Required parameter "version" was null or undefined when calling adminControllerScaleVersion().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/admin/scale/versions/{version}`.replace(`{${"version"}}`, encodeURIComponent(String(requestParameters['version']))),
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 量表版本详情（只读，题目按 seq 升序）
+     */
+    async adminControllerScaleVersion(requestParameters: AdminControllerScaleVersionRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ScaleVersionDetailDto> {
+        const response = await this.adminControllerScaleVersionRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * 量表版本列表（只读；后台没有任何增删题/改计分的路由）
+     */
+    async adminControllerScaleVersionsRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ScaleVersionListDto>> {
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/admin/scale/versions`,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 量表版本列表（只读；后台没有任何增删题/改计分的路由）
+     */
+    async adminControllerScaleVersions(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ScaleVersionListDto> {
+        const response = await this.adminControllerScaleVersionsRaw(initOverrides);
         return await response.value();
     }
 

@@ -52,6 +52,8 @@ All URIs are relative to *http://localhost*
 | *AdminApi* | [**adminControllerAuditLogs**](docs/AdminApi.md#admincontrollerauditlogs) | **GET** /v1/admin/audit-logs | 审计日志查询/导出（按时间倒序，只读） |
 | *AdminApi* | [**adminControllerMe**](docs/AdminApi.md#admincontrollerme) | **GET** /v1/admin/me | 当前后台账号的角色与权限位（未分配角色 403） |
 | *AdminApi* | [**adminControllerRoles**](docs/AdminApi.md#admincontrollerroles) | **GET** /v1/admin/roles | 角色权限矩阵（后台菜单与权限页复用同一份） |
+| *AdminApi* | [**adminControllerScaleVersion**](docs/AdminApi.md#admincontrollerscaleversion) | **GET** /v1/admin/scale/versions/{version} | 量表版本详情（只读，题目按 seq 升序） |
+| *AdminApi* | [**adminControllerScaleVersions**](docs/AdminApi.md#admincontrollerscaleversions) | **GET** /v1/admin/scale/versions | 量表版本列表（只读；后台没有任何增删题/改计分的路由） |
 | *AdminApi* | [**adminControllerSetRole**](docs/AdminApi.md#admincontrollersetrole) | **PUT** /v1/admin/users/{userId}/role | 指派/变更/撤销后台角色（写审计，含前后值） |
 | *AdminApi* | [**adminControllerUsers**](docs/AdminApi.md#admincontrollerusers) | **GET** /v1/admin/users | 用户列表（手机号服务端脱敏，不含健康内容） |
 | *AuthApi* | [**authControllerLogout**](docs/AuthApi.md#authcontrollerlogout) | **POST** /v1/auth/logout | 登出：撤销会话，旧 access / refresh 一律失效 |
@@ -64,6 +66,9 @@ All URIs are relative to *http://localhost*
 | *ConsentApi* | [**consentControllerGrant**](docs/ConsentApi.md#consentcontrollergrant) | **POST** /v1/consents/grant | 授予同意（健康数据必须单独提交，不得与其他协议打包） |
 | *ConsentApi* | [**consentControllerRevoke**](docs/ConsentApi.md#consentcontrollerrevoke) | **POST** /v1/consents/revoke | 撤回同意（只置撤回时间，历史留痕不删除） |
 | *ConsentApi* | [**consentControllerStatus**](docs/ConsentApi.md#consentcontrollerstatus) | **GET** /v1/consents/status | 当前用户各协议的同意状态 |
+| *ScaleApi* | [**scaleControllerCurrent**](docs/ScaleApi.md#scalecontrollercurrent) | **GET** /v1/scale/current | 当前生效量表（27 题结构 + 5 级选项） |
+| *ScaleApi* | [**scaleControllerVersion**](docs/ScaleApi.md#scalecontrollerversion) | **GET** /v1/scale/versions/{version} | 指定版本量表详情（题目按 seq 升序） |
+| *ScaleApi* | [**scaleControllerVersions**](docs/ScaleApi.md#scalecontrollerversions) | **GET** /v1/scale/versions | 量表版本列表 |
 | *SystemApi* | [**healthControllerCheck**](docs/SystemApi.md#healthcontrollercheck) | **GET** /v1/health | 健康检查 |
 
 
@@ -92,6 +97,11 @@ All URIs are relative to *http://localhost*
  - [org.openapitools.client.models.RoleAssignmentResponseDto](docs/RoleAssignmentResponseDto.md)
  - [org.openapitools.client.models.RolePolicyDto](docs/RolePolicyDto.md)
  - [org.openapitools.client.models.RolesResponseDto](docs/RolesResponseDto.md)
+ - [org.openapitools.client.models.ScaleOptionDto](docs/ScaleOptionDto.md)
+ - [org.openapitools.client.models.ScaleQuestionDto](docs/ScaleQuestionDto.md)
+ - [org.openapitools.client.models.ScaleVersionDetailDto](docs/ScaleVersionDetailDto.md)
+ - [org.openapitools.client.models.ScaleVersionDto](docs/ScaleVersionDto.md)
+ - [org.openapitools.client.models.ScaleVersionListDto](docs/ScaleVersionListDto.md)
  - [org.openapitools.client.models.SendSmsResponseDto](docs/SendSmsResponseDto.md)
  - [org.openapitools.client.models.SmsLoginResponseDto](docs/SmsLoginResponseDto.md)
  - [org.openapitools.client.models.TokenPairDto](docs/TokenPairDto.md)
