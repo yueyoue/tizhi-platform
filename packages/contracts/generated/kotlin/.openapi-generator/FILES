@@ -4,6 +4,8 @@ docs/AccountApi.md
 docs/AccountExportDto.md
 docs/AdminApi.md
 docs/AdminMeDto.md
+docs/AdminUserDto.md
+docs/AdminUserListDto.md
 docs/AgreementDto.md
 docs/AgreementsResponseDto.md
 docs/AuditLogDto.md
@@ -59,6 +61,8 @@ src/main/kotlin/org/openapitools/client/infrastructure/URIAdapter.kt
 src/main/kotlin/org/openapitools/client/infrastructure/UUIDAdapter.kt
 src/main/kotlin/org/openapitools/client/models/AccountExportDto.kt
 src/main/kotlin/org/openapitools/client/models/AdminMeDto.kt
+src/main/kotlin/org/openapitools/client/models/AdminUserDto.kt
+src/main/kotlin/org/openapitools/client/models/AdminUserListDto.kt
 src/main/kotlin/org/openapitools/client/models/AgreementDto.kt
 src/main/kotlin/org/openapitools/client/models/AgreementsResponseDto.kt
 src/main/kotlin/org/openapitools/client/models/AuditLogDto.kt

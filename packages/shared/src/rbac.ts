@@ -28,6 +28,8 @@ export const RBAC_RESOURCES = [
   'compliance',
   'finance',
   'supply',
+  // 用户基础信息（手机号等，出参一律服务端脱敏；健康内容仍走 health 权限）
+  'user',
   'system',
   'audit',
 ] as const;
@@ -61,8 +63,17 @@ export const ROLE_PERMISSIONS: Record<AdminRole, readonly Permission[]> = {
     'content:read',
     'content:write',
     'compliance:read',
+    // 后台用户列表只给基础信息（手机号已服务端脱敏）
+    'user:read',
   ],
-  platform_cs: ['product:read', 'order:read', 'order:write', 'health:read', 'content:read'],
+  platform_cs: [
+    'product:read',
+    'order:read',
+    'order:write',
+    'health:read',
+    'content:read',
+    'user:read',
+  ],
   platform_finance: ['product:read', 'order:read', 'finance:read', 'finance:write'],
   content_editor: ['product:read', 'content:read', 'content:write', 'compliance:read'],
   compliance_reviewer: ['product:read', 'content:review', 'compliance:read', 'compliance:write'],

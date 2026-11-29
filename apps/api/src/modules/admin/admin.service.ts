@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import type { AdminRole } from '@prisma/client';
 import { ADMIN_ROLES, permissionsOf } from '@tizhi/shared';
 
+import { maskPhone } from '../../common/masking';
 import { PrismaService } from '../../common/prisma.service';
 
 export interface RoleAssignmentView {
@@ -12,6 +13,15 @@ export interface RoleAssignmentView {
 export interface RolePolicyView {
   role: AdminRole;
   permissions: readonly string[];
+}
+
+/** 后台用户列表项（T1.6：基础信息脱敏，手机号只留前 3 后 4） */
+export interface AdminUserView {
+  userId: string;
+  phoneMasked: string | null;
+  providers: string[];
+  createdAt: Date;
+  deleted: boolean;
 }
 
 /**
@@ -57,5 +67,44 @@ export class AdminService {
   /** 角色权限目录（后台权限页与菜单直接复用同一份矩阵） */
   listRolePolicies(): RolePolicyView[] {
     return ADMIN_ROLES.map((role) => ({ role, permissions: permissionsOf(role) }));
+  }
+
+  /**
+   * 后台用户列表（T1.6）：只返回基础信息，手机号服务端脱敏（前 3 后 4）。
+   * 健康档案内容不在本接口——那需要 health 权限 + 字段级脱敏（随 T2.4 健康数据建表落地）。
+   */
+  async listUsers(
+    query: { limit?: number; offset?: number } = {},
+  ): Promise<{ items: AdminUserView[]; total: number }> {
+    const take = Math.min(Math.max(query.limit ?? 20, 1), 100);
+    const skip = Math.max(query.offset ?? 0, 0);
+    const [users, total] = await Promise.all([
+      this.prisma.user.findMany({
+        orderBy: { createdAt: 'desc' },
+        take,
+        skip,
+        select: {
+          id: true,
+          createdAt: true,
+          deletedAt: true,
+          identities: { select: { provider: true, externalId: true } },
+        },
+      }),
+      this.prisma.user.count(),
+    ]);
+
+    return {
+      items: users.map((user) => {
+        const phone = user.identities.find((identity) => identity.provider === 'phone');
+        return {
+          userId: user.id,
+          phoneMasked: phone ? maskPhone(phone.externalId) : null,
+          providers: user.identities.map((identity) => identity.provider),
+          createdAt: user.createdAt,
+          deleted: user.deletedAt !== null,
+        };
+      }),
+      total,
+    };
   }
 }

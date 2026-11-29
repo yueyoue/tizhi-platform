@@ -96,6 +96,12 @@ describe('RBAC 与审计（T1.5 验收）', () => {
     expect(log?.method).toBe('GET');
     expect(log?.path).toContain('/v1/admin/me');
     expect(log?.actorRole).toBeNull();
+
+    // T1.6：用户列表同样要求后台角色
+    await request(app.getHttpServer())
+      .get('/v1/admin/users')
+      .set(as(nobody.accessToken))
+      .expect(403);
   });
 
   it('系统管理员：/admin/me 返回角色与权限位；/admin/roles 返回完整矩阵', async () => {
@@ -165,6 +171,21 @@ describe('RBAC 与审计（T1.5 验收）', () => {
     const assignDenied = await lastAudit({ action: 'system.config' });
     expect(assignDenied?.result).toBe('denied');
     expect(assignDenied?.actorRole).toBe('platform_ops');
+  });
+
+  it('用户列表：手机号服务端脱敏，响应内无明文手机号（T1.6 验收）', async () => {
+    const res = await request(app.getHttpServer())
+      .get('/v1/admin/users?limit=50')
+      .set(as(ops.accessToken))
+      .expect(200);
+
+    expect(res.body.total).toBeGreaterThan(0);
+    const listed = res.body.items.find((item: { userId: string }) => item.userId === ops.userId);
+    expect(listed.phoneMasked).toBe('139****0002');
+    expect(listed.providers).toContain('phone');
+
+    // 抓包口径：整个响应体不含任何明文手机号
+    expect(JSON.stringify(res.body)).not.toMatch(/1[3-9]\d{9}/);
   });
 
   it('审计查询：管理员可读，支持按结果与资源筛选', async () => {

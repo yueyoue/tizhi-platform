@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import type { DeletionRequestStatus } from '@prisma/client';
 
+import { maskPhone } from '../../common/masking';
 import { PrismaService } from '../../common/prisma.service';
 
 /** 注销冷却期（天）：期内冻结登录，可用手机验证码自助撤回；需求未定具体天数，先取 7 天 */
@@ -150,7 +151,9 @@ export class AccountService {
         profile: { id: user.id, createdAt: user.createdAt },
         identities: identities.map((identity) => ({
           provider: identity.provider,
-          externalId: identity.externalId,
+          // T1.6：手机号在服务端脱敏，导出也不回明文（前端/抓包拿不到）
+          externalId:
+            identity.provider === 'phone' ? maskPhone(identity.externalId) : identity.externalId,
           createdAt: identity.createdAt,
         })),
         sessions: sessions.map((session) => ({

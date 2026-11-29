@@ -19,6 +19,7 @@ import { AdminService } from './admin.service';
 import { AuditService } from './audit.service';
 import {
   AdminMeDto,
+  AdminUserListDto,
   AuditLogDto,
   AuditLogListDto,
   auditQuerySchema,
@@ -26,6 +27,7 @@ import {
   RoleAssignmentResponseDto,
   RolesResponseDto,
   setRoleBodySchema,
+  userQuerySchema,
 } from './dto/admin.dto';
 import { AdminRequest, RbacGuard } from './rbac.guard';
 import { RequirePermission } from './require-permission.decorator';
@@ -102,6 +104,26 @@ export class AdminController {
     const parsed = parseAdminBody(auditQuerySchema, query ?? {});
     const { items, total } = await this.audit.list(parsed);
     return { items: items.map(toAuditDto), total };
+  }
+
+  @Get('users')
+  @RequirePermission('user', 'read')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: '用户列表（手机号服务端脱敏，不含健康内容）' })
+  @ApiOkResponse({ type: AdminUserListDto })
+  async users(@Query() query: unknown): Promise<AdminUserListDto> {
+    const parsed = parseAdminBody(userQuerySchema, query ?? {});
+    const { items, total } = await this.admin.listUsers(parsed);
+    return {
+      items: items.map((user) => ({
+        userId: user.userId,
+        phoneMasked: user.phoneMasked,
+        providers: user.providers,
+        createdAt: user.createdAt.toISOString(),
+        deleted: user.deleted,
+      })),
+      total,
+    };
   }
 
   @Put('users/:userId/role')
