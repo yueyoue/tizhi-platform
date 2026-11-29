@@ -398,7 +398,7 @@ jobs:
 | T0.2 | API 骨架 | 已验证 | [#2](https://github.com/yueyoue/tizhi-platform/pull/2) | [ci](https://github.com/yueyoue/tizhi-platform/actions/runs/46216974060) | 2026-11-29 | env 校验/x-client/capabilities/统一错误体均有单测与 e2e |
 | T0.3 | 数据库与迁移 | 已验证 | [#3](https://github.com/yueyoue/tizhi-platform/pull/3) | [ci](https://github.com/yueyoue/tizhi-platform/actions/runs/46217316921) | 2026-11-29 | Prisma+PG16；CI service 内 migrate deploy + seed 跑通 |
 | T0.4 | 契约先行 | 已验证 | [#4](https://github.com/yueyoue/tizhi-platform/pull/4) | [ci](https://github.com/yueyoue/tizhi-platform/actions/runs/46218388865) | 2026-11-29 | OpenAPI→TS/Kotlin 客户端；CI 重生成 diff 为空；产物为 OpenAPI 3.0 |
-| T0.5 | 后台骨架 | 未开始 | — | — | — | — |
+| T0.5 | 后台骨架 | 已验证 | [#5](https://github.com/yueyoue/tizhi-platform/pull/5) | [ci](https://github.com/yueyoue/tizhi-platform/actions/runs/46218948630) | 2026-11-29 | build 产出 dist；请求层含 x-client=web |
 | T0.6 | 安卓骨架 | 未开始 | — | — | — | — |
 | T0.7 | CI 三作业 | 未开始 | — | — | — | — |
 | T0.8 | 质量门 | 未开始 | — | — | — | — |
