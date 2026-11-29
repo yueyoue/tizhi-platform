@@ -74,6 +74,8 @@ export interface DimensionJudgement {
 export interface PrimaryJudgement extends DimensionJudgement {
   /** 主体质是否来自平和质判定 */
   fromBalanced: boolean;
+  /** 平和质判「基本是」（结论文案追加「（基本是）」，仅 fromBalanced 时有意义） */
+  basic?: boolean;
 }
 
 export interface BalancedJudgement {
@@ -165,7 +167,7 @@ function buildConclusion(
   if (!primary) {
     return concurrent.length === 0 ? '未达判定阈值' : `未达主体质判定线；倾向：${concurrentText}`;
   }
-  const head = `主体质：${primary.label}${primary.level === 'basically' ? '（基本是）' : ''}`;
+  const head = `主体质：${primary.label}${primary.basic ? '（基本是）' : ''}`;
   return concurrent.length === 0 ? head : `${head}；兼夹倾向：${concurrentText}`;
 }
 
@@ -279,6 +281,7 @@ export function scoreScale(
       convertedScore: balancedScore.convertedScore,
       level: 'yes',
       fromBalanced: true,
+      basic: true,
     };
     concurrent = [...tendencyList];
   } else {

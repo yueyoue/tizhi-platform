@@ -158,7 +158,7 @@ describe('计分与判定（T2.2 验收）', () => {
     const result = scoreScale(scale, answers);
     expect(result.balanced.level).toBe('basically');
     expect(result.primary?.dimension).toBe('pinghe');
-    expect(result.primary?.level).toBe('basically');
+    expect(result.primary?.basic).toBe(true);
     expect(result.concurrent[0].dimension).toBe('qiyu');
     expect(result.conclusion).toContain('（基本是）');
   });
