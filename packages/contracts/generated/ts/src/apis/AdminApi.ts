@@ -16,6 +16,8 @@
 import * as runtime from '../runtime';
 import type {
   AdminMeDto,
+  AdminReportDetailDto,
+  AdminReportListDto,
   AdminUserListDto,
   AdviceEntryDto,
   AdviceEntryUpdateResponseDto,
@@ -32,6 +34,7 @@ import type {
   ComplianceRuleListDto,
   ComplianceStatsDto,
   LabelGroupsDto,
+  LabelPhraseListDto,
   LabelUpdateResponseDto,
   ReportTemplateDto,
   ReportTemplateListDto,
@@ -40,6 +43,10 @@ import type {
   ScaleVersionDetailDto,
   ScaleVersionListDto,
 } from '../models/index';
+
+export interface AdminControllerAdminReportRequest {
+    id: string;
+}
 
 export interface AdminControllerAdviceVersionRequest {
     version: string;
@@ -96,6 +103,65 @@ export interface AdminControllerUpdateScaleLabelRequest {
  * 
  */
 export class AdminApi extends runtime.BaseAPI {
+
+    /**
+     * 后台快照明细（含 HTML 与作答明细；写读审计）
+     */
+    async adminControllerAdminReportRaw(requestParameters: AdminControllerAdminReportRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<AdminReportDetailDto>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling adminControllerAdminReport().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/admin/reports/{id}`.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id']))),
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 后台快照明细（含 HTML 与作答明细；写读审计）
+     */
+    async adminControllerAdminReport(requestParameters: AdminControllerAdminReportRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AdminReportDetailDto> {
+        const response = await this.adminControllerAdminReportRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * 后台快照检索（手机号脱敏、列表不含 HTML；写读审计）
+     */
+    async adminControllerAdminReportsRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<AdminReportListDto>> {
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/admin/reports`,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 后台快照检索（手机号脱敏、列表不含 HTML；写读审计）
+     */
+    async adminControllerAdminReports(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AdminReportListDto> {
+        const response = await this.adminControllerAdminReportsRaw(initOverrides);
+        return await response.value();
+    }
 
     /**
      * 建议库版本明细（条目 + 食材名）
@@ -438,6 +504,32 @@ export class AdminApi extends runtime.BaseAPI {
      */
     async adminControllerCreateReportTemplate(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ReportTemplateDto> {
         const response = await this.adminControllerCreateReportTemplateRaw(initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * 标签短语库（映射配置下拉选项，只读）
+     */
+    async adminControllerLabelPhrasesRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<LabelPhraseListDto>> {
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/admin/scale/phrases`,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 标签短语库（映射配置下拉选项，只读）
+     */
+    async adminControllerLabelPhrases(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<LabelPhraseListDto> {
+        const response = await this.adminControllerLabelPhrasesRaw(initOverrides);
         return await response.value();
     }
 

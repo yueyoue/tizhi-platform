@@ -63,6 +63,195 @@ export type AdminMeDtoRoleEnum = typeof AdminMeDtoRoleEnum[keyof typeof AdminMeD
 /**
  * 
  * @export
+ * @interface AdminReportDetailDto
+ */
+export interface AdminReportDetailDto {
+    /**
+     * 快照 ID
+     * @type {string}
+     * @memberof AdminReportDetailDto
+     */
+    id: string;
+    /**
+     * 评测会话 ID
+     * @type {string}
+     * @memberof AdminReportDetailDto
+     */
+    assessmentSessionId: string;
+    /**
+     * 用户 ID（内部标识）
+     * @type {string}
+     * @memberof AdminReportDetailDto
+     */
+    userId: string;
+    /**
+     * 用户手机号（服务端脱敏；无手机号身份为 null）
+     * @type {string}
+     * @memberof AdminReportDetailDto
+     */
+    userPhoneMasked: string | null;
+    /**
+     * 量表版本
+     * @type {string}
+     * @memberof AdminReportDetailDto
+     */
+    scaleVersion: string;
+    /**
+     * 映射版本（量表版本 + 映射指纹）
+     * @type {string}
+     * @memberof AdminReportDetailDto
+     */
+    mappingVersion: string;
+    /**
+     * 建议库版本
+     * @type {string}
+     * @memberof AdminReportDetailDto
+     */
+    adviceVersion: string;
+    /**
+     * 模板版本
+     * @type {string}
+     * @memberof AdminReportDetailDto
+     */
+    templateVersion: string;
+    /**
+     * AI 模型版本
+     * @type {string}
+     * @memberof AdminReportDetailDto
+     */
+    aiModelVersion: string | null;
+    /**
+     * 提示词版本
+     * @type {string}
+     * @memberof AdminReportDetailDto
+     */
+    promptVersion: string | null;
+    /**
+     * 生成时间（ISO8601）
+     * @type {string}
+     * @memberof AdminReportDetailDto
+     */
+    generatedAt: string;
+    /**
+     * 落库时间（ISO8601）
+     * @type {string}
+     * @memberof AdminReportDetailDto
+     */
+    createdAt: string;
+    /**
+     * 渲染后的完整 HTML 快照（含「我的作答」，即作答明细）
+     * @type {string}
+     * @memberof AdminReportDetailDto
+     */
+    html: string;
+    /**
+     * 结论副本（判定结果 + 当时命中的建议 entryCode）
+     * @type {object}
+     * @memberof AdminReportDetailDto
+     */
+    conclusion: object;
+}
+/**
+ * 
+ * @export
+ * @interface AdminReportListDto
+ */
+export interface AdminReportListDto {
+    /**
+     * 
+     * @type {Array<AdminReportSnapshotDto>}
+     * @memberof AdminReportListDto
+     */
+    items: Array<AdminReportSnapshotDto>;
+    /**
+     * 符合筛选条件的总数
+     * @type {number}
+     * @memberof AdminReportListDto
+     */
+    total: number;
+}
+/**
+ * 
+ * @export
+ * @interface AdminReportSnapshotDto
+ */
+export interface AdminReportSnapshotDto {
+    /**
+     * 快照 ID
+     * @type {string}
+     * @memberof AdminReportSnapshotDto
+     */
+    id: string;
+    /**
+     * 评测会话 ID
+     * @type {string}
+     * @memberof AdminReportSnapshotDto
+     */
+    assessmentSessionId: string;
+    /**
+     * 用户 ID（内部标识）
+     * @type {string}
+     * @memberof AdminReportSnapshotDto
+     */
+    userId: string;
+    /**
+     * 用户手机号（服务端脱敏；无手机号身份为 null）
+     * @type {string}
+     * @memberof AdminReportSnapshotDto
+     */
+    userPhoneMasked: string | null;
+    /**
+     * 量表版本
+     * @type {string}
+     * @memberof AdminReportSnapshotDto
+     */
+    scaleVersion: string;
+    /**
+     * 映射版本（量表版本 + 映射指纹）
+     * @type {string}
+     * @memberof AdminReportSnapshotDto
+     */
+    mappingVersion: string;
+    /**
+     * 建议库版本
+     * @type {string}
+     * @memberof AdminReportSnapshotDto
+     */
+    adviceVersion: string;
+    /**
+     * 模板版本
+     * @type {string}
+     * @memberof AdminReportSnapshotDto
+     */
+    templateVersion: string;
+    /**
+     * AI 模型版本
+     * @type {string}
+     * @memberof AdminReportSnapshotDto
+     */
+    aiModelVersion: string | null;
+    /**
+     * 提示词版本
+     * @type {string}
+     * @memberof AdminReportSnapshotDto
+     */
+    promptVersion: string | null;
+    /**
+     * 生成时间（ISO8601）
+     * @type {string}
+     * @memberof AdminReportSnapshotDto
+     */
+    generatedAt: string;
+    /**
+     * 落库时间（ISO8601）
+     * @type {string}
+     * @memberof AdminReportSnapshotDto
+     */
+    createdAt: string;
+}
+/**
+ * 
+ * @export
  * @interface AdminUserDto
  */
 export interface AdminUserDto {
@@ -1945,6 +2134,38 @@ export const LabelMappingDtoBodyPartEnum = {
 } as const;
 export type LabelMappingDtoBodyPartEnum = typeof LabelMappingDtoBodyPartEnum[keyof typeof LabelMappingDtoBodyPartEnum];
 
+/**
+ * 
+ * @export
+ * @interface LabelPhraseDto
+ */
+export interface LabelPhraseDto {
+    /**
+     * 短语 code（库内值）
+     * @type {string}
+     * @memberof LabelPhraseDto
+     */
+    code: string;
+    /**
+     * 短语文字（表现描述，禁证候名）
+     * @type {string}
+     * @memberof LabelPhraseDto
+     */
+    text: string;
+}
+/**
+ * 
+ * @export
+ * @interface LabelPhraseListDto
+ */
+export interface LabelPhraseListDto {
+    /**
+     * 
+     * @type {Array<LabelPhraseDto>}
+     * @memberof LabelPhraseListDto
+     */
+    items: Array<LabelPhraseDto>;
+}
 /**
  * 
  * @export

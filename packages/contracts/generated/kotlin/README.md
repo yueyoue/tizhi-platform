@@ -49,6 +49,8 @@ All URIs are relative to *http://localhost*
 | *AccountApi* | [**accountControllerDeletionStatus**](docs/AccountApi.md#accountcontrollerdeletionstatus) | **GET** /v1/account/deletion | 查询注销申请状态 |
 | *AccountApi* | [**accountControllerExport**](docs/AccountApi.md#accountcontrollerexport) | **GET** /v1/account/export | 导出本人全量数据（查阅/复制权） |
 | *AccountApi* | [**accountControllerRequestDeletion**](docs/AccountApi.md#accountcontrollerrequestdeletion) | **POST** /v1/account/deletion | 申请注销（立即冻结登录，冷却期内可验证码撤回） |
+| *AdminApi* | [**adminControllerAdminReport**](docs/AdminApi.md#admincontrolleradminreport) | **GET** /v1/admin/reports/{id} | 后台快照明细（含 HTML 与作答明细；写读审计） |
+| *AdminApi* | [**adminControllerAdminReports**](docs/AdminApi.md#admincontrolleradminreports) | **GET** /v1/admin/reports | 后台快照检索（手机号脱敏、列表不含 HTML；写读审计） |
 | *AdminApi* | [**adminControllerAdviceVersion**](docs/AdminApi.md#admincontrolleradviceversion) | **GET** /v1/admin/advice/versions/{version} | 建议库版本明细（条目 + 食材名） |
 | *AdminApi* | [**adminControllerAdviceVersions**](docs/AdminApi.md#admincontrolleradviceversions) | **GET** /v1/admin/advice/versions | 建议库版本列表（含 draft） |
 | *AdminApi* | [**adminControllerAiHealth**](docs/AdminApi.md#admincontrolleraihealth) | **GET** /v1/admin/ai/health | AI 网关健康度（近 7 日调用/缓存命中/降级率） |
@@ -60,6 +62,7 @@ All URIs are relative to *http://localhost*
 | *AdminApi* | [**adminControllerCreateAdviceVersion**](docs/AdminApi.md#admincontrollercreateadviceversion) | **POST** /v1/admin/advice/versions | 新建建议库版本（draft） |
 | *AdminApi* | [**adminControllerCreateAiPrompt**](docs/AdminApi.md#admincontrollercreateaiprompt) | **POST** /v1/admin/ai/prompts | 新建 AI 提示词（draft；占位符仅允许 conclusion/advice/ageBand） |
 | *AdminApi* | [**adminControllerCreateReportTemplate**](docs/AdminApi.md#admincontrollercreatereporttemplate) | **POST** /v1/admin/report-templates | 新建报告模板（draft；layout 只允许版式字段） |
+| *AdminApi* | [**adminControllerLabelPhrases**](docs/AdminApi.md#admincontrollerlabelphrases) | **GET** /v1/admin/scale/phrases | 标签短语库（映射配置下拉选项，只读） |
 | *AdminApi* | [**adminControllerMe**](docs/AdminApi.md#admincontrollerme) | **GET** /v1/admin/me | 当前后台账号的角色与权限位（未分配角色 403） |
 | *AdminApi* | [**adminControllerPublishAdviceVersion**](docs/AdminApi.md#admincontrollerpublishadviceversion) | **POST** /v1/admin/advice/versions/{version}/publish | 发布建议库版本（计算指纹并冻结） |
 | *AdminApi* | [**adminControllerPublishAiPrompt**](docs/AdminApi.md#admincontrollerpublishaiprompt) | **POST** /v1/admin/ai/prompts/{version}/publish | 发布 AI 提示词（重算 checksum 并冻结） |
@@ -112,6 +115,9 @@ All URIs are relative to *http://localhost*
 
  - [org.openapitools.client.models.AccountExportDto](docs/AccountExportDto.md)
  - [org.openapitools.client.models.AdminMeDto](docs/AdminMeDto.md)
+ - [org.openapitools.client.models.AdminReportDetailDto](docs/AdminReportDetailDto.md)
+ - [org.openapitools.client.models.AdminReportListDto](docs/AdminReportListDto.md)
+ - [org.openapitools.client.models.AdminReportSnapshotDto](docs/AdminReportSnapshotDto.md)
  - [org.openapitools.client.models.AdminUserDto](docs/AdminUserDto.md)
  - [org.openapitools.client.models.AdminUserListDto](docs/AdminUserListDto.md)
  - [org.openapitools.client.models.AdviceEntryDto](docs/AdviceEntryDto.md)
@@ -157,6 +163,8 @@ All URIs are relative to *http://localhost*
  - [org.openapitools.client.models.LabelGroupsDto](docs/LabelGroupsDto.md)
  - [org.openapitools.client.models.LabelItemDto](docs/LabelItemDto.md)
  - [org.openapitools.client.models.LabelMappingDto](docs/LabelMappingDto.md)
+ - [org.openapitools.client.models.LabelPhraseDto](docs/LabelPhraseDto.md)
+ - [org.openapitools.client.models.LabelPhraseListDto](docs/LabelPhraseListDto.md)
  - [org.openapitools.client.models.LabelUpdateResponseDto](docs/LabelUpdateResponseDto.md)
  - [org.openapitools.client.models.LogoutResponseDto](docs/LogoutResponseDto.md)
  - [org.openapitools.client.models.MeResponseDto](docs/MeResponseDto.md)

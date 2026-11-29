@@ -4,6 +4,8 @@ All URIs are relative to *http://localhost*
 
 | Method | HTTP request | Description |
 | ------------- | ------------- | ------------- |
+| [**adminControllerAdminReport**](AdminApi.md#adminControllerAdminReport) | **GET** /v1/admin/reports/{id} | 后台快照明细（含 HTML 与作答明细；写读审计） |
+| [**adminControllerAdminReports**](AdminApi.md#adminControllerAdminReports) | **GET** /v1/admin/reports | 后台快照检索（手机号脱敏、列表不含 HTML；写读审计） |
 | [**adminControllerAdviceVersion**](AdminApi.md#adminControllerAdviceVersion) | **GET** /v1/admin/advice/versions/{version} | 建议库版本明细（条目 + 食材名） |
 | [**adminControllerAdviceVersions**](AdminApi.md#adminControllerAdviceVersions) | **GET** /v1/admin/advice/versions | 建议库版本列表（含 draft） |
 | [**adminControllerAiHealth**](AdminApi.md#adminControllerAiHealth) | **GET** /v1/admin/ai/health | AI 网关健康度（近 7 日调用/缓存命中/降级率） |
@@ -15,6 +17,7 @@ All URIs are relative to *http://localhost*
 | [**adminControllerCreateAdviceVersion**](AdminApi.md#adminControllerCreateAdviceVersion) | **POST** /v1/admin/advice/versions | 新建建议库版本（draft） |
 | [**adminControllerCreateAiPrompt**](AdminApi.md#adminControllerCreateAiPrompt) | **POST** /v1/admin/ai/prompts | 新建 AI 提示词（draft；占位符仅允许 conclusion/advice/ageBand） |
 | [**adminControllerCreateReportTemplate**](AdminApi.md#adminControllerCreateReportTemplate) | **POST** /v1/admin/report-templates | 新建报告模板（draft；layout 只允许版式字段） |
+| [**adminControllerLabelPhrases**](AdminApi.md#adminControllerLabelPhrases) | **GET** /v1/admin/scale/phrases | 标签短语库（映射配置下拉选项，只读） |
 | [**adminControllerMe**](AdminApi.md#adminControllerMe) | **GET** /v1/admin/me | 当前后台账号的角色与权限位（未分配角色 403） |
 | [**adminControllerPublishAdviceVersion**](AdminApi.md#adminControllerPublishAdviceVersion) | **POST** /v1/admin/advice/versions/{version}/publish | 发布建议库版本（计算指纹并冻结） |
 | [**adminControllerPublishAiPrompt**](AdminApi.md#adminControllerPublishAiPrompt) | **POST** /v1/admin/ai/prompts/{version}/publish | 发布 AI 提示词（重算 checksum 并冻结） |
@@ -34,6 +37,91 @@ All URIs are relative to *http://localhost*
 | [**complianceAdminControllerRules**](AdminApi.md#complianceAdminControllerRules) | **GET** /v1/admin/compliance/rules | 合规规则目录（规则 ID / 适用场景 / 规则集版本与指纹，只读） |
 | [**complianceAdminControllerStats**](AdminApi.md#complianceAdminControllerStats) | **GET** /v1/admin/compliance/stats | 拦截统计（窗口内按规则/按场景的命中数） |
 
+
+<a id="adminControllerAdminReport"></a>
+# **adminControllerAdminReport**
+> AdminReportDetailDto adminControllerAdminReport(id)
+
+后台快照明细（含 HTML 与作答明细；写读审计）
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = AdminApi()
+val id : kotlin.String = id_example // kotlin.String | 
+try {
+    val result : AdminReportDetailDto = apiInstance.adminControllerAdminReport(id)
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling AdminApi#adminControllerAdminReport")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling AdminApi#adminControllerAdminReport")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **id** | **kotlin.String**|  | |
+
+### Return type
+
+[**AdminReportDetailDto**](AdminReportDetailDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a id="adminControllerAdminReports"></a>
+# **adminControllerAdminReports**
+> AdminReportListDto adminControllerAdminReports()
+
+后台快照检索（手机号脱敏、列表不含 HTML；写读审计）
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = AdminApi()
+try {
+    val result : AdminReportListDto = apiInstance.adminControllerAdminReports()
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling AdminApi#adminControllerAdminReports")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling AdminApi#adminControllerAdminReports")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+This endpoint does not need any parameter.
+
+### Return type
+
+[**AdminReportListDto**](AdminReportListDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
 
 <a id="adminControllerAdviceVersion"></a>
 # **adminControllerAdviceVersion**
@@ -491,6 +579,47 @@ This endpoint does not need any parameter.
 ### Return type
 
 [**ReportTemplateDto**](ReportTemplateDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a id="adminControllerLabelPhrases"></a>
+# **adminControllerLabelPhrases**
+> LabelPhraseListDto adminControllerLabelPhrases()
+
+标签短语库（映射配置下拉选项，只读）
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = AdminApi()
+try {
+    val result : LabelPhraseListDto = apiInstance.adminControllerLabelPhrases()
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling AdminApi#adminControllerLabelPhrases")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling AdminApi#adminControllerLabelPhrases")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+This endpoint does not need any parameter.
+
+### Return type
+
+[**LabelPhraseListDto**](LabelPhraseListDto.md)
 
 ### Authorization
 
