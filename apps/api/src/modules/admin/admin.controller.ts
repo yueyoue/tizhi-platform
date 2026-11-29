@@ -47,13 +47,25 @@ import {
 } from '../advice/dto/advice.dto';
 import { AccessTokenGuard } from '../auth/access-token.guard';
 import { AuthUser } from '../auth/current-user.decorator';
-import { LabelGroupsDto, LabelUpdateResponseDto, parseLabelBody } from '../scale/dto/label.dto';
+import {
+  LabelGroupsDto,
+  LabelPhraseListDto,
+  LabelUpdateResponseDto,
+  parseLabelBody,
+} from '../scale/dto/label.dto';
 import {
   ScaleVersionDetailDto,
   ScaleVersionListDto,
   toScaleDetailDto,
   toScaleVersionDto,
 } from '../scale/dto/scale.dto';
+import {
+  AdminReportDetailDto,
+  AdminReportListDto,
+  adminReportQuerySchema,
+  toAdminReportDetailDto,
+  toAdminReportDto,
+} from '../report/dto/report-admin.dto';
 import {
   ReportTemplateDto,
   ReportTemplateListDto,
@@ -243,6 +255,15 @@ export class AdminController {
         items: group.items,
       })),
     };
+  }
+
+  @Get('scale/phrases')
+  @RequirePermission('system', 'read')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: '标签短语库（映射配置下拉选项，只读）' })
+  @ApiOkResponse({ type: LabelPhraseListDto })
+  async labelPhrases(): Promise<LabelPhraseListDto> {
+    return { items: await this.labels.listPhrases() };
   }
 
   @Put('scale/questions/:seq/label')
@@ -474,6 +495,62 @@ export class AdminController {
     });
 
     return { userId: targetUserId, role: saved ? saved.role : null };
+  }
+
+  @Get('reports')
+  @RequirePermission('health', 'read')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: '后台快照检索（手机号脱敏、列表不含 HTML；写读审计）' })
+  @ApiOkResponse({ type: AdminReportListDto })
+  async adminReports(
+    @AuthUser() user: { userId: string },
+    @Query() query: unknown,
+    @Req() req: AdminRequest,
+  ): Promise<AdminReportListDto> {
+    const parsed = parseReportBody(adminReportQuerySchema, query ?? {});
+    const { items, total } = await this.reports.listForAdmin(parsed);
+    const userAgent = req.headers['user-agent'];
+    await this.audit.record({
+      actorId: user.userId,
+      actorRole: req.adminRole ?? null,
+      action: 'report.snapshot.list',
+      resource: 'report',
+      result: 'success',
+      method: req.method ?? 'GET',
+      path: req.url ?? '',
+      ip: req.ip,
+      userAgent: typeof userAgent === 'string' ? userAgent : undefined,
+      after: { userId: parsed.userId ?? null, sessionId: parsed.sessionId ?? null, total },
+    });
+    return { items: items.map(toAdminReportDto), total };
+  }
+
+  @Get('reports/:id')
+  @RequirePermission('health', 'read')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: '后台快照明细（含 HTML 与作答明细；写读审计）' })
+  @ApiOkResponse({ type: AdminReportDetailDto })
+  async adminReport(
+    @AuthUser() user: { userId: string },
+    @Param('id') id: string,
+    @Req() req: AdminRequest,
+  ): Promise<AdminReportDetailDto> {
+    const detail = await this.reports.getForAdmin(id);
+    const userAgent = req.headers['user-agent'];
+    await this.audit.record({
+      actorId: user.userId,
+      actorRole: req.adminRole ?? null,
+      action: 'report.snapshot.read',
+      resource: 'report',
+      resourceId: id,
+      result: 'success',
+      method: req.method ?? 'GET',
+      path: req.url ?? '',
+      ip: req.ip,
+      userAgent: typeof userAgent === 'string' ? userAgent : undefined,
+      after: { assessmentSessionId: detail.assessmentSessionId, userId: detail.userId },
+    });
+    return toAdminReportDetailDto(detail);
   }
 
   @Get('report-templates')

@@ -131,6 +131,17 @@ export class LabelService {
     return this.listGroupedForVersion(await this.currentVersionId());
   }
 
+  /**
+   * 标签短语库（后台映射配置的下拉选项，T2.12）。
+   *
+   * 只读；写入仍由 `updateQuestionLabel` 校验「短语必须在库内」——下拉只是交互约束，
+   * 真正的红线在服务端。
+   */
+  async listPhrases(): Promise<{ code: string; text: string }[]> {
+    const rows = await this.prisma.labelPhrase.findMany({ orderBy: { code: 'asc' } });
+    return rows.map((row) => ({ code: row.code, text: row.text }));
+  }
+
   /** 更新单题映射：部位必须在枚举内、短语必须在库内（否则 400）；题序必须存在（否则 404） */
   async updateQuestionLabel(
     seq: number,

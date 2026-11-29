@@ -66,6 +66,20 @@ export class LabelMappingDto extends LabelItemDto {
   bodyPartLabel!: string;
 }
 
+/** 标签短语库条目：后台映射配置的下拉选项（只能从库内选，禁自由输入） */
+export class LabelPhraseDto {
+  @ApiProperty({ description: '短语 code（库内值）', example: 'q1' })
+  code!: string;
+
+  @ApiProperty({ description: '短语文字（表现描述，禁证候名）', example: '容易疲乏' })
+  text!: string;
+}
+
+export class LabelPhraseListDto {
+  @ApiProperty({ type: [LabelPhraseDto] })
+  items!: LabelPhraseDto[];
+}
+
 export class LabelUpdateResponseDto {
   @ApiProperty({
     description: '变更前映射（首次配置为 null）',
