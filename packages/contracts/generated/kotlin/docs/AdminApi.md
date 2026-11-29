@@ -6,13 +6,20 @@ All URIs are relative to *http://localhost*
 | ------------- | ------------- | ------------- |
 | [**adminControllerAdviceVersion**](AdminApi.md#adminControllerAdviceVersion) | **GET** /v1/admin/advice/versions/{version} | 建议库版本明细（条目 + 食材名） |
 | [**adminControllerAdviceVersions**](AdminApi.md#adminControllerAdviceVersions) | **GET** /v1/admin/advice/versions | 建议库版本列表（含 draft） |
+| [**adminControllerAiHealth**](AdminApi.md#adminControllerAiHealth) | **GET** /v1/admin/ai/health | AI 网关健康度（近 7 日调用/缓存命中/降级率） |
+| [**adminControllerAiInvocations**](AdminApi.md#adminControllerAiInvocations) | **GET** /v1/admin/ai/invocations | AI 调用留痕（system_admin 专用；6 个月保留） |
+| [**adminControllerAiPrompt**](AdminApi.md#adminControllerAiPrompt) | **GET** /v1/admin/ai/prompts/{version} | AI 提示词版本明细（含 checksum） |
+| [**adminControllerAiPrompts**](AdminApi.md#adminControllerAiPrompts) | **GET** /v1/admin/ai/prompts | AI 提示词版本列表（含 draft，只读） |
 | [**adminControllerAuditLogs**](AdminApi.md#adminControllerAuditLogs) | **GET** /v1/admin/audit-logs | 审计日志查询/导出（按时间倒序，只读） |
 | [**adminControllerCreateAdviceEntry**](AdminApi.md#adminControllerCreateAdviceEntry) | **POST** /v1/admin/advice/entries | 新建建议条目（食材必须来自白名单；写审计） |
 | [**adminControllerCreateAdviceVersion**](AdminApi.md#adminControllerCreateAdviceVersion) | **POST** /v1/admin/advice/versions | 新建建议库版本（draft） |
+| [**adminControllerCreateAiPrompt**](AdminApi.md#adminControllerCreateAiPrompt) | **POST** /v1/admin/ai/prompts | 新建 AI 提示词（draft；占位符仅允许 conclusion/advice/ageBand） |
 | [**adminControllerCreateReportTemplate**](AdminApi.md#adminControllerCreateReportTemplate) | **POST** /v1/admin/report-templates | 新建报告模板（draft；layout 只允许版式字段） |
 | [**adminControllerMe**](AdminApi.md#adminControllerMe) | **GET** /v1/admin/me | 当前后台账号的角色与权限位（未分配角色 403） |
 | [**adminControllerPublishAdviceVersion**](AdminApi.md#adminControllerPublishAdviceVersion) | **POST** /v1/admin/advice/versions/{version}/publish | 发布建议库版本（计算指纹并冻结） |
+| [**adminControllerPublishAiPrompt**](AdminApi.md#adminControllerPublishAiPrompt) | **POST** /v1/admin/ai/prompts/{version}/publish | 发布 AI 提示词（重算 checksum 并冻结） |
 | [**adminControllerPublishReportTemplate**](AdminApi.md#adminControllerPublishReportTemplate) | **POST** /v1/admin/report-templates/{version}/publish | 发布报告模板（计算版式指纹并冻结） |
+| [**adminControllerPurgeAiCache**](AdminApi.md#adminControllerPurgeAiCache) | **DELETE** /v1/admin/ai/cache | 清理 AI 结果缓存（默认只清过期；all&#x3D;true 清全量） |
 | [**adminControllerReportTemplate**](AdminApi.md#adminControllerReportTemplate) | **GET** /v1/admin/report-templates/{version} | 报告模板版本明细（版式参数 + 版式指纹） |
 | [**adminControllerReportTemplates**](AdminApi.md#adminControllerReportTemplates) | **GET** /v1/admin/report-templates | 报告模板版本列表（含 draft，只读） |
 | [**adminControllerRoles**](AdminApi.md#adminControllerRoles) | **GET** /v1/admin/roles | 角色权限矩阵（后台菜单与权限页复用同一份） |
@@ -100,6 +107,182 @@ This endpoint does not need any parameter.
 ### Return type
 
 [**AdviceVersionListDto**](AdviceVersionListDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a id="adminControllerAiHealth"></a>
+# **adminControllerAiHealth**
+> AiHealthDto adminControllerAiHealth()
+
+AI 网关健康度（近 7 日调用/缓存命中/降级率）
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = AdminApi()
+try {
+    val result : AiHealthDto = apiInstance.adminControllerAiHealth()
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling AdminApi#adminControllerAiHealth")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling AdminApi#adminControllerAiHealth")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+This endpoint does not need any parameter.
+
+### Return type
+
+[**AiHealthDto**](AiHealthDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a id="adminControllerAiInvocations"></a>
+# **adminControllerAiInvocations**
+> AiInvocationListDto adminControllerAiInvocations(status, promptVersion, limit, offset)
+
+AI 调用留痕（system_admin 专用；6 个月保留）
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = AdminApi()
+val status : kotlin.String = status_example // kotlin.String | 
+val promptVersion : kotlin.String = promptVersion_example // kotlin.String | 
+val limit : kotlin.String = limit_example // kotlin.String | 
+val offset : kotlin.String = offset_example // kotlin.String | 
+try {
+    val result : AiInvocationListDto = apiInstance.adminControllerAiInvocations(status, promptVersion, limit, offset)
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling AdminApi#adminControllerAiInvocations")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling AdminApi#adminControllerAiInvocations")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+| **status** | **kotlin.String**|  | |
+| **promptVersion** | **kotlin.String**|  | |
+| **limit** | **kotlin.String**|  | |
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **offset** | **kotlin.String**|  | |
+
+### Return type
+
+[**AiInvocationListDto**](AiInvocationListDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a id="adminControllerAiPrompt"></a>
+# **adminControllerAiPrompt**
+> AiPromptDto adminControllerAiPrompt(version)
+
+AI 提示词版本明细（含 checksum）
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = AdminApi()
+val version : kotlin.String = version_example // kotlin.String | 
+try {
+    val result : AiPromptDto = apiInstance.adminControllerAiPrompt(version)
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling AdminApi#adminControllerAiPrompt")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling AdminApi#adminControllerAiPrompt")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **version** | **kotlin.String**|  | |
+
+### Return type
+
+[**AiPromptDto**](AiPromptDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a id="adminControllerAiPrompts"></a>
+# **adminControllerAiPrompts**
+> AiPromptListDto adminControllerAiPrompts()
+
+AI 提示词版本列表（含 draft，只读）
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = AdminApi()
+try {
+    val result : AiPromptListDto = apiInstance.adminControllerAiPrompts()
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling AdminApi#adminControllerAiPrompts")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling AdminApi#adminControllerAiPrompts")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+This endpoint does not need any parameter.
+
+### Return type
+
+[**AiPromptListDto**](AiPromptListDto.md)
 
 ### Authorization
 
@@ -223,6 +406,47 @@ This endpoint does not need any parameter.
 ### Return type
 
 [**AdviceVersionDto**](AdviceVersionDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a id="adminControllerCreateAiPrompt"></a>
+# **adminControllerCreateAiPrompt**
+> AiPromptDto adminControllerCreateAiPrompt()
+
+新建 AI 提示词（draft；占位符仅允许 conclusion/advice/ageBand）
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = AdminApi()
+try {
+    val result : AiPromptDto = apiInstance.adminControllerCreateAiPrompt()
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling AdminApi#adminControllerCreateAiPrompt")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling AdminApi#adminControllerCreateAiPrompt")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+This endpoint does not need any parameter.
+
+### Return type
+
+[**AiPromptDto**](AiPromptDto.md)
 
 ### Authorization
 
@@ -359,6 +583,50 @@ No authorization required
  - **Content-Type**: Not defined
  - **Accept**: application/json
 
+<a id="adminControllerPublishAiPrompt"></a>
+# **adminControllerPublishAiPrompt**
+> AiPromptDto adminControllerPublishAiPrompt(version)
+
+发布 AI 提示词（重算 checksum 并冻结）
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = AdminApi()
+val version : kotlin.String = version_example // kotlin.String | 
+try {
+    val result : AiPromptDto = apiInstance.adminControllerPublishAiPrompt(version)
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling AdminApi#adminControllerPublishAiPrompt")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling AdminApi#adminControllerPublishAiPrompt")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **version** | **kotlin.String**|  | |
+
+### Return type
+
+[**AiPromptDto**](AiPromptDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
 <a id="adminControllerPublishReportTemplate"></a>
 # **adminControllerPublishReportTemplate**
 > ReportTemplateDto adminControllerPublishReportTemplate(version)
@@ -393,6 +661,50 @@ try {
 ### Return type
 
 [**ReportTemplateDto**](ReportTemplateDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a id="adminControllerPurgeAiCache"></a>
+# **adminControllerPurgeAiCache**
+> AiCachePurgeDto adminControllerPurgeAiCache(all)
+
+清理 AI 结果缓存（默认只清过期；all&#x3D;true 清全量）
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = AdminApi()
+val all : kotlin.String = all_example // kotlin.String | 
+try {
+    val result : AiCachePurgeDto = apiInstance.adminControllerPurgeAiCache(all)
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling AdminApi#adminControllerPurgeAiCache")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling AdminApi#adminControllerPurgeAiCache")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **all** | **kotlin.String**|  | |
+
+### Return type
+
+[**AiCachePurgeDto**](AiCachePurgeDto.md)
 
 ### Authorization
 

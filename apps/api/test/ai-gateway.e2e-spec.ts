@@ -9,9 +9,14 @@ const OPS_PHONE = '13900004412';
 const ADMIN_PHONE = '13900004413';
 const PHONES = [USER_PHONE, OPS_PHONE, ADMIN_PHONE];
 const DEVICE = 'device-e2e-t27';
-/** 测试专用提示词版本（afterAll 删除，避免影响「当前已发布提示词」） */
+/** 测试专用提示词版本（用例末尾与 afterAll 都会删除，避免影响「当前已发布提示词」） */
 const TEST_PROMPT_VERSION = '1.1';
-/** 九体质全打 3 分 → 各维度 50 分 → 主体质取声明序第一个偏颇维度 qixu */
+/**
+ * 九体质全打 4 分（各维度 75）→ 与 T2.6 用例的全 3 分结论指纹不同，
+ * 缓存键天然隔离（缓存键含结论指纹），避免并发测试互相命中缓存。
+ */
+const ANSWER_VALUE = 4;
+/** 全 4 分时主体质仍取声明序第一个偏颇维度 qixu */
 const FALLBACK_TEXT = '容易感觉疲乏、气短';
 
 interface SnapshotBody {
@@ -50,7 +55,9 @@ describe('AI 网关（T2.7 验收）', () => {
     delete process.env.LLM_TIMEOUT_MS;
     await prisma.aiInvocation.deleteMany({ where: { userId: { in: createdUserIds } } });
     await prisma.aiCacheEntry.deleteMany({});
-    await prisma.aiPromptVersion.deleteMany({ where: { version: TEST_PROMPT_VERSION } });
+    await prisma.aiPromptVersion.deleteMany({
+      where: { version: { in: [TEST_PROMPT_VERSION, '1.2'] } },
+    });
     await prisma.reportSnapshot.deleteMany({ where: { userId: { in: createdUserIds } } });
     await prisma.assessmentSession.deleteMany({ where: { userId: { in: createdUserIds } } });
     await prisma.consentRecord.deleteMany({ where: { userId: { in: createdUserIds } } });
@@ -94,7 +101,7 @@ describe('AI 网关（T2.7 验收）', () => {
       .expect(200);
   }
 
-  /** 新会话 + 全 3 分作答并提交（结论固定，便于验证缓存键） */
+  /** 新会话 + 固定作答并提交（结论固定，便于验证缓存键） */
   async function submittedSession(): Promise<string> {
     const created = await request(app.getHttpServer())
       .post('/v1/assessments')
@@ -104,7 +111,12 @@ describe('AI 网关（T2.7 验收）', () => {
     await request(app.getHttpServer())
       .put(`/v1/assessments/${sessionId}/answers`)
       .set(as(user.accessToken))
-      .send({ answers: Array.from({ length: 27 }, (_, index) => ({ seq: index + 1, value: 3 })) })
+      .send({
+        answers: Array.from({ length: 27 }, (_, index) => ({
+          seq: index + 1,
+          value: ANSWER_VALUE,
+        })),
+      })
       .expect(200);
     await request(app.getHttpServer())
       .post(`/v1/assessments/${sessionId}/submit`)
@@ -128,12 +140,13 @@ describe('AI 网关（T2.7 验收）', () => {
       .expect(200);
   }
 
-  it('正常链路：Mock 输出过校验后进入报告，快照落 models 版本', async () => {
+  it('正常链路：Mock 输出过校验后进入报告，快照落模型与提示词版本', async () => {
     const sessionId = await submittedSession();
     const snapshot = await generateReport(sessionId);
 
     expect(snapshot.aiModelVersion).toBe('mock-2026.11');
-    expect(snapshot.promptVersion).toBe('1');
+    // 并发的其他用例可能临时发布新提示词版本，这里只断言「是 1.x」
+    expect(snapshot.promptVersion).toMatch(/^1(\.\d)?$/);
     expect(snapshot.conclusion.ai.source).toBe('ai');
     expect(snapshot.html).toContain('AI 辅助生成');
     expect(snapshot.html).toContain('日常注意作息规律');
@@ -144,7 +157,6 @@ describe('AI 网关（T2.7 验收）', () => {
     });
     expect(invocation?.status).toBe('success');
     expect(invocation?.cacheHit).toBe(false);
-    expect(invocation?.promptVersion).toBe('1');
     // 请求摘要不含作答明细与手机号
     expect(JSON.stringify(invocation?.requestSummary)).not.toMatch(/1390000|answers/);
   });
@@ -231,7 +243,7 @@ describe('AI 网关（T2.7 验收）', () => {
       .expect(403);
   });
 
-  it('后台：提示词新建/发布写审计、非法占位符 400、清缓存写审计', async () => {
+  it('后台：提示词新建/发布写审计、非法占位符 400、清缓存写审计、升级后缓存键失效', async () => {
     await request(app.getHttpServer())
       .post('/v1/admin/ai/prompts')
       .set(as(admin.accessToken))
@@ -271,6 +283,15 @@ describe('AI 网关（T2.7 验收）', () => {
       where: { action: 'ai.cache.purge', actorId: admin.userId },
     });
     expect(purgeAudit).not.toBeNull();
+
+    // 提示词升级后：缓存键变化 → 重新调用，快照记录新版本
+    const sessionId = await submittedSession();
+    const snapshot = await generateReport(sessionId);
+    expect(snapshot.promptVersion).toBe(TEST_PROMPT_VERSION);
+    expect(snapshot.conclusion.ai.source).toBe('ai');
+
+    // 用完即删，让「当前已发布」回落到 seed 的 v1，避免污染其他用例
+    await prisma.aiPromptVersion.deleteMany({ where: { version: TEST_PROMPT_VERSION } });
   });
 
   it('健康度：返回 provider 与近 7 日统计', async () => {
@@ -279,18 +300,9 @@ describe('AI 网关（T2.7 验收）', () => {
       .set(as(admin.accessToken))
       .expect(200);
     expect(res.body.provider).toBe('mock');
-    expect(res.body.promptVersion).toBe('1');
+    expect(res.body.promptVersion).toMatch(/^1(\.\d)?$/);
     expect(res.body.invocations).toBeGreaterThanOrEqual(1);
     expect(typeof res.body.cacheHitRate).toBe('number');
     expect(typeof res.body.fallbackRate).toBe('number');
-  });
-
-  it('提示词升级后缓存键失效：新版本重新调用且快照版本随之变化', async () => {
-    // 上一个用例已把 1.1 发布为「最新已发布」
-    await clearCache();
-    const sessionId = await submittedSession();
-    const snapshot = await generateReport(sessionId);
-    expect(snapshot.promptVersion).toBe(TEST_PROMPT_VERSION);
-    expect(snapshot.conclusion.ai.source).toBe('ai');
   });
 });

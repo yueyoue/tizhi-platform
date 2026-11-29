@@ -1,4 +1,10 @@
-import { ConflictException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
 import type { AiInvocation, AiInvocationStatus, AiPromptVersion, Prisma } from '@prisma/client';
 import {
   AI_OUTPUT_SCHEMA_VERSION,
@@ -188,7 +194,8 @@ export class AiService {
   }): Promise<AiPromptView> {
     const unknown = findUnknownPlaceholders(input.userTemplate);
     if (unknown.length > 0) {
-      throw new ConflictException(`userTemplate 含非法占位符：${unknown.join(', ')}`);
+      // 占位符非法是「输入不合法」，不是版本冲突（409 留给版本号重复）
+      throw new BadRequestException(`userTemplate 含非法占位符：${unknown.join(', ')}`);
     }
     const existing = await this.prisma.aiPromptVersion.findUnique({
       where: { code_version: { code: AI_PROMPT_CODE, version: input.version } },
