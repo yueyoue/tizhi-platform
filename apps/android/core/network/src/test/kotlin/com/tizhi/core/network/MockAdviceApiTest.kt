@@ -25,9 +25,10 @@ class MockAdviceApiTest {
     fun `every partition has entries and diet entries carry foods`() = runTest {
         val library = MockAdviceApi().current(dimension = "qixu")
         assertTrue(library.partitions.all { it.entries.isNotEmpty() })
-        assertTrue(library.partitions.all { partition ->
+        val entriesComplete = library.partitions.all { partition ->
             partition.entries.all { it.title.isNotBlank() && it.body.isNotBlank() }
-        })
+        }
+        assertTrue(entriesComplete)
 
         val diet = library.partitions.first { it.partition == "diet" }
         assertTrue(diet.entries.all { it.foods.isNotEmpty() })
