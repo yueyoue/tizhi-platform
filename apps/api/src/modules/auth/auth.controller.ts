@@ -1,6 +1,7 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Post, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
+import { AccountService } from '../account/account.service';
 import { AccessTokenGuard } from './access-token.guard';
 import { SmsAuthProvider } from './auth-provider';
 import { AuthUser } from './current-user.decorator';
@@ -26,6 +27,7 @@ export class AuthController {
     private readonly sms: SmsService,
     private readonly authProvider: SmsAuthProvider,
     private readonly tokens: TokenService,
+    private readonly accounts: AccountService,
   ) {}
 
   @Post('sms/send')
@@ -45,6 +47,8 @@ export class AuthController {
   async smsLogin(@Body() body: unknown): Promise<SmsLoginResponseDto> {
     const { phone, code, deviceId } = parseBody(smsLoginBodySchema, body);
     const userId = await this.authProvider.verify({ kind: 'sms', phone, code });
+    // 注销后不可登录（T1.4）：已清理或存在待处理注销申请一律 403
+    await this.accounts.assertLoginAllowed(userId);
     const tokens = await this.tokens.createSession(userId, deviceId);
     return { userId, ...tokens };
   }

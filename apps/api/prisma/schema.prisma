@@ -28,6 +28,7 @@ model User {
   identities Identity[]
   sessions   Session[]
   consents   ConsentRecord[]
+  deletionRequests DeletionRequest[]
 
   @@map("users")
 }
@@ -122,4 +123,28 @@ model ConsentRecord {
 
   @@index([userId, code])
   @@map("consent_records")
+}
+
+/// 注销申请状态（T1.4）：pending 冷却期/待清理 → cancelled 用户撤回 → completed 已清理
+enum DeletionRequestStatus {
+  pending
+  cancelled
+  completed
+}
+
+/// 账号注销申请（T1.4，§9.2 自助注销 + 冷却期）：留痕不删，状态单向流转
+model DeletionRequest {
+  id              String                @id @default(cuid())
+  userId          String                @map("user_id")
+  status          DeletionRequestStatus @default(pending)
+  reason          String?
+  requestedAt     DateTime              @default(now()) @map("requested_at")
+  coolingOffUntil DateTime              @map("cooling_off_until")
+  cancelledAt     DateTime?             @map("cancelled_at")
+  completedAt     DateTime?             @map("completed_at")
+  user            User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status])
+  @@index([status, coolingOffUntil])
+  @@map("deletion_requests")
 }

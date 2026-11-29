@@ -276,6 +276,107 @@
           "consent"
         ]
       }
+    },
+    "/v1/account/export": {
+      "get": {
+        "operationId": "AccountController_export",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountExportDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "导出本人全量数据（查阅/复制权）",
+        "tags": [
+          "account"
+        ]
+      }
+    },
+    "/v1/account/deletion": {
+      "get": {
+        "operationId": "AccountController_deletionStatus",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeletionStatusResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "查询注销申请状态",
+        "tags": [
+          "account"
+        ]
+      },
+      "post": {
+        "operationId": "AccountController_requestDeletion",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeletionRequestDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "申请注销（立即冻结登录，冷却期内可验证码撤回）",
+        "tags": [
+          "account"
+        ]
+      }
+    },
+    "/v1/account/deletion/cancel": {
+      "post": {
+        "operationId": "AccountController_cancelDeletion",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CancelDeletionResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "撤回注销（手机号 + 验证码；注销后无法登录，故不要求会话）",
+        "tags": [
+          "account"
+        ]
+      }
     }
   },
   "info": {
@@ -595,6 +696,106 @@
         "required": [
           "ok",
           "revoked"
+        ]
+      },
+      "AccountExportDto": {
+        "type": "object",
+        "properties": {
+          "exportedAt": {
+            "type": "string",
+            "description": "导出时间（ISO8601）",
+            "example": "2026-11-29T00:00:00.000Z"
+          },
+          "sections": {
+            "type": "object",
+            "description": "按数据域组织的全量数据：profile / identities / sessions / consents / deletionRequests；健康与评测数据域（T2.4 建表后）并入同一 sections，不另开接口。会话域不含 refresh 令牌哈希。",
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "exportedAt",
+          "sections"
+        ]
+      },
+      "DeletionRequestDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "description": "注销申请状态",
+            "enum": [
+              "pending",
+              "cancelled",
+              "completed"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "description": "申请原因（用户填写，可为 null）",
+            "nullable": true
+          },
+          "requestedAt": {
+            "type": "string",
+            "description": "申请时间（ISO8601）"
+          },
+          "coolingOffUntil": {
+            "type": "string",
+            "description": "冷却期截止时间（ISO8601，期内可撤回）"
+          },
+          "cancelledAt": {
+            "type": "string",
+            "description": "撤回时间（ISO8601，未撤回为 null）",
+            "nullable": true
+          },
+          "completedAt": {
+            "type": "string",
+            "description": "清理完成时间（ISO8601，未完成为 null）",
+            "nullable": true
+          }
+        },
+        "required": [
+          "status",
+          "reason",
+          "requestedAt",
+          "coolingOffUntil",
+          "cancelledAt",
+          "completedAt"
+        ]
+      },
+      "DeletionStatusResponseDto": {
+        "type": "object",
+        "properties": {
+          "item": {
+            "description": "最近一次注销申请（从未申请为 null）",
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DeletionRequestDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "item"
+        ]
+      },
+      "CancelDeletionResponseDto": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "description": "是否撤回成功",
+            "example": true
+          },
+          "coolingOffUntil": {
+            "type": "string",
+            "description": "原冷却期截止时间（ISO8601）"
+          }
+        },
+        "required": [
+          "ok",
+          "coolingOffUntil"
         ]
       }
     }
