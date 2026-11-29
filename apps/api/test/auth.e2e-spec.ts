@@ -74,7 +74,7 @@ describe('验证码登录与身份模型（T1.1 验收）', () => {
     const wrongCode = String((Number(sms.lastCode(PHONE)) + 1) % 1_000_000).padStart(6, '0');
     const res = await request(app.getHttpServer())
       .post('/v1/auth/sms/login')
-      .send({ phone: PHONE, code: wrongCode })
+      .send({ phone: PHONE, code: wrongCode, deviceId: 'device-e2e-t11' })
       .expect(401);
     expect(res.body.code).toBe('UNAUTHORIZED');
   });
@@ -86,7 +86,7 @@ describe('验证码登录与身份模型（T1.1 验收）', () => {
     });
     await request(app.getHttpServer())
       .post('/v1/auth/sms/login')
-      .send({ phone: PHONE, code: expiredCode })
+      .send({ phone: PHONE, code: expiredCode, deviceId: 'device-e2e-t11' })
       .expect(401);
   });
 
@@ -109,7 +109,7 @@ describe('验证码登录与身份模型（T1.1 验收）', () => {
     // 同一验证码重放 → 401
     await request(app.getHttpServer())
       .post('/v1/auth/sms/login')
-      .send({ phone: PHONE, code })
+      .send({ phone: PHONE, code, deviceId: 'device-e2e-t11' })
       .expect(401);
 
     // 再次登录（新验证码）→ 同一 user_id

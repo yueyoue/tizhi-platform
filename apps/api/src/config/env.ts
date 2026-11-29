@@ -26,3 +26,8 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
   }
   return parsed.data;
 }
+
+/** 只取签名密钥（不校验其他必填项；供 AuthModule 在无 DB 环境（如契约生成）中使用） */
+export function authTokenSecret(source: NodeJS.ProcessEnv = process.env): string {
+  return envSchema.shape.AUTH_TOKEN_SECRET.parse(source.AUTH_TOKEN_SECRET);
+}

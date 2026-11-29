@@ -3,7 +3,7 @@ import { PrismaClient } from '@prisma/client';
 import request from 'supertest';
 
 import { createApp } from '../src/app';
-import { loadEnv } from '../src/config/env';
+import { authTokenSecret } from '../src/config/env';
 import { signToken } from '../src/modules/auth/token.service';
 
 const PHONE = '13977778888';
@@ -69,11 +69,7 @@ describe('会话与令牌（T1.2 验收）', () => {
       where: { userId, revokedAt: null },
       orderBy: { createdAt: 'desc' },
     });
-    const expiredAccess = signToken(
-      { sub: userId, sid: session!.id },
-      loadEnv().AUTH_TOKEN_SECRET,
-      -10,
-    );
+    const expiredAccess = signToken({ sub: userId, sid: session!.id }, authTokenSecret(), -10);
 
     await request(app.getHttpServer())
       .get('/v1/auth/me')

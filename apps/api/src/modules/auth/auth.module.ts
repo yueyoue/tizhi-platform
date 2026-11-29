@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 
 import { PrismaService } from '../../common/prisma.service';
-import { loadEnv } from '../../config/env';
+import { authTokenSecret } from '../../config/env';
 import { AccessTokenGuard } from './access-token.guard';
 import { AuthController } from './auth.controller';
 import { SmsAuthProvider } from './auth-provider';
@@ -24,7 +24,7 @@ import { AUTH_SECRET, TokenService } from './token.service';
     TokenService,
     AccessTokenGuard,
     { provide: SMS_PROVIDER, useClass: MockSmsProvider },
-    { provide: AUTH_SECRET, useValue: loadEnv().AUTH_TOKEN_SECRET },
+    { provide: AUTH_SECRET, useValue: authTokenSecret() },
   ],
 })
 export class AuthModule {}
