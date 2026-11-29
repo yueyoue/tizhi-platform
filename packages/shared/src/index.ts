@@ -8,6 +8,9 @@
 /** 全站 API 前缀 */
 export const API_PREFIX = '/v1';
 
+// 后台 RBAC 权限目录（T1.5，需求 §6.2）：api 守卫与后台前端菜单共用
+export * from './rbac';
+
 /** 统一错误码（错误体 code 字段取值） */
 export const ErrorCodes = {
   VALIDATION_ERROR: 'VALIDATION_ERROR',

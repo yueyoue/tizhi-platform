@@ -1,0 +1,140 @@
+import {
+  Body,
+  Controller,
+  ForbiddenException,
+  Get,
+  Param,
+  Put,
+  Query,
+  Req,
+  UseGuards,
+} from '@nestjs/common';
+import { ApiBearerAuth, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
+import type { AuditLog } from '@prisma/client';
+import { permissionsOf } from '@tizhi/shared';
+
+import { AccessTokenGuard } from '../auth/access-token.guard';
+import { AuthUser } from '../auth/current-user.decorator';
+import { AdminService } from './admin.service';
+import { AuditService } from './audit.service';
+import {
+  AdminMeDto,
+  AuditLogDto,
+  AuditLogListDto,
+  auditQuerySchema,
+  parseAdminBody,
+  RoleAssignmentResponseDto,
+  RolesResponseDto,
+  setRoleBodySchema,
+} from './dto/admin.dto';
+import { AdminRequest, RbacGuard } from './rbac.guard';
+import { RequirePermission } from './require-permission.decorator';
+
+function toAuditDto(row: AuditLog): AuditLogDto {
+  return {
+    id: row.id,
+    actorId: row.actorId,
+    actorRole: row.actorRole,
+    action: row.action,
+    resource: row.resource,
+    resourceId: row.resourceId,
+    result: row.result,
+    method: row.method,
+    path: row.path,
+    ip: row.ip,
+    userAgent: row.userAgent,
+    before: row.before,
+    after: row.after,
+    createdAt: row.createdAt.toISOString(),
+  };
+}
+
+/**
+ * 后台系统管理（T1.5）：角色权限 + 操作审计。
+ * 所有接口需登录态 + 后台角色；越权由 RbacGuard 返回 403 并自动写审计。
+ */
+@ApiTags('admin')
+@Controller('admin')
+@UseGuards(AccessTokenGuard, RbacGuard)
+export class AdminController {
+  constructor(
+    private readonly admin: AdminService,
+    private readonly audit: AuditService,
+  ) {}
+
+  @Get('me')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: '当前后台账号的角色与权限位（未分配角色 403）' })
+  @ApiOkResponse({ type: AdminMeDto })
+  async me(@AuthUser() user: { userId: string }): Promise<AdminMeDto> {
+    const assignment = await this.admin.findAssignment(user.userId);
+    if (!assignment) {
+      // RbacGuard 已拦下无角色用户，这里兜底避免出现「有登录态就返回空角色」
+      throw new ForbiddenException('未分配后台角色');
+    }
+    return {
+      userId: assignment.userId,
+      role: assignment.role,
+      permissions: [...permissionsOf(assignment.role)],
+    };
+  }
+
+  @Get('roles')
+  @RequirePermission('system', 'read')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: '角色权限矩阵（后台菜单与权限页复用同一份）' })
+  @ApiOkResponse({ type: RolesResponseDto })
+  async roles(): Promise<RolesResponseDto> {
+    return {
+      items: this.admin.listRolePolicies().map((policy) => ({
+        role: policy.role,
+        permissions: [...policy.permissions],
+      })),
+    };
+  }
+
+  @Get('audit-logs')
+  @RequirePermission('audit', 'read')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: '审计日志查询/导出（按时间倒序，只读）' })
+  @ApiOkResponse({ type: AuditLogListDto })
+  async auditLogs(@Query() query: unknown): Promise<AuditLogListDto> {
+    const parsed = parseAdminBody(auditQuerySchema, query ?? {});
+    const { items, total } = await this.audit.list(parsed);
+    return { items: items.map(toAuditDto), total };
+  }
+
+  @Put('users/:userId/role')
+  @RequirePermission('system', 'config')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: '指派/变更/撤销后台角色（写审计，含前后值）' })
+  @ApiOkResponse({ type: RoleAssignmentResponseDto })
+  async setRole(
+    @AuthUser() user: { userId: string },
+    @Param('userId') targetUserId: string,
+    @Body() body: unknown,
+    @Req() req: AdminRequest,
+  ): Promise<RoleAssignmentResponseDto> {
+    const { role } = parseAdminBody(setRoleBodySchema, body ?? {});
+    const before = await this.admin.findAssignment(targetUserId);
+    const saved = await this.admin.setRole(targetUserId, role, user.userId);
+
+    const userAgent = req.headers['user-agent'];
+    await this.audit.record({
+      actorId: user.userId,
+      actorRole: req.adminRole ?? null,
+      action: 'system.role.assign',
+      resource: 'system',
+      resourceId: targetUserId,
+      result: 'success',
+      method: req.method ?? 'PUT',
+      path: req.url ?? '',
+      ip: req.ip,
+      userAgent: typeof userAgent === 'string' ? userAgent : undefined,
+      before: { role: before ? before.role : null },
+      after: { role: saved ? saved.role : null },
+    });
+
+    return { userId: targetUserId, role: saved ? saved.role : null };
+  }
+}

@@ -29,6 +29,7 @@ model User {
   sessions   Session[]
   consents   ConsentRecord[]
   deletionRequests DeletionRequest[]
+  adminAssignment  AdminAssignment?
 
   @@map("users")
 }
@@ -147,4 +148,56 @@ model DeletionRequest {
   @@index([userId, status])
   @@index([status, coolingOffUntil])
   @@map("deletion_requests")
+}
+
+/// 后台角色（T1.5，与 @tizhi/shared ADMIN_ROLES 逐值一致；需求 §6.2 矩阵）
+enum AdminRole {
+  platform_ops
+  platform_cs
+  platform_finance
+  content_editor
+  compliance_reviewer
+  supplier
+  system_admin
+}
+
+/// 后台角色指派（T1.5）：一个用户至多一个后台角色；复用手机号登录，不另建后台密码体系
+model AdminAssignment {
+  id        String    @id @default(cuid())
+  userId    String    @unique @map("user_id")
+  role      AdminRole
+  grantedBy String?   @map("granted_by")
+  createdAt DateTime  @default(now()) @map("created_at")
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("admin_assignments")
+}
+
+/// 审计结果（T1.5）：成功 / 越权拒绝
+enum AuditResult {
+  success
+  denied
+}
+
+/// 操作审计日志（T1.5，需求 §5.1）：只追加；库表由触发器禁止 UPDATE/DELETE
+model AuditLog {
+  id         String      @id @default(cuid())
+  actorId    String?     @map("actor_id")
+  actorRole  String?     @map("actor_role")
+  action     String
+  resource   String
+  resourceId String?     @map("resource_id")
+  result     AuditResult
+  method     String
+  path       String
+  ip         String?
+  userAgent  String?     @map("user_agent")
+  before     Json?
+  after      Json?
+  createdAt  DateTime    @default(now()) @map("created_at")
+
+  @@index([createdAt])
+  @@index([actorId])
+  @@index([resource, action])
+  @@map("audit_logs")
 }

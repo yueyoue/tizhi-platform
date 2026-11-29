@@ -22,6 +22,47 @@ export interface AccountExportDto {
 /**
  * 
  * @export
+ * @interface AdminMeDto
+ */
+export interface AdminMeDto {
+    /**
+     * 当前登录用户 ID
+     * @type {string}
+     * @memberof AdminMeDto
+     */
+    userId: string;
+    /**
+     * 后台角色
+     * @type {string}
+     * @memberof AdminMeDto
+     */
+    role: AdminMeDtoRoleEnum;
+    /**
+     * 该角色的权限位（resource:action）
+     * @type {Array<string>}
+     * @memberof AdminMeDto
+     */
+    permissions: Array<string>;
+}
+
+
+/**
+ * @export
+ */
+export const AdminMeDtoRoleEnum = {
+    PlatformOps: 'platform_ops',
+    PlatformCs: 'platform_cs',
+    PlatformFinance: 'platform_finance',
+    ContentEditor: 'content_editor',
+    ComplianceReviewer: 'compliance_reviewer',
+    Supplier: 'supplier',
+    SystemAdmin: 'system_admin'
+} as const;
+export type AdminMeDtoRoleEnum = typeof AdminMeDtoRoleEnum[keyof typeof AdminMeDtoRoleEnum];
+
+/**
+ * 
+ * @export
  * @interface AgreementDto
  */
 export interface AgreementDto {
@@ -80,6 +121,127 @@ export interface AgreementsResponseDto {
      * @memberof AgreementsResponseDto
      */
     items: Array<AgreementDto>;
+}
+/**
+ * 
+ * @export
+ * @interface AuditLogDto
+ */
+export interface AuditLogDto {
+    /**
+     * 日志 ID
+     * @type {string}
+     * @memberof AuditLogDto
+     */
+    id: string;
+    /**
+     * 操作人 user_id（系统操作可为 null）
+     * @type {string}
+     * @memberof AuditLogDto
+     */
+    actorId: string | null;
+    /**
+     * 操作人角色（未分配角色为 null）
+     * @type {string}
+     * @memberof AuditLogDto
+     */
+    actorRole: string | null;
+    /**
+     * 动作（resource.action 或 admin.access）
+     * @type {string}
+     * @memberof AuditLogDto
+     */
+    action: string;
+    /**
+     * 资源域
+     * @type {string}
+     * @memberof AuditLogDto
+     */
+    resource: string;
+    /**
+     * 资源 ID（如被指派用户 ID）
+     * @type {string}
+     * @memberof AuditLogDto
+     */
+    resourceId: string | null;
+    /**
+     * 结果
+     * @type {string}
+     * @memberof AuditLogDto
+     */
+    result: AuditLogDtoResultEnum;
+    /**
+     * HTTP 方法
+     * @type {string}
+     * @memberof AuditLogDto
+     */
+    method: string;
+    /**
+     * 请求路径
+     * @type {string}
+     * @memberof AuditLogDto
+     */
+    path: string;
+    /**
+     * 来源 IP
+     * @type {string}
+     * @memberof AuditLogDto
+     */
+    ip: string | null;
+    /**
+     * User-Agent
+     * @type {string}
+     * @memberof AuditLogDto
+     */
+    userAgent: string | null;
+    /**
+     * 变更前值（JSON，可为 null）
+     * @type {{ [key: string]: any; }}
+     * @memberof AuditLogDto
+     */
+    before: { [key: string]: any; } | null;
+    /**
+     * 变更后值（JSON，可为 null）
+     * @type {{ [key: string]: any; }}
+     * @memberof AuditLogDto
+     */
+    after: { [key: string]: any; } | null;
+    /**
+     * 时间（ISO8601）
+     * @type {string}
+     * @memberof AuditLogDto
+     */
+    createdAt: string;
+}
+
+
+/**
+ * @export
+ */
+export const AuditLogDtoResultEnum = {
+    Success: 'success',
+    Denied: 'denied'
+} as const;
+export type AuditLogDtoResultEnum = typeof AuditLogDtoResultEnum[keyof typeof AuditLogDtoResultEnum];
+
+/**
+ * 
+ * @export
+ * @interface AuditLogListDto
+ */
+export interface AuditLogListDto {
+    /**
+     * 
+     * @type {Array<AuditLogDto>}
+     * @memberof AuditLogListDto
+     */
+    items: Array<AuditLogDto>;
+    /**
+     * 命中总数（分页前）
+     * @type {number}
+     * @memberof AuditLogListDto
+     */
+    total: number;
 }
 /**
  * 
@@ -390,6 +552,73 @@ export interface RevokeConsentResponseDto {
      * @memberof RevokeConsentResponseDto
      */
     revoked: number;
+}
+/**
+ * 
+ * @export
+ * @interface RoleAssignmentResponseDto
+ */
+export interface RoleAssignmentResponseDto {
+    /**
+     * 被指派的用户 ID
+     * @type {string}
+     * @memberof RoleAssignmentResponseDto
+     */
+    userId: string;
+    /**
+     * 角色（撤销后为 null）
+     * @type {string}
+     * @memberof RoleAssignmentResponseDto
+     */
+    role: string | null;
+}
+/**
+ * 
+ * @export
+ * @interface RolePolicyDto
+ */
+export interface RolePolicyDto {
+    /**
+     * 角色
+     * @type {string}
+     * @memberof RolePolicyDto
+     */
+    role: RolePolicyDtoRoleEnum;
+    /**
+     * 权限位（resource:action）
+     * @type {Array<string>}
+     * @memberof RolePolicyDto
+     */
+    permissions: Array<string>;
+}
+
+
+/**
+ * @export
+ */
+export const RolePolicyDtoRoleEnum = {
+    PlatformOps: 'platform_ops',
+    PlatformCs: 'platform_cs',
+    PlatformFinance: 'platform_finance',
+    ContentEditor: 'content_editor',
+    ComplianceReviewer: 'compliance_reviewer',
+    Supplier: 'supplier',
+    SystemAdmin: 'system_admin'
+} as const;
+export type RolePolicyDtoRoleEnum = typeof RolePolicyDtoRoleEnum[keyof typeof RolePolicyDtoRoleEnum];
+
+/**
+ * 
+ * @export
+ * @interface RolesResponseDto
+ */
+export interface RolesResponseDto {
+    /**
+     * 
+     * @type {Array<RolePolicyDto>}
+     * @memberof RolesResponseDto
+     */
+    items: Array<RolePolicyDto>;
 }
 /**
  * 

@@ -1,4 +1,4 @@
-import { AgreementCode, AuthProvider, PrismaClient } from '@prisma/client';
+import { AdminRole, AgreementCode, AuthProvider, PrismaClient } from '@prisma/client';
 
 const prisma = new PrismaClient();
 
@@ -47,7 +47,14 @@ async function main(): Promise<void> {
     });
   }
 
-  console.log(`seed ok: user=${user.id} agreements=${agreementSeeds.length}`);
+  // 后台角色（T1.5）：演示账号挂系统管理员，便于本地/联调直接进后台
+  await prisma.adminAssignment.upsert({
+    where: { userId: user.id },
+    update: { role: AdminRole.system_admin },
+    create: { userId: user.id, role: AdminRole.system_admin, grantedBy: 'seed' },
+  });
+
+  console.log(`seed ok: user=${user.id} agreements=${agreementSeeds.length} admin=system_admin`);
 }
 
 void main()
