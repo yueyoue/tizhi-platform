@@ -26,5 +26,7 @@ import { AUTH_SECRET, TokenService } from './token.service';
     { provide: SMS_PROVIDER, useClass: MockSmsProvider },
     { provide: AUTH_SECRET, useValue: authTokenSecret() },
   ],
+  // 供其他模块复用登录态守卫（T1.3 起的受保护接口：@UseGuards(AccessTokenGuard)）
+  exports: [TokenService, AccessTokenGuard],
 })
 export class AuthModule {}
