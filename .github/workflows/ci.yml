@@ -9,6 +9,11 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+# dorny/paths-filter 在 pull_request 事件下需读 PR 文件列表
+permissions:
+  contents: read
+  pull-requests: read
+
 jobs:
   # 路径过滤：只跑受影响的端，省 Actions 配额（docs-only 变更全部跳过）
   changes:
