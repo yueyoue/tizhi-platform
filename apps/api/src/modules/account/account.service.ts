@@ -138,7 +138,7 @@ export class AccountService {
     if (!user) {
       throw new NotFoundException('用户不存在');
     }
-    const [identities, sessions, consents, deletions, assessments] = await Promise.all([
+    const [identities, sessions, consents, deletions, assessments, reports] = await Promise.all([
       this.prisma.identity.findMany({ where: { userId }, orderBy: { createdAt: 'asc' } }),
       this.prisma.session.findMany({ where: { userId }, orderBy: { createdAt: 'asc' } }),
       this.prisma.consentRecord.findMany({ where: { userId }, orderBy: { grantedAt: 'asc' } }),
@@ -148,6 +148,8 @@ export class AccountService {
         where: { userId },
         orderBy: { createdAt: 'asc' },
       }),
+      // T2.6：报告快照（含渲染后 HTML 原文），本人导出时必须全量包含
+      this.prisma.reportSnapshot.findMany({ where: { userId }, orderBy: { generatedAt: 'asc' } }),
     ]);
 
     return {
@@ -185,6 +187,18 @@ export class AccountService {
           createdAt: session.createdAt,
           submittedAt: session.submittedAt,
         })),
+        // T2.6：报告快照（四版本号 + 渲染原文），历史报告不可改删
+        reports: reports.map((snapshot) => ({
+          id: snapshot.id,
+          assessmentSessionId: snapshot.assessmentSessionId,
+          scaleVersion: snapshot.scaleVersion,
+          mappingVersion: snapshot.mappingVersion,
+          adviceVersion: snapshot.adviceVersion,
+          templateVersion: snapshot.templateVersion,
+          conclusion: snapshot.conclusion,
+          html: snapshot.html,
+          generatedAt: snapshot.generatedAt,
+        })),
       },
     };
   }
@@ -200,6 +214,8 @@ export class AccountService {
     });
     for (const request of due) {
       await this.prisma.$transaction([
+        // T2.6：报告快照随注销清理（触发器只禁 UPDATE，DELETE 留给本条注销链路）
+        this.prisma.reportSnapshot.deleteMany({ where: { userId: request.userId } }),
         // T2.4：健康/评测数据随注销清理（§6.3 账号注销后删除健康与评测数据）
         this.prisma.assessmentSession.deleteMany({ where: { userId: request.userId } }),
         this.prisma.session.deleteMany({ where: { userId: request.userId } }),

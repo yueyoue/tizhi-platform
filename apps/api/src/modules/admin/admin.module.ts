@@ -3,6 +3,7 @@ import { Module } from '@nestjs/common';
 import { PrismaService } from '../../common/prisma.service';
 import { AdviceModule } from '../advice/advice.module';
 import { AuthModule } from '../auth/auth.module';
+import { ReportModule } from '../report/report.module';
 import { ScaleModule } from '../scale/scale.module';
 import { AdminController } from './admin.controller';
 import { AdminService } from './admin.service';
@@ -14,7 +15,7 @@ import { RbacGuard } from './rbac.guard';
  * 登录态复用 AuthModule（AccessTokenGuard / TokenService）；角色与权限矩阵来自 @tizhi/shared。
  */
 @Module({
-  imports: [AuthModule, ScaleModule, AdviceModule],
+  imports: [AuthModule, ScaleModule, AdviceModule, ReportModule],
   controllers: [AdminController],
   providers: [PrismaService, AdminService, AuditService, RbacGuard],
   exports: [AuditService, RbacGuard],
