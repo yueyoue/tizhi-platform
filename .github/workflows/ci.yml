@@ -201,6 +201,10 @@ jobs:
     needs: changes
     if: needs.changes.outputs.devcontainer == 'true'
     runs-on: ubuntu-latest
+    env:
+      # 新版 docker compose 默认走 buildx bake，会对 devcontainer CLI 生成在 /tmp 的
+      # 构建文件触发 fs.read 权限拦截；关掉 bake 走经典构建路径
+      COMPOSE_BAKE: 'false'
     steps:
       - uses: actions/checkout@v4
       - uses: devcontainers/ci@v0.3
