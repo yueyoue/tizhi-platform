@@ -4,6 +4,8 @@ services:
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: test
+      # 与 api/dev 服务的 DATABASE_URL 库名保持一致（缺省会只建 postgres 库）
+      POSTGRES_DB: tizhi
     ports:
       - '5432:5432'
     volumes:
