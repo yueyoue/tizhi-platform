@@ -24,6 +24,8 @@ import org.openapitools.client.models.AdminUserListDto
 import org.openapitools.client.models.AuditLogListDto
 import org.openapitools.client.models.RoleAssignmentResponseDto
 import org.openapitools.client.models.RolesResponseDto
+import org.openapitools.client.models.ScaleVersionDetailDto
+import org.openapitools.client.models.ScaleVersionListDto
 
 import com.squareup.moshi.Json
 
@@ -246,6 +248,145 @@ class AdminApi(basePath: kotlin.String = defaultBasePath, client: Call.Factory =
         return RequestConfig(
             method = RequestMethod.GET,
             path = "/v1/admin/roles",
+            query = localVariableQuery,
+            headers = localVariableHeaders,
+            requiresAuthentication = false,
+            body = localVariableBody
+        )
+    }
+
+    /**
+     * 量表版本详情（只读，题目按 seq 升序）
+     * 
+     * @param version 
+     * @return ScaleVersionDetailDto
+     * @throws IllegalStateException If the request is not correctly configured
+     * @throws IOException Rethrows the OkHttp execute method exception
+     * @throws UnsupportedOperationException If the API returns an informational or redirection response
+     * @throws ClientException If the API returns a client error response
+     * @throws ServerException If the API returns a server error response
+     */
+    @Suppress("UNCHECKED_CAST")
+    @Throws(IllegalStateException::class, IOException::class, UnsupportedOperationException::class, ClientException::class, ServerException::class)
+    fun adminControllerScaleVersion(version: kotlin.String) : ScaleVersionDetailDto {
+        val localVarResponse = adminControllerScaleVersionWithHttpInfo(version = version)
+
+        return when (localVarResponse.responseType) {
+            ResponseType.Success -> (localVarResponse as Success<*>).data as ScaleVersionDetailDto
+            ResponseType.Informational -> throw UnsupportedOperationException("Client does not support Informational responses.")
+            ResponseType.Redirection -> throw UnsupportedOperationException("Client does not support Redirection responses.")
+            ResponseType.ClientError -> {
+                val localVarError = localVarResponse as ClientError<*>
+                throw ClientException("Client error : ${localVarError.statusCode} ${localVarError.message.orEmpty()}", localVarError.statusCode, localVarResponse)
+            }
+            ResponseType.ServerError -> {
+                val localVarError = localVarResponse as ServerError<*>
+                throw ServerException("Server error : ${localVarError.statusCode} ${localVarError.message.orEmpty()} ${localVarError.body}", localVarError.statusCode, localVarResponse)
+            }
+        }
+    }
+
+    /**
+     * 量表版本详情（只读，题目按 seq 升序）
+     * 
+     * @param version 
+     * @return ApiResponse<ScaleVersionDetailDto?>
+     * @throws IllegalStateException If the request is not correctly configured
+     * @throws IOException Rethrows the OkHttp execute method exception
+     */
+    @Suppress("UNCHECKED_CAST")
+    @Throws(IllegalStateException::class, IOException::class)
+    fun adminControllerScaleVersionWithHttpInfo(version: kotlin.String) : ApiResponse<ScaleVersionDetailDto?> {
+        val localVariableConfig = adminControllerScaleVersionRequestConfig(version = version)
+
+        return request<Unit, ScaleVersionDetailDto>(
+            localVariableConfig
+        )
+    }
+
+    /**
+     * To obtain the request config of the operation adminControllerScaleVersion
+     *
+     * @param version 
+     * @return RequestConfig
+     */
+    fun adminControllerScaleVersionRequestConfig(version: kotlin.String) : RequestConfig<Unit> {
+        val localVariableBody = null
+        val localVariableQuery: MultiValueMap = mutableMapOf()
+        val localVariableHeaders: MutableMap<String, String> = mutableMapOf()
+        localVariableHeaders["Accept"] = "application/json"
+
+        return RequestConfig(
+            method = RequestMethod.GET,
+            path = "/v1/admin/scale/versions/{version}".replace("{"+"version"+"}", encodeURIComponent(version.toString())),
+            query = localVariableQuery,
+            headers = localVariableHeaders,
+            requiresAuthentication = false,
+            body = localVariableBody
+        )
+    }
+
+    /**
+     * 量表版本列表（只读；后台没有任何增删题/改计分的路由）
+     * 
+     * @return ScaleVersionListDto
+     * @throws IllegalStateException If the request is not correctly configured
+     * @throws IOException Rethrows the OkHttp execute method exception
+     * @throws UnsupportedOperationException If the API returns an informational or redirection response
+     * @throws ClientException If the API returns a client error response
+     * @throws ServerException If the API returns a server error response
+     */
+    @Suppress("UNCHECKED_CAST")
+    @Throws(IllegalStateException::class, IOException::class, UnsupportedOperationException::class, ClientException::class, ServerException::class)
+    fun adminControllerScaleVersions() : ScaleVersionListDto {
+        val localVarResponse = adminControllerScaleVersionsWithHttpInfo()
+
+        return when (localVarResponse.responseType) {
+            ResponseType.Success -> (localVarResponse as Success<*>).data as ScaleVersionListDto
+            ResponseType.Informational -> throw UnsupportedOperationException("Client does not support Informational responses.")
+            ResponseType.Redirection -> throw UnsupportedOperationException("Client does not support Redirection responses.")
+            ResponseType.ClientError -> {
+                val localVarError = localVarResponse as ClientError<*>
+                throw ClientException("Client error : ${localVarError.statusCode} ${localVarError.message.orEmpty()}", localVarError.statusCode, localVarResponse)
+            }
+            ResponseType.ServerError -> {
+                val localVarError = localVarResponse as ServerError<*>
+                throw ServerException("Server error : ${localVarError.statusCode} ${localVarError.message.orEmpty()} ${localVarError.body}", localVarError.statusCode, localVarResponse)
+            }
+        }
+    }
+
+    /**
+     * 量表版本列表（只读；后台没有任何增删题/改计分的路由）
+     * 
+     * @return ApiResponse<ScaleVersionListDto?>
+     * @throws IllegalStateException If the request is not correctly configured
+     * @throws IOException Rethrows the OkHttp execute method exception
+     */
+    @Suppress("UNCHECKED_CAST")
+    @Throws(IllegalStateException::class, IOException::class)
+    fun adminControllerScaleVersionsWithHttpInfo() : ApiResponse<ScaleVersionListDto?> {
+        val localVariableConfig = adminControllerScaleVersionsRequestConfig()
+
+        return request<Unit, ScaleVersionListDto>(
+            localVariableConfig
+        )
+    }
+
+    /**
+     * To obtain the request config of the operation adminControllerScaleVersions
+     *
+     * @return RequestConfig
+     */
+    fun adminControllerScaleVersionsRequestConfig() : RequestConfig<Unit> {
+        val localVariableBody = null
+        val localVariableQuery: MultiValueMap = mutableMapOf()
+        val localVariableHeaders: MutableMap<String, String> = mutableMapOf()
+        localVariableHeaders["Accept"] = "application/json"
+
+        return RequestConfig(
+            method = RequestMethod.GET,
+            path = "/v1/admin/scale/versions",
             query = localVariableQuery,
             headers = localVariableHeaders,
             requiresAuthentication = false,

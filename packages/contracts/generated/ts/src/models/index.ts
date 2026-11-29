@@ -679,6 +679,231 @@ export interface RolesResponseDto {
 /**
  * 
  * @export
+ * @interface ScaleOptionDto
+ */
+export interface ScaleOptionDto {
+    /**
+     * 选项分值（1-5）
+     * @type {number}
+     * @memberof ScaleOptionDto
+     */
+    value: number;
+    /**
+     * 选项文案
+     * @type {string}
+     * @memberof ScaleOptionDto
+     */
+    label: string;
+}
+/**
+ * 
+ * @export
+ * @interface ScaleQuestionDto
+ */
+export interface ScaleQuestionDto {
+    /**
+     * 题目顺序（1..N，锁定不可重排）
+     * @type {number}
+     * @memberof ScaleQuestionDto
+     */
+    seq: number;
+    /**
+     * 体质维度
+     * @type {string}
+     * @memberof ScaleQuestionDto
+     */
+    dimension: ScaleQuestionDtoDimensionEnum;
+    /**
+     * 是否反向计分
+     * @type {boolean}
+     * @memberof ScaleQuestionDto
+     */
+    reverse: boolean;
+    /**
+     * 题干
+     * @type {string}
+     * @memberof ScaleQuestionDto
+     */
+    stem: string;
+    /**
+     * 
+     * @type {Array<ScaleOptionDto>}
+     * @memberof ScaleQuestionDto
+     */
+    options: Array<ScaleOptionDto>;
+}
+
+
+/**
+ * @export
+ */
+export const ScaleQuestionDtoDimensionEnum = {
+    Pinghe: 'pinghe',
+    Qixu: 'qixu',
+    Yangxu: 'yangxu',
+    Yinxu: 'yinxu',
+    Tanshi: 'tanshi',
+    Shire: 'shire',
+    Xueyu: 'xueyu',
+    Qiyu: 'qiyu',
+    Tebing: 'tebing'
+} as const;
+export type ScaleQuestionDtoDimensionEnum = typeof ScaleQuestionDtoDimensionEnum[keyof typeof ScaleQuestionDtoDimensionEnum];
+
+/**
+ * 
+ * @export
+ * @interface ScaleVersionDetailDto
+ */
+export interface ScaleVersionDetailDto {
+    /**
+     * 量表标识
+     * @type {string}
+     * @memberof ScaleVersionDetailDto
+     */
+    code: string;
+    /**
+     * 版本号（内容变更必须递增）
+     * @type {string}
+     * @memberof ScaleVersionDetailDto
+     */
+    version: string;
+    /**
+     * 版本状态
+     * @type {string}
+     * @memberof ScaleVersionDetailDto
+     */
+    status: ScaleVersionDetailDtoStatusEnum;
+    /**
+     * 是否为占位题库（真题到位后置 false）
+     * @type {boolean}
+     * @memberof ScaleVersionDetailDto
+     */
+    placeholder: boolean;
+    /**
+     * 内容指纹（题干/选项/维度/反向/顺序的 sha256）
+     * @type {string}
+     * @memberof ScaleVersionDetailDto
+     */
+    checksum: string;
+    /**
+     * 题目数量
+     * @type {number}
+     * @memberof ScaleVersionDetailDto
+     */
+    questionCount: number;
+    /**
+     * 备注（说明占位/真题状态）
+     * @type {string}
+     * @memberof ScaleVersionDetailDto
+     */
+    note: string | null;
+    /**
+     * 发布时间（ISO8601，未发布为 null）
+     * @type {string}
+     * @memberof ScaleVersionDetailDto
+     */
+    publishedAt: string | null;
+    /**
+     * 
+     * @type {Array<ScaleQuestionDto>}
+     * @memberof ScaleVersionDetailDto
+     */
+    questions: Array<ScaleQuestionDto>;
+}
+
+
+/**
+ * @export
+ */
+export const ScaleVersionDetailDtoStatusEnum = {
+    Draft: 'draft',
+    Published: 'published'
+} as const;
+export type ScaleVersionDetailDtoStatusEnum = typeof ScaleVersionDetailDtoStatusEnum[keyof typeof ScaleVersionDetailDtoStatusEnum];
+
+/**
+ * 
+ * @export
+ * @interface ScaleVersionDto
+ */
+export interface ScaleVersionDto {
+    /**
+     * 量表标识
+     * @type {string}
+     * @memberof ScaleVersionDto
+     */
+    code: string;
+    /**
+     * 版本号（内容变更必须递增）
+     * @type {string}
+     * @memberof ScaleVersionDto
+     */
+    version: string;
+    /**
+     * 版本状态
+     * @type {string}
+     * @memberof ScaleVersionDto
+     */
+    status: ScaleVersionDtoStatusEnum;
+    /**
+     * 是否为占位题库（真题到位后置 false）
+     * @type {boolean}
+     * @memberof ScaleVersionDto
+     */
+    placeholder: boolean;
+    /**
+     * 内容指纹（题干/选项/维度/反向/顺序的 sha256）
+     * @type {string}
+     * @memberof ScaleVersionDto
+     */
+    checksum: string;
+    /**
+     * 题目数量
+     * @type {number}
+     * @memberof ScaleVersionDto
+     */
+    questionCount: number;
+    /**
+     * 备注（说明占位/真题状态）
+     * @type {string}
+     * @memberof ScaleVersionDto
+     */
+    note: string | null;
+    /**
+     * 发布时间（ISO8601，未发布为 null）
+     * @type {string}
+     * @memberof ScaleVersionDto
+     */
+    publishedAt: string | null;
+}
+
+
+/**
+ * @export
+ */
+export const ScaleVersionDtoStatusEnum = {
+    Draft: 'draft',
+    Published: 'published'
+} as const;
+export type ScaleVersionDtoStatusEnum = typeof ScaleVersionDtoStatusEnum[keyof typeof ScaleVersionDtoStatusEnum];
+
+/**
+ * 
+ * @export
+ * @interface ScaleVersionListDto
+ */
+export interface ScaleVersionListDto {
+    /**
+     * 
+     * @type {Array<ScaleVersionDto>}
+     * @memberof ScaleVersionListDto
+     */
+    items: Array<ScaleVersionDto>;
+}
+/**
+ * 
+ * @export
  * @interface SendSmsResponseDto
  */
 export interface SendSmsResponseDto {

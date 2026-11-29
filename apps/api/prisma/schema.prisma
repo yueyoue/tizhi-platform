@@ -201,3 +201,71 @@ model AuditLog {
   @@index([resource, action])
   @@map("audit_logs")
 }
+
+/// 体质维度（T2.1，需求 §4.1.1 九种体质）
+enum ConstitutionDimension {
+  pinghe
+  qixu
+  yangxu
+  yinxu
+  tanshi
+  shire
+  xueyu
+  qiyu
+  tebing
+}
+
+/// 量表状态（T2.1）：draft 未发布（内部可见）/ published 已发布（对客户端只读）
+enum ScaleStatus {
+  draft
+  published
+}
+
+/// 量表版本（T2.1，需求 §4.1.1 量表锁定）：code+version 唯一；内容指纹变化必须递增 version
+model ScaleVersion {
+  id            String          @id @default(cuid())
+  code          String
+  version       String
+  status        ScaleStatus     @default(draft)
+  /// 占位题标记：当前题库为占位内容（真题到位后以新版本替换，本标记置 false）
+  placeholder   Boolean         @default(false)
+  /// 内容指纹（题干/选项/维度/反向/顺序），由 computeScaleChecksum 计算
+  checksum      String
+  questionCount Int             @map("question_count")
+  note          String?
+  publishedAt   DateTime?       @map("published_at")
+  createdAt     DateTime        @default(now()) @map("created_at")
+  questions     ScaleQuestion[]
+
+  @@unique([code, version])
+  @@index([code, status])
+  @@map("scale_versions")
+}
+
+/// 量表题目（T2.1）：题目顺序 seq 锁定，后台不可增删、不可改计分
+model ScaleQuestion {
+  id        String                @id @default(cuid())
+  versionId String                @map("version_id")
+  seq       Int
+  dimension ConstitutionDimension
+  reverse   Boolean               @default(false)
+  stem      String
+  version   ScaleVersion          @relation(fields: [versionId], references: [id], onDelete: Cascade)
+  options   ScaleOption[]
+
+  @@unique([versionId, seq])
+  @@index([versionId, dimension])
+  @@map("scale_questions")
+}
+
+/// 量表选项（T2.1）：固定 1-5 五级（没有/很少/有时/经常/总是）
+model ScaleOption {
+  id         String        @id @default(cuid())
+  questionId String        @map("question_id")
+  value      Int
+  label      String
+  question   ScaleQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([questionId, value])
+  @@map("scale_options")
+}

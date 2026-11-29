@@ -27,6 +27,12 @@ docs/RevokeConsentResponseDto.md
 docs/RoleAssignmentResponseDto.md
 docs/RolePolicyDto.md
 docs/RolesResponseDto.md
+docs/ScaleApi.md
+docs/ScaleOptionDto.md
+docs/ScaleQuestionDto.md
+docs/ScaleVersionDetailDto.md
+docs/ScaleVersionDto.md
+docs/ScaleVersionListDto.md
 docs/SendSmsResponseDto.md
 docs/SmsLoginResponseDto.md
 docs/SystemApi.md
@@ -41,6 +47,7 @@ src/main/kotlin/org/openapitools/client/apis/AdminApi.kt
 src/main/kotlin/org/openapitools/client/apis/AuthApi.kt
 src/main/kotlin/org/openapitools/client/apis/ClientApi.kt
 src/main/kotlin/org/openapitools/client/apis/ConsentApi.kt
+src/main/kotlin/org/openapitools/client/apis/ScaleApi.kt
 src/main/kotlin/org/openapitools/client/apis/SystemApi.kt
 src/main/kotlin/org/openapitools/client/infrastructure/ApiAbstractions.kt
 src/main/kotlin/org/openapitools/client/infrastructure/ApiClient.kt
@@ -81,6 +88,11 @@ src/main/kotlin/org/openapitools/client/models/RevokeConsentResponseDto.kt
 src/main/kotlin/org/openapitools/client/models/RoleAssignmentResponseDto.kt
 src/main/kotlin/org/openapitools/client/models/RolePolicyDto.kt
 src/main/kotlin/org/openapitools/client/models/RolesResponseDto.kt
+src/main/kotlin/org/openapitools/client/models/ScaleOptionDto.kt
+src/main/kotlin/org/openapitools/client/models/ScaleQuestionDto.kt
+src/main/kotlin/org/openapitools/client/models/ScaleVersionDetailDto.kt
+src/main/kotlin/org/openapitools/client/models/ScaleVersionDto.kt
+src/main/kotlin/org/openapitools/client/models/ScaleVersionListDto.kt
 src/main/kotlin/org/openapitools/client/models/SendSmsResponseDto.kt
 src/main/kotlin/org/openapitools/client/models/SmsLoginResponseDto.kt
 src/main/kotlin/org/openapitools/client/models/TokenPairDto.kt
