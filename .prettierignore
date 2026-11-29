@@ -5,3 +5,5 @@ coverage/
 .turbo/
 pnpm-lock.yaml
 *.md
+# 生成产物与契约源（CI 由 contract job 重生成并 diff 检查，禁止 prettier 碰）
+packages/contracts/

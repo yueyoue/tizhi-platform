@@ -1,0 +1,26 @@
+# detekt 配置（T0.8 质量门）
+# 配合 --build-upon-default-config 使用：此处只覆盖需要放宽/调整的规则
+buildUponDefaultConfig: true
+
+complexity:
+  LongMethod:
+    active: false
+  LongParameterList:
+    active: false
+  TooManyFunctions:
+    active: false
+
+naming:
+  # Compose 函数为 PascalCase（TizhiTheme / AssessmentScreen 等）
+  FunctionNaming:
+    active: false
+
+style:
+  MagicNumber:
+    active: false
+  ReturnCount:
+    active: false
+  ForbiddenComment:
+    active: false
+  MaxLineLength:
+    maxLineLength: 160

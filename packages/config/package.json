@@ -3,7 +3,10 @@
   "version": "0.0.0",
   "private": true,
   "description": "共享 eslint / tsconfig / prettier 配置",
-  "files": ["tsconfig", "eslint.config.mjs"],
+  "files": [
+    "tsconfig",
+    "eslint.config.mjs"
+  ],
   "devDependencies": {
     "@eslint/js": "^9.17.0",
     "eslint": "^9.17.0",

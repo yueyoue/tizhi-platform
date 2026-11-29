@@ -8,7 +8,9 @@ describe('env schema（启动即校验）', () => {
   });
 
   it('非法 PORT 启动失败', () => {
-    expect(() => loadEnv({ ...base, PORT: 'abc' } as NodeJS.ProcessEnv)).toThrow(/环境变量校验失败/);
+    expect(() => loadEnv({ ...base, PORT: 'abc' } as NodeJS.ProcessEnv)).toThrow(
+      /环境变量校验失败/,
+    );
   });
 
   it('缺省项有默认值', () => {

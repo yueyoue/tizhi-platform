@@ -36,7 +36,9 @@ export function MainLayout() {
       </Sider>
       <Layout>
         <Header style={{ background: '#fff', paddingInline: 24 }}>
-          <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 16 }}>
+          <div
+            style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 16 }}
+          >
             <Typography.Text type="secondary">平台运营</Typography.Text>
             <Dropdown
               menu={{ items: [{ key: 'logout', label: '退出登录' }] }}
