@@ -403,7 +403,7 @@ jobs:
 | T0.7 | CI 三作业 | 已验证 | [#7](https://github.com/yueyoue/tizhi-platform/pull/7) | [ci](https://github.com/yueyoue/tizhi-platform/actions/runs/46221686730) | 2026-11-29 | changes+contract/api/web/android 路径过滤；pnpm/Gradle 缓存二次跑命中（attempt 2 仅 79s）；artifact×3；docs-only 变更全 job 跳过 |
 | T0.8 | 质量门 | 已验证 | [#8](https://github.com/yueyoue/tizhi-platform/pull/8) | [ci](https://github.com/yueyoue/tizhi-platform/actions/runs/46224090479) | 2026-11-29 | prettier/eslint/ktlint/detekt 四门禁 + 后端覆盖率≥60% + ci-ok 汇总（分支保护 required check 已切至 ci-ok）；破坏性验证红灯→恢复绿 |
 | T0.9 | 统一开发容器 | 已验证 | [#9](https://github.com/yueyoue/tizhi-platform/pull/9) | [ci](https://github.com/yueyoue/tizhi-platform/actions/runs/46228132446) | 2026-11-29 | devcontainer.json+post-create.sh+compose 一键起 pg/minio/api；CI 用 compose 驱动同一 dev 服务做「容器内 pnpm test 与 CI 结果一致」验证（6 套 18 用例全绿）；devcontainers/ci 与 `devcontainer up` 在当前 runner 不可用（bake fs.read 权限拦截 + compose up 子进程报错被吞），改为 compose 驱动；对象存储镜像 minio/minio 已被官方从 Docker Hub 删除（2026-09），换用 pgsty/silo（MinIO 社区维护分支，配置/数据格式零改动兼容）；顺带修复 postgres 缺 POSTGRES_DB=tizhi 导致 migrate 必失败的 bug |
-| T1.1 | 验证码登录 | 未开始 | — | — | — | — |
+| T1.1 | 验证码登录 | 已验证 | [#10](https://github.com/yueyoue/tizhi-platform/pull/10) | [ci](https://github.com/yueyoue/tizhi-platform/actions/runs/46229097620) | 2026-11-29 | SmsProvider+Mock+AuthProvider.verify(凭证)→userId；60s 频控 + 单日 10 条上限（sms_send_records 落库判定）；identity 多身份解耦（手机号仅存 external_id，非主键）；新表 sms_codes/sms_send_records；e2e 覆盖频控/上限/错码/过期/重放/双 identity/内部 user_id；契约已重生成入库 |
 | T1.2 | 会话与令牌 | 未开始 | — | — | — | — |
 | T1.3 | 协议与同意 | 未开始 | — | — | — | — |
 | T1.4 | 用户权利 | 未开始 | — | — | — | — |
