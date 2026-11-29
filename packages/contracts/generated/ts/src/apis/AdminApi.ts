@@ -18,6 +18,8 @@ import type {
   AdminMeDto,
   AdminUserListDto,
   AuditLogListDto,
+  LabelGroupsDto,
+  LabelUpdateResponseDto,
   RoleAssignmentResponseDto,
   RolesResponseDto,
   ScaleVersionDetailDto,
@@ -30,6 +32,10 @@ export interface AdminControllerScaleVersionRequest {
 
 export interface AdminControllerSetRoleRequest {
     userId: string;
+}
+
+export interface AdminControllerUpdateScaleLabelRequest {
+    seq: string;
 }
 
 /**
@@ -112,6 +118,32 @@ export class AdminApi extends runtime.BaseAPI {
      */
     async adminControllerRoles(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<RolesResponseDto> {
         const response = await this.adminControllerRolesRaw(initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * 标签映射（按部位分组，只读）
+     */
+    async adminControllerScaleLabelsRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<LabelGroupsDto>> {
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/admin/scale/labels`,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 标签映射（按部位分组，只读）
+     */
+    async adminControllerScaleLabels(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<LabelGroupsDto> {
+        const response = await this.adminControllerScaleLabelsRaw(initOverrides);
         return await response.value();
     }
 
@@ -204,6 +236,39 @@ export class AdminApi extends runtime.BaseAPI {
      */
     async adminControllerSetRole(requestParameters: AdminControllerSetRoleRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<RoleAssignmentResponseDto> {
         const response = await this.adminControllerSetRoleRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * 更新单题标签映射（部位/短语限定枚举，写审计含前后值）
+     */
+    async adminControllerUpdateScaleLabelRaw(requestParameters: AdminControllerUpdateScaleLabelRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<LabelUpdateResponseDto>> {
+        if (requestParameters['seq'] == null) {
+            throw new runtime.RequiredError(
+                'seq',
+                'Required parameter "seq" was null or undefined when calling adminControllerUpdateScaleLabel().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/admin/scale/questions/{seq}/label`.replace(`{${"seq"}}`, encodeURIComponent(String(requestParameters['seq']))),
+            method: 'PUT',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 更新单题标签映射（部位/短语限定枚举，写审计含前后值）
+     */
+    async adminControllerUpdateScaleLabel(requestParameters: AdminControllerUpdateScaleLabelRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<LabelUpdateResponseDto> {
+        const response = await this.adminControllerUpdateScaleLabelRaw(requestParameters, initOverrides);
         return await response.value();
     }
 

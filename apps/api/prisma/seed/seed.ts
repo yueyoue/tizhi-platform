@@ -1,4 +1,4 @@
-import { AdminRole, AgreementCode, AuthProvider, PrismaClient } from '@prisma/client';
+import { AdminRole, AgreementCode, AuthProvider, BodyPart, PrismaClient } from '@prisma/client';
 
 import {
   computeScaleChecksum,
@@ -55,7 +55,7 @@ async function ensurePlaceholderScale(): Promise<string> {
 }
 
 /** 占位默认部位：按体质取 §4.1.5 表里的主部位（真题到位后随映射表一并重配） */
-const DEFAULT_BODY_PART: Record<string, string> = {
+const DEFAULT_BODY_PART: Record<string, BodyPart> = {
   pinghe: 'full_body',
   qixu: 'limbs',
   yangxu: 'limbs',

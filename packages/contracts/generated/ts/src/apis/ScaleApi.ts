@@ -15,6 +15,7 @@
 
 import * as runtime from '../runtime';
 import type {
+  LabelGroupsDto,
   ScaleVersionDetailDto,
   ScaleVersionListDto,
 } from '../models/index';
@@ -51,6 +52,32 @@ export class ScaleApi extends runtime.BaseAPI {
      */
     async scaleControllerCurrent(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ScaleVersionDetailDto> {
         const response = await this.scaleControllerCurrentRaw(initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * 标签映射（按部位分组，每部位最多 3 个，超出折叠）
+     */
+    async scaleControllerLabelGroupsRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<LabelGroupsDto>> {
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/scale/labels`,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 标签映射（按部位分组，每部位最多 3 个，超出折叠）
+     */
+    async scaleControllerLabelGroups(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<LabelGroupsDto> {
+        const response = await this.scaleControllerLabelGroupsRaw(initOverrides);
         return await response.value();
     }
 

@@ -561,6 +561,189 @@ export interface HealthResponseDto {
 /**
  * 
  * @export
+ * @interface LabelGroupDto
+ */
+export interface LabelGroupDto {
+    /**
+     * 3D 标注部位
+     * @type {string}
+     * @memberof LabelGroupDto
+     */
+    bodyPart: LabelGroupDtoBodyPartEnum;
+    /**
+     * 部位中文名
+     * @type {string}
+     * @memberof LabelGroupDto
+     */
+    bodyPartLabel: string;
+    /**
+     * 该部位标签总数（分页前）
+     * @type {number}
+     * @memberof LabelGroupDto
+     */
+    total: number;
+    /**
+     * 是否因每部位上限（3）被折叠
+     * @type {boolean}
+     * @memberof LabelGroupDto
+     */
+    truncated: boolean;
+    /**
+     * 
+     * @type {Array<LabelItemDto>}
+     * @memberof LabelGroupDto
+     */
+    items: Array<LabelItemDto>;
+}
+
+
+/**
+ * @export
+ */
+export const LabelGroupDtoBodyPartEnum = {
+    FullBody: 'full_body',
+    Limbs: 'limbs',
+    Abdomen: 'abdomen',
+    HandsFeet: 'hands_feet',
+    Mouth: 'mouth',
+    Chest: 'chest',
+    Face: 'face',
+    Skin: 'skin',
+    LowerAbdomen: 'lower_abdomen',
+    Nose: 'nose',
+    Emotion: 'emotion'
+} as const;
+export type LabelGroupDtoBodyPartEnum = typeof LabelGroupDtoBodyPartEnum[keyof typeof LabelGroupDtoBodyPartEnum];
+
+/**
+ * 
+ * @export
+ * @interface LabelGroupsDto
+ */
+export interface LabelGroupsDto {
+    /**
+     * 
+     * @type {Array<LabelGroupDto>}
+     * @memberof LabelGroupsDto
+     */
+    groups: Array<LabelGroupDto>;
+}
+/**
+ * 
+ * @export
+ * @interface LabelItemDto
+ */
+export interface LabelItemDto {
+    /**
+     * 题序
+     * @type {number}
+     * @memberof LabelItemDto
+     */
+    seq: number;
+    /**
+     * 体质维度
+     * @type {string}
+     * @memberof LabelItemDto
+     */
+    dimension: string;
+    /**
+     * 标签短语 code（库内值）
+     * @type {string}
+     * @memberof LabelItemDto
+     */
+    phraseCode: string;
+    /**
+     * 标签文字（表现描述，禁证候名）
+     * @type {string}
+     * @memberof LabelItemDto
+     */
+    labelText: string;
+}
+/**
+ * 
+ * @export
+ * @interface LabelMappingDto
+ */
+export interface LabelMappingDto {
+    /**
+     * 题序
+     * @type {number}
+     * @memberof LabelMappingDto
+     */
+    seq: number;
+    /**
+     * 体质维度
+     * @type {string}
+     * @memberof LabelMappingDto
+     */
+    dimension: string;
+    /**
+     * 标签短语 code（库内值）
+     * @type {string}
+     * @memberof LabelMappingDto
+     */
+    phraseCode: string;
+    /**
+     * 标签文字（表现描述，禁证候名）
+     * @type {string}
+     * @memberof LabelMappingDto
+     */
+    labelText: string;
+    /**
+     * 3D 标注部位
+     * @type {string}
+     * @memberof LabelMappingDto
+     */
+    bodyPart: LabelMappingDtoBodyPartEnum;
+    /**
+     * 部位中文名
+     * @type {string}
+     * @memberof LabelMappingDto
+     */
+    bodyPartLabel: string;
+}
+
+
+/**
+ * @export
+ */
+export const LabelMappingDtoBodyPartEnum = {
+    FullBody: 'full_body',
+    Limbs: 'limbs',
+    Abdomen: 'abdomen',
+    HandsFeet: 'hands_feet',
+    Mouth: 'mouth',
+    Chest: 'chest',
+    Face: 'face',
+    Skin: 'skin',
+    LowerAbdomen: 'lower_abdomen',
+    Nose: 'nose',
+    Emotion: 'emotion'
+} as const;
+export type LabelMappingDtoBodyPartEnum = typeof LabelMappingDtoBodyPartEnum[keyof typeof LabelMappingDtoBodyPartEnum];
+
+/**
+ * 
+ * @export
+ * @interface LabelUpdateResponseDto
+ */
+export interface LabelUpdateResponseDto {
+    /**
+     * 变更前映射（首次配置为 null）
+     * @type {LabelMappingDto}
+     * @memberof LabelUpdateResponseDto
+     */
+    before: LabelMappingDto | null;
+    /**
+     * 变更后映射
+     * @type {LabelMappingDto}
+     * @memberof LabelUpdateResponseDto
+     */
+    after: LabelMappingDto;
+}
+/**
+ * 
+ * @export
  * @interface LogoutResponseDto
  */
 export interface LogoutResponseDto {
