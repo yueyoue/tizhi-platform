@@ -121,7 +121,7 @@ describe('计分与判定（T2.2 验收）', () => {
     expect(result.conclusion).toBe('主体质：气虚质；兼夹倾向：痰湿质（倾向）');
 
     // 阈值下方：25 分落入“否”，不进入兼夹
-    const below = withDimension(uniformAnswers(1), scale, 'shire', [1, 2, 2, 2, 2]);
+    const below = withDimension(uniformAnswers(1), scale, 'shire', [1, 1, 2, 1, 1]);
     const belowResult = scoreScale(scale, below);
     expect(dimensionOf(belowResult, 'shire').convertedScore).toBe(25);
     expect(belowResult.concurrent).toHaveLength(0);
@@ -187,7 +187,7 @@ describe('计分与判定（T2.2 验收）', () => {
   });
 
   it('阈值参数可覆盖（真题核对后无需改算法）', () => {
-    const strict = { ...DEFAULT_SCORING_CONFIG, biasedYesMin: 90, biasedTendencyMin: 80 };
+    const strict = { ...DEFAULT_SCORING_CONFIG, biasedYesMin: 90, biasedTendencyMin: 85 };
     const result = scoreScale(scale, uniformAnswers(5), strict);
     expect(result.primary).toBeNull();
     expect(result.concurrent).toHaveLength(0);
