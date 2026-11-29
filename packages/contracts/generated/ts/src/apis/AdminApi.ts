@@ -16,6 +16,7 @@
 import * as runtime from '../runtime';
 import type {
   AdminMeDto,
+  AdminUserListDto,
   AuditLogListDto,
   RoleAssignmentResponseDto,
   RolesResponseDto,
@@ -138,6 +139,32 @@ export class AdminApi extends runtime.BaseAPI {
      */
     async adminControllerSetRole(requestParameters: AdminControllerSetRoleRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<RoleAssignmentResponseDto> {
         const response = await this.adminControllerSetRoleRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * 用户列表（手机号服务端脱敏，不含健康内容）
+     */
+    async adminControllerUsersRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<AdminUserListDto>> {
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/admin/users`,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 用户列表（手机号服务端脱敏，不含健康内容）
+     */
+    async adminControllerUsers(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AdminUserListDto> {
+        const response = await this.adminControllerUsersRaw(initOverrides);
         return await response.value();
     }
 

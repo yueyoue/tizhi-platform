@@ -53,6 +53,7 @@ All URIs are relative to *http://localhost*
 | *AdminApi* | [**adminControllerMe**](docs/AdminApi.md#admincontrollerme) | **GET** /v1/admin/me | 当前后台账号的角色与权限位（未分配角色 403） |
 | *AdminApi* | [**adminControllerRoles**](docs/AdminApi.md#admincontrollerroles) | **GET** /v1/admin/roles | 角色权限矩阵（后台菜单与权限页复用同一份） |
 | *AdminApi* | [**adminControllerSetRole**](docs/AdminApi.md#admincontrollersetrole) | **PUT** /v1/admin/users/{userId}/role | 指派/变更/撤销后台角色（写审计，含前后值） |
+| *AdminApi* | [**adminControllerUsers**](docs/AdminApi.md#admincontrollerusers) | **GET** /v1/admin/users | 用户列表（手机号服务端脱敏，不含健康内容） |
 | *AuthApi* | [**authControllerLogout**](docs/AuthApi.md#authcontrollerlogout) | **POST** /v1/auth/logout | 登出：撤销会话，旧 access / refresh 一律失效 |
 | *AuthApi* | [**authControllerMe**](docs/AuthApi.md#authcontrollerme) | **GET** /v1/auth/me | 当前登录用户（演示 access 校验；撤销后旧 token 失效） |
 | *AuthApi* | [**authControllerRefresh**](docs/AuthApi.md#authcontrollerrefresh) | **POST** /v1/auth/token/refresh | 刷新令牌（设备绑定；refresh 轮换） |
@@ -71,6 +72,8 @@ All URIs are relative to *http://localhost*
 
  - [org.openapitools.client.models.AccountExportDto](docs/AccountExportDto.md)
  - [org.openapitools.client.models.AdminMeDto](docs/AdminMeDto.md)
+ - [org.openapitools.client.models.AdminUserDto](docs/AdminUserDto.md)
+ - [org.openapitools.client.models.AdminUserListDto](docs/AdminUserListDto.md)
  - [org.openapitools.client.models.AgreementDto](docs/AgreementDto.md)
  - [org.openapitools.client.models.AgreementsResponseDto](docs/AgreementsResponseDto.md)
  - [org.openapitools.client.models.AuditLogDto](docs/AuditLogDto.md)

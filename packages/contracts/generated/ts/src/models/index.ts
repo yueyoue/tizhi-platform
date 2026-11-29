@@ -63,6 +63,62 @@ export type AdminMeDtoRoleEnum = typeof AdminMeDtoRoleEnum[keyof typeof AdminMeD
 /**
  * 
  * @export
+ * @interface AdminUserDto
+ */
+export interface AdminUserDto {
+    /**
+     * 用户内部 ID
+     * @type {string}
+     * @memberof AdminUserDto
+     */
+    userId: string;
+    /**
+     * 脱敏手机号（保留前 3 后 4，服务端脱敏，无 phone 身份为 null）
+     * @type {string}
+     * @memberof AdminUserDto
+     */
+    phoneMasked: string | null;
+    /**
+     * 身份提供方列表
+     * @type {Array<string>}
+     * @memberof AdminUserDto
+     */
+    providers: Array<string>;
+    /**
+     * 注册时间（ISO8601）
+     * @type {string}
+     * @memberof AdminUserDto
+     */
+    createdAt: string;
+    /**
+     * 是否已注销
+     * @type {boolean}
+     * @memberof AdminUserDto
+     */
+    deleted: boolean;
+}
+/**
+ * 
+ * @export
+ * @interface AdminUserListDto
+ */
+export interface AdminUserListDto {
+    /**
+     * 
+     * @type {Array<AdminUserDto>}
+     * @memberof AdminUserListDto
+     */
+    items: Array<AdminUserDto>;
+    /**
+     * 命中总数（分页前）
+     * @type {number}
+     * @memberof AdminUserListDto
+     */
+    total: number;
+}
+/**
+ * 
+ * @export
  * @interface AgreementDto
  */
 export interface AgreementDto {

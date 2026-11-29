@@ -459,6 +459,33 @@
         ]
       }
     },
+    "/v1/admin/users": {
+      "get": {
+        "operationId": "AdminController_users",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminUserListDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "用户列表（手机号服务端脱敏，不含健康内容）",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
     "/v1/admin/users/{userId}/role": {
       "put": {
         "operationId": "AdminController_setRole",
@@ -1093,6 +1120,66 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/AuditLogDto"
+            }
+          },
+          "total": {
+            "type": "number",
+            "description": "命中总数（分页前）"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ]
+      },
+      "AdminUserDto": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "description": "用户内部 ID"
+          },
+          "phoneMasked": {
+            "type": "string",
+            "description": "脱敏手机号（保留前 3 后 4，服务端脱敏，无 phone 身份为 null）",
+            "nullable": true,
+            "example": "138****1234"
+          },
+          "providers": {
+            "description": "身份提供方列表",
+            "example": [
+              "phone"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "注册时间（ISO8601）"
+          },
+          "deleted": {
+            "type": "boolean",
+            "description": "是否已注销",
+            "example": false
+          }
+        },
+        "required": [
+          "userId",
+          "phoneMasked",
+          "providers",
+          "createdAt",
+          "deleted"
+        ]
+      },
+      "AdminUserListDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminUserDto"
             }
           },
           "total": {
