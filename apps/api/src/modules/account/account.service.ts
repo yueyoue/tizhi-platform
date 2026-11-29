@@ -138,19 +138,25 @@ export class AccountService {
     if (!user) {
       throw new NotFoundException('用户不存在');
     }
-    const [identities, sessions, consents, deletions, assessments, reports] = await Promise.all([
-      this.prisma.identity.findMany({ where: { userId }, orderBy: { createdAt: 'asc' } }),
-      this.prisma.session.findMany({ where: { userId }, orderBy: { createdAt: 'asc' } }),
-      this.prisma.consentRecord.findMany({ where: { userId }, orderBy: { grantedAt: 'asc' } }),
-      this.prisma.deletionRequest.findMany({ where: { userId }, orderBy: { requestedAt: 'asc' } }),
-      // T2.4：健康/评测数据域（作答与判定结果），本人导出时必须全量包含
-      this.prisma.assessmentSession.findMany({
-        where: { userId },
-        orderBy: { createdAt: 'asc' },
-      }),
-      // T2.6：报告快照（含渲染后 HTML 原文），本人导出时必须全量包含
-      this.prisma.reportSnapshot.findMany({ where: { userId }, orderBy: { generatedAt: 'asc' } }),
-    ]);
+    const [identities, sessions, consents, deletions, assessments, reports, aiInvocations] =
+      await Promise.all([
+        this.prisma.identity.findMany({ where: { userId }, orderBy: { createdAt: 'asc' } }),
+        this.prisma.session.findMany({ where: { userId }, orderBy: { createdAt: 'asc' } }),
+        this.prisma.consentRecord.findMany({ where: { userId }, orderBy: { grantedAt: 'asc' } }),
+        this.prisma.deletionRequest.findMany({
+          where: { userId },
+          orderBy: { requestedAt: 'asc' },
+        }),
+        // T2.4：健康/评测数据域（作答与判定结果），本人导出时必须全量包含
+        this.prisma.assessmentSession.findMany({
+          where: { userId },
+          orderBy: { createdAt: 'asc' },
+        }),
+        // T2.6：报告快照（含渲染后 HTML 原文），本人导出时必须全量包含
+        this.prisma.reportSnapshot.findMany({ where: { userId }, orderBy: { generatedAt: 'asc' } }),
+        // T2.7：AI 调用留痕（请求摘要 + 响应原文），本人导出时必须全量包含
+        this.prisma.aiInvocation.findMany({ where: { userId }, orderBy: { createdAt: 'asc' } }),
+      ]);
 
     return {
       exportedAt: new Date(),
@@ -199,6 +205,22 @@ export class AccountService {
           html: snapshot.html,
           generatedAt: snapshot.generatedAt,
         })),
+        // T2.7：AI 调用留痕（请求摘要 + 响应原文；不含手机号与作答明细）
+        aiInvocations: aiInvocations.map((invocation) => ({
+          id: invocation.id,
+          assessmentSessionId: invocation.assessmentSessionId,
+          provider: invocation.provider,
+          model: invocation.model,
+          modelVersion: invocation.modelVersion,
+          promptVersion: invocation.promptVersion,
+          cacheHit: invocation.cacheHit,
+          status: invocation.status,
+          reasonCode: invocation.reasonCode,
+          latencyMs: invocation.latencyMs,
+          responseRaw: invocation.responseRaw,
+          validationErrors: invocation.validationErrors,
+          createdAt: invocation.createdAt,
+        })),
       },
     };
   }
@@ -214,6 +236,8 @@ export class AccountService {
     });
     for (const request of due) {
       await this.prisma.$transaction([
+        // T2.7：AI 调用留痕随注销清理（触发器只禁 UPDATE，DELETE 留给本条注销链路）
+        this.prisma.aiInvocation.deleteMany({ where: { userId: request.userId } }),
         // T2.6：报告快照随注销清理（触发器只禁 UPDATE，DELETE 留给本条注销链路）
         this.prisma.reportSnapshot.deleteMany({ where: { userId: request.userId } }),
         // T2.4：健康/评测数据随注销清理（§6.3 账号注销后删除健康与评测数据）

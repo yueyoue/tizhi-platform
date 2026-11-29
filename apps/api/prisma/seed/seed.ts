@@ -6,9 +6,10 @@ import {
   Prisma,
   PrismaClient,
 } from '@prisma/client';
-import { ADVICE_LIBRARY_CODE } from '@tizhi/shared';
+import { ADVICE_LIBRARY_CODE, AI_OUTPUT_SCHEMA_VERSION } from '@tizhi/shared';
 
 import { computeAdviceChecksum } from '../../src/modules/advice/advice.service';
+import { AI_PROMPT_CODE, computePromptChecksum } from '../../src/modules/ai/ai.service';
 import {
   computeTemplateChecksum,
   type ReportLayout,
@@ -291,6 +292,51 @@ async function ensureReportTemplate(): Promise<string> {
 }
 
 /**
+ * AI 提示词（T2.7）：默认提示词 v1（published，占位）。
+ * 提示词既是「代码资产」也是「版本化配置」：改动必须新建版本，已发布版本由 checksum 冻结。
+ * 占位文案只做方向性约束，真实模型联调后再优化并升版本。
+ */
+async function ensureAiPrompt(): Promise<string> {
+  const version = '1';
+  const existing = await prisma.aiPromptVersion.findUnique({
+    where: { code_version: { code: AI_PROMPT_CODE, version } },
+  });
+  if (existing) {
+    return version;
+  }
+  const systemPrompt = [
+    '你是中医体质评测报告的文字编辑，只能改写给定内容，不得做医学判断。',
+    '禁止：新增体质或病名、给出诊断或疗效承诺、出现剂量/疗程/处方、出现链接/品牌/联系方式。',
+    '只输出 JSON：{"interpretation": "≤200字通俗解读", "suggestions": [{"entryCode": "给定条目之一", "body": "≤200字改写"}]}。',
+    'suggestions 只能引用给定条目，不得新增或重复。',
+  ].join('\n');
+  const userTemplate = [
+    '结论要素：',
+    '{{conclusion}}',
+    '',
+    '可改写的建议条目（entryCode: 正文）：',
+    '{{advice}}',
+    '',
+    '年龄段：{{ageBand}}',
+  ].join('\n');
+
+  await prisma.aiPromptVersion.create({
+    data: {
+      code: AI_PROMPT_CODE,
+      version,
+      status: 'published',
+      systemPrompt,
+      userTemplate,
+      outputSchema: AI_OUTPUT_SCHEMA_VERSION,
+      checksum: computePromptChecksum({ systemPrompt, userTemplate }),
+      note: '占位提示词 v1：待真实模型联调后优化；改动必须升版本',
+      publishedAt: new Date('2026-11-29T00:00:00.000Z'),
+    },
+  });
+  return version;
+}
+
+/**
  * seed 框架入口（演示数据，非生产数据）。
  * 演示账号模型解耦（§2.5-1）：同一 user 挂 phone 与 wxmini 两个 identity。
  */
@@ -346,11 +392,12 @@ async function main(): Promise<void> {
   const labelCount = await ensureLabelMappings(scaleVersion);
   const adviceLib = await ensureAdviceLibrary();
   const templateVersion = await ensureReportTemplate();
+  const promptVersion = await ensureAiPrompt();
 
   console.log(
     `seed ok: user=${user.id} agreements=${agreementSeeds.length} admin=system_admin ` +
       `scale=${scaleVersion} labels=${labelCount} advice=${adviceLib.version}(${adviceLib.entries}) ` +
-      `reportTemplate=${templateVersion}`,
+      `reportTemplate=${templateVersion} aiPrompt=${promptVersion}`,
   );
 }
 

@@ -422,6 +422,282 @@ export interface AgreementsResponseDto {
 /**
  * 
  * @export
+ * @interface AiCachePurgeDto
+ */
+export interface AiCachePurgeDto {
+    /**
+     * 删除的缓存条数
+     * @type {number}
+     * @memberof AiCachePurgeDto
+     */
+    deleted: number;
+}
+/**
+ * 
+ * @export
+ * @interface AiHealthDto
+ */
+export interface AiHealthDto {
+    /**
+     * 模型提供方
+     * @type {string}
+     * @memberof AiHealthDto
+     */
+    provider: string;
+    /**
+     * 模型名
+     * @type {string}
+     * @memberof AiHealthDto
+     */
+    model: string;
+    /**
+     * 模型版本
+     * @type {string}
+     * @memberof AiHealthDto
+     */
+    modelVersion: string;
+    /**
+     * 当前已发布提示词版本
+     * @type {string}
+     * @memberof AiHealthDto
+     */
+    promptVersion: string | null;
+    /**
+     * 统计窗口（天）
+     * @type {number}
+     * @memberof AiHealthDto
+     */
+    windowDays: number;
+    /**
+     * 窗口内调用数
+     * @type {number}
+     * @memberof AiHealthDto
+     */
+    invocations: number;
+    /**
+     * 通过校验率（含缓存命中）
+     * @type {number}
+     * @memberof AiHealthDto
+     */
+    successRate: number;
+    /**
+     * 缓存命中率
+     * @type {number}
+     * @memberof AiHealthDto
+     */
+    cacheHitRate: number;
+    /**
+     * 降级率（rejected + timeout + error）
+     * @type {number}
+     * @memberof AiHealthDto
+     */
+    fallbackRate: number;
+}
+/**
+ * 
+ * @export
+ * @interface AiInvocationDto
+ */
+export interface AiInvocationDto {
+    /**
+     * 
+     * @type {string}
+     * @memberof AiInvocationDto
+     */
+    id: string;
+    /**
+     * 调用结果
+     * @type {string}
+     * @memberof AiInvocationDto
+     */
+    status: AiInvocationDtoStatusEnum;
+    /**
+     * 模型提供方
+     * @type {string}
+     * @memberof AiInvocationDto
+     */
+    provider: string;
+    /**
+     * 模型名
+     * @type {string}
+     * @memberof AiInvocationDto
+     */
+    model: string;
+    /**
+     * 模型版本（落快照 aiModelVersion）
+     * @type {string}
+     * @memberof AiInvocationDto
+     */
+    modelVersion: string;
+    /**
+     * 提示词版本（落快照 promptVersion）
+     * @type {string}
+     * @memberof AiInvocationDto
+     */
+    promptVersion: string;
+    /**
+     * 是否缓存命中
+     * @type {boolean}
+     * @memberof AiInvocationDto
+     */
+    cacheHit: boolean;
+    /**
+     * 拒绝/失败原因码
+     * @type {string}
+     * @memberof AiInvocationDto
+     */
+    reasonCode: string | null;
+    /**
+     * 耗时（毫秒）
+     * @type {number}
+     * @memberof AiInvocationDto
+     */
+    latencyMs: number;
+    /**
+     * 请求摘要（维度码/年龄段/entryCode，不含作答明细）
+     * @type {object}
+     * @memberof AiInvocationDto
+     */
+    requestSummary: object;
+    /**
+     * 响应原文（截断 16KB）
+     * @type {string}
+     * @memberof AiInvocationDto
+     */
+    responseRaw: string | null;
+    /**
+     * 校验错误明细
+     * @type {object}
+     * @memberof AiInvocationDto
+     */
+    validationErrors: object | null;
+    /**
+     * 调用时间（ISO8601）
+     * @type {string}
+     * @memberof AiInvocationDto
+     */
+    createdAt: string;
+}
+
+
+/**
+ * @export
+ */
+export const AiInvocationDtoStatusEnum = {
+    Success: 'success',
+    Rejected: 'rejected',
+    Timeout: 'timeout',
+    Error: 'error'
+} as const;
+export type AiInvocationDtoStatusEnum = typeof AiInvocationDtoStatusEnum[keyof typeof AiInvocationDtoStatusEnum];
+
+/**
+ * 
+ * @export
+ * @interface AiInvocationListDto
+ */
+export interface AiInvocationListDto {
+    /**
+     * 
+     * @type {Array<AiInvocationDto>}
+     * @memberof AiInvocationListDto
+     */
+    items: Array<AiInvocationDto>;
+    /**
+     * 总条数
+     * @type {number}
+     * @memberof AiInvocationListDto
+     */
+    total: number;
+}
+/**
+ * 
+ * @export
+ * @interface AiPromptDto
+ */
+export interface AiPromptDto {
+    /**
+     * 提示词版本
+     * @type {string}
+     * @memberof AiPromptDto
+     */
+    version: string;
+    /**
+     * 状态
+     * @type {string}
+     * @memberof AiPromptDto
+     */
+    status: AiPromptDtoStatusEnum;
+    /**
+     * 系统约束（角色 + 禁止事项）
+     * @type {string}
+     * @memberof AiPromptDto
+     */
+    systemPrompt: string;
+    /**
+     * 用户消息模板（占位符 {{conclusion}}/{{advice}}/{{ageBand}}）
+     * @type {string}
+     * @memberof AiPromptDto
+     */
+    userTemplate: string;
+    /**
+     * 输出契约版本
+     * @type {string}
+     * @memberof AiPromptDto
+     */
+    outputSchema: string;
+    /**
+     * 提示词指纹（发布时计算）
+     * @type {string}
+     * @memberof AiPromptDto
+     */
+    checksum: string;
+    /**
+     * 备注
+     * @type {string}
+     * @memberof AiPromptDto
+     */
+    note: string | null;
+    /**
+     * 发布时间（ISO8601）
+     * @type {string}
+     * @memberof AiPromptDto
+     */
+    publishedAt: string | null;
+    /**
+     * 创建时间（ISO8601）
+     * @type {string}
+     * @memberof AiPromptDto
+     */
+    createdAt: string;
+}
+
+
+/**
+ * @export
+ */
+export const AiPromptDtoStatusEnum = {
+    Draft: 'draft',
+    Published: 'published'
+} as const;
+export type AiPromptDtoStatusEnum = typeof AiPromptDtoStatusEnum[keyof typeof AiPromptDtoStatusEnum];
+
+/**
+ * 
+ * @export
+ * @interface AiPromptListDto
+ */
+export interface AiPromptListDto {
+    /**
+     * 
+     * @type {Array<AiPromptDto>}
+     * @memberof AiPromptListDto
+     */
+    items: Array<AiPromptDto>;
+}
+/**
+ * 
+ * @export
  * @interface AssessmentResultDto
  */
 export interface AssessmentResultDto {

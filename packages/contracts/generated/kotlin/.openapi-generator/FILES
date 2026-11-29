@@ -16,6 +16,12 @@ docs/AdviceVersionDto.md
 docs/AdviceVersionListDto.md
 docs/AgreementDto.md
 docs/AgreementsResponseDto.md
+docs/AiCachePurgeDto.md
+docs/AiHealthDto.md
+docs/AiInvocationDto.md
+docs/AiInvocationListDto.md
+docs/AiPromptDto.md
+docs/AiPromptListDto.md
 docs/AssessmentApi.md
 docs/AssessmentResultDto.md
 docs/AssessmentSessionDto.md
@@ -106,6 +112,12 @@ src/main/kotlin/org/openapitools/client/models/AdviceVersionDto.kt
 src/main/kotlin/org/openapitools/client/models/AdviceVersionListDto.kt
 src/main/kotlin/org/openapitools/client/models/AgreementDto.kt
 src/main/kotlin/org/openapitools/client/models/AgreementsResponseDto.kt
+src/main/kotlin/org/openapitools/client/models/AiCachePurgeDto.kt
+src/main/kotlin/org/openapitools/client/models/AiHealthDto.kt
+src/main/kotlin/org/openapitools/client/models/AiInvocationDto.kt
+src/main/kotlin/org/openapitools/client/models/AiInvocationListDto.kt
+src/main/kotlin/org/openapitools/client/models/AiPromptDto.kt
+src/main/kotlin/org/openapitools/client/models/AiPromptListDto.kt
 src/main/kotlin/org/openapitools/client/models/AssessmentResultDto.kt
 src/main/kotlin/org/openapitools/client/models/AssessmentSessionDto.kt
 src/main/kotlin/org/openapitools/client/models/AuditLogDto.kt

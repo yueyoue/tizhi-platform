@@ -22,6 +22,11 @@ import type {
   AdviceVersionDetailDto,
   AdviceVersionDto,
   AdviceVersionListDto,
+  AiCachePurgeDto,
+  AiHealthDto,
+  AiInvocationListDto,
+  AiPromptDto,
+  AiPromptListDto,
   AuditLogListDto,
   LabelGroupsDto,
   LabelUpdateResponseDto,
@@ -37,12 +42,31 @@ export interface AdminControllerAdviceVersionRequest {
     version: string;
 }
 
+export interface AdminControllerAiInvocationsRequest {
+    status: string;
+    promptVersion: string;
+    limit: string;
+    offset: string;
+}
+
+export interface AdminControllerAiPromptRequest {
+    version: string;
+}
+
 export interface AdminControllerPublishAdviceVersionRequest {
+    version: string;
+}
+
+export interface AdminControllerPublishAiPromptRequest {
     version: string;
 }
 
 export interface AdminControllerPublishReportTemplateRequest {
     version: string;
+}
+
+export interface AdminControllerPurgeAiCacheRequest {
+    all: string;
 }
 
 export interface AdminControllerReportTemplateRequest {
@@ -130,6 +154,161 @@ export class AdminApi extends runtime.BaseAPI {
     }
 
     /**
+     * AI 网关健康度（近 7 日调用/缓存命中/降级率）
+     */
+    async adminControllerAiHealthRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<AiHealthDto>> {
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/admin/ai/health`,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * AI 网关健康度（近 7 日调用/缓存命中/降级率）
+     */
+    async adminControllerAiHealth(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AiHealthDto> {
+        const response = await this.adminControllerAiHealthRaw(initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * AI 调用留痕（system_admin 专用；6 个月保留）
+     */
+    async adminControllerAiInvocationsRaw(requestParameters: AdminControllerAiInvocationsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<AiInvocationListDto>> {
+        if (requestParameters['status'] == null) {
+            throw new runtime.RequiredError(
+                'status',
+                'Required parameter "status" was null or undefined when calling adminControllerAiInvocations().'
+            );
+        }
+
+        if (requestParameters['promptVersion'] == null) {
+            throw new runtime.RequiredError(
+                'promptVersion',
+                'Required parameter "promptVersion" was null or undefined when calling adminControllerAiInvocations().'
+            );
+        }
+
+        if (requestParameters['limit'] == null) {
+            throw new runtime.RequiredError(
+                'limit',
+                'Required parameter "limit" was null or undefined when calling adminControllerAiInvocations().'
+            );
+        }
+
+        if (requestParameters['offset'] == null) {
+            throw new runtime.RequiredError(
+                'offset',
+                'Required parameter "offset" was null or undefined when calling adminControllerAiInvocations().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        if (requestParameters['status'] != null) {
+            queryParameters['status'] = requestParameters['status'];
+        }
+
+        if (requestParameters['promptVersion'] != null) {
+            queryParameters['promptVersion'] = requestParameters['promptVersion'];
+        }
+
+        if (requestParameters['limit'] != null) {
+            queryParameters['limit'] = requestParameters['limit'];
+        }
+
+        if (requestParameters['offset'] != null) {
+            queryParameters['offset'] = requestParameters['offset'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/admin/ai/invocations`,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * AI 调用留痕（system_admin 专用；6 个月保留）
+     */
+    async adminControllerAiInvocations(requestParameters: AdminControllerAiInvocationsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AiInvocationListDto> {
+        const response = await this.adminControllerAiInvocationsRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * AI 提示词版本明细（含 checksum）
+     */
+    async adminControllerAiPromptRaw(requestParameters: AdminControllerAiPromptRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<AiPromptDto>> {
+        if (requestParameters['version'] == null) {
+            throw new runtime.RequiredError(
+                'version',
+                'Required parameter "version" was null or undefined when calling adminControllerAiPrompt().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/admin/ai/prompts/{version}`.replace(`{${"version"}}`, encodeURIComponent(String(requestParameters['version']))),
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * AI 提示词版本明细（含 checksum）
+     */
+    async adminControllerAiPrompt(requestParameters: AdminControllerAiPromptRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AiPromptDto> {
+        const response = await this.adminControllerAiPromptRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * AI 提示词版本列表（含 draft，只读）
+     */
+    async adminControllerAiPromptsRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<AiPromptListDto>> {
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/admin/ai/prompts`,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * AI 提示词版本列表（含 draft，只读）
+     */
+    async adminControllerAiPrompts(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AiPromptListDto> {
+        const response = await this.adminControllerAiPromptsRaw(initOverrides);
+        return await response.value();
+    }
+
+    /**
      * 审计日志查询/导出（按时间倒序，只读）
      */
     async adminControllerAuditLogsRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<AuditLogListDto>> {
@@ -204,6 +383,32 @@ export class AdminApi extends runtime.BaseAPI {
      */
     async adminControllerCreateAdviceVersion(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AdviceVersionDto> {
         const response = await this.adminControllerCreateAdviceVersionRaw(initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * 新建 AI 提示词（draft；占位符仅允许 conclusion/advice/ageBand）
+     */
+    async adminControllerCreateAiPromptRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<AiPromptDto>> {
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/admin/ai/prompts`,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 新建 AI 提示词（draft；占位符仅允许 conclusion/advice/ageBand）
+     */
+    async adminControllerCreateAiPrompt(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AiPromptDto> {
+        const response = await this.adminControllerCreateAiPromptRaw(initOverrides);
         return await response.value();
     }
 
@@ -293,6 +498,39 @@ export class AdminApi extends runtime.BaseAPI {
     }
 
     /**
+     * 发布 AI 提示词（重算 checksum 并冻结）
+     */
+    async adminControllerPublishAiPromptRaw(requestParameters: AdminControllerPublishAiPromptRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<AiPromptDto>> {
+        if (requestParameters['version'] == null) {
+            throw new runtime.RequiredError(
+                'version',
+                'Required parameter "version" was null or undefined when calling adminControllerPublishAiPrompt().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/admin/ai/prompts/{version}/publish`.replace(`{${"version"}}`, encodeURIComponent(String(requestParameters['version']))),
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 发布 AI 提示词（重算 checksum 并冻结）
+     */
+    async adminControllerPublishAiPrompt(requestParameters: AdminControllerPublishAiPromptRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AiPromptDto> {
+        const response = await this.adminControllerPublishAiPromptRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
      * 发布报告模板（计算版式指纹并冻结）
      */
     async adminControllerPublishReportTemplateRaw(requestParameters: AdminControllerPublishReportTemplateRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ReportTemplateDto>> {
@@ -322,6 +560,43 @@ export class AdminApi extends runtime.BaseAPI {
      */
     async adminControllerPublishReportTemplate(requestParameters: AdminControllerPublishReportTemplateRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ReportTemplateDto> {
         const response = await this.adminControllerPublishReportTemplateRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * 清理 AI 结果缓存（默认只清过期；all=true 清全量）
+     */
+    async adminControllerPurgeAiCacheRaw(requestParameters: AdminControllerPurgeAiCacheRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<AiCachePurgeDto>> {
+        if (requestParameters['all'] == null) {
+            throw new runtime.RequiredError(
+                'all',
+                'Required parameter "all" was null or undefined when calling adminControllerPurgeAiCache().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        if (requestParameters['all'] != null) {
+            queryParameters['all'] = requestParameters['all'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/admin/ai/cache`,
+            method: 'DELETE',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 清理 AI 结果缓存（默认只清过期；all=true 清全量）
+     */
+    async adminControllerPurgeAiCache(requestParameters: AdminControllerPurgeAiCacheRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AiCachePurgeDto> {
+        const response = await this.adminControllerPurgeAiCacheRaw(requestParameters, initOverrides);
         return await response.value();
     }
 

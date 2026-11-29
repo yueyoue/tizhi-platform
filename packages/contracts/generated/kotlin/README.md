@@ -51,13 +51,20 @@ All URIs are relative to *http://localhost*
 | *AccountApi* | [**accountControllerRequestDeletion**](docs/AccountApi.md#accountcontrollerrequestdeletion) | **POST** /v1/account/deletion | 申请注销（立即冻结登录，冷却期内可验证码撤回） |
 | *AdminApi* | [**adminControllerAdviceVersion**](docs/AdminApi.md#admincontrolleradviceversion) | **GET** /v1/admin/advice/versions/{version} | 建议库版本明细（条目 + 食材名） |
 | *AdminApi* | [**adminControllerAdviceVersions**](docs/AdminApi.md#admincontrolleradviceversions) | **GET** /v1/admin/advice/versions | 建议库版本列表（含 draft） |
+| *AdminApi* | [**adminControllerAiHealth**](docs/AdminApi.md#admincontrolleraihealth) | **GET** /v1/admin/ai/health | AI 网关健康度（近 7 日调用/缓存命中/降级率） |
+| *AdminApi* | [**adminControllerAiInvocations**](docs/AdminApi.md#admincontrolleraiinvocations) | **GET** /v1/admin/ai/invocations | AI 调用留痕（system_admin 专用；6 个月保留） |
+| *AdminApi* | [**adminControllerAiPrompt**](docs/AdminApi.md#admincontrolleraiprompt) | **GET** /v1/admin/ai/prompts/{version} | AI 提示词版本明细（含 checksum） |
+| *AdminApi* | [**adminControllerAiPrompts**](docs/AdminApi.md#admincontrolleraiprompts) | **GET** /v1/admin/ai/prompts | AI 提示词版本列表（含 draft，只读） |
 | *AdminApi* | [**adminControllerAuditLogs**](docs/AdminApi.md#admincontrollerauditlogs) | **GET** /v1/admin/audit-logs | 审计日志查询/导出（按时间倒序，只读） |
 | *AdminApi* | [**adminControllerCreateAdviceEntry**](docs/AdminApi.md#admincontrollercreateadviceentry) | **POST** /v1/admin/advice/entries | 新建建议条目（食材必须来自白名单；写审计） |
 | *AdminApi* | [**adminControllerCreateAdviceVersion**](docs/AdminApi.md#admincontrollercreateadviceversion) | **POST** /v1/admin/advice/versions | 新建建议库版本（draft） |
+| *AdminApi* | [**adminControllerCreateAiPrompt**](docs/AdminApi.md#admincontrollercreateaiprompt) | **POST** /v1/admin/ai/prompts | 新建 AI 提示词（draft；占位符仅允许 conclusion/advice/ageBand） |
 | *AdminApi* | [**adminControllerCreateReportTemplate**](docs/AdminApi.md#admincontrollercreatereporttemplate) | **POST** /v1/admin/report-templates | 新建报告模板（draft；layout 只允许版式字段） |
 | *AdminApi* | [**adminControllerMe**](docs/AdminApi.md#admincontrollerme) | **GET** /v1/admin/me | 当前后台账号的角色与权限位（未分配角色 403） |
 | *AdminApi* | [**adminControllerPublishAdviceVersion**](docs/AdminApi.md#admincontrollerpublishadviceversion) | **POST** /v1/admin/advice/versions/{version}/publish | 发布建议库版本（计算指纹并冻结） |
+| *AdminApi* | [**adminControllerPublishAiPrompt**](docs/AdminApi.md#admincontrollerpublishaiprompt) | **POST** /v1/admin/ai/prompts/{version}/publish | 发布 AI 提示词（重算 checksum 并冻结） |
 | *AdminApi* | [**adminControllerPublishReportTemplate**](docs/AdminApi.md#admincontrollerpublishreporttemplate) | **POST** /v1/admin/report-templates/{version}/publish | 发布报告模板（计算版式指纹并冻结） |
+| *AdminApi* | [**adminControllerPurgeAiCache**](docs/AdminApi.md#admincontrollerpurgeaicache) | **DELETE** /v1/admin/ai/cache | 清理 AI 结果缓存（默认只清过期；all=true 清全量） |
 | *AdminApi* | [**adminControllerReportTemplate**](docs/AdminApi.md#admincontrollerreporttemplate) | **GET** /v1/admin/report-templates/{version} | 报告模板版本明细（版式参数 + 版式指纹） |
 | *AdminApi* | [**adminControllerReportTemplates**](docs/AdminApi.md#admincontrollerreporttemplates) | **GET** /v1/admin/report-templates | 报告模板版本列表（含 draft，只读） |
 | *AdminApi* | [**adminControllerRoles**](docs/AdminApi.md#admincontrollerroles) | **GET** /v1/admin/roles | 角色权限矩阵（后台菜单与权限页复用同一份） |
@@ -112,6 +119,12 @@ All URIs are relative to *http://localhost*
  - [org.openapitools.client.models.AdviceVersionListDto](docs/AdviceVersionListDto.md)
  - [org.openapitools.client.models.AgreementDto](docs/AgreementDto.md)
  - [org.openapitools.client.models.AgreementsResponseDto](docs/AgreementsResponseDto.md)
+ - [org.openapitools.client.models.AiCachePurgeDto](docs/AiCachePurgeDto.md)
+ - [org.openapitools.client.models.AiHealthDto](docs/AiHealthDto.md)
+ - [org.openapitools.client.models.AiInvocationDto](docs/AiInvocationDto.md)
+ - [org.openapitools.client.models.AiInvocationListDto](docs/AiInvocationListDto.md)
+ - [org.openapitools.client.models.AiPromptDto](docs/AiPromptDto.md)
+ - [org.openapitools.client.models.AiPromptListDto](docs/AiPromptListDto.md)
  - [org.openapitools.client.models.AssessmentResultDto](docs/AssessmentResultDto.md)
  - [org.openapitools.client.models.AssessmentSessionDto](docs/AssessmentSessionDto.md)
  - [org.openapitools.client.models.AuditLogDto](docs/AuditLogDto.md)

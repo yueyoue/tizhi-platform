@@ -959,6 +959,253 @@
         ]
       }
     },
+    "/v1/admin/ai/prompts": {
+      "get": {
+        "operationId": "AdminController_aiPrompts",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiPromptListDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "AI 提示词版本列表（含 draft，只读）",
+        "tags": [
+          "admin"
+        ]
+      },
+      "post": {
+        "operationId": "AdminController_createAiPrompt",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiPromptDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "新建 AI 提示词（draft；占位符仅允许 conclusion/advice/ageBand）",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/ai/prompts/{version}": {
+      "get": {
+        "operationId": "AdminController_aiPrompt",
+        "parameters": [
+          {
+            "name": "version",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiPromptDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "AI 提示词版本明细（含 checksum）",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/ai/prompts/{version}/publish": {
+      "post": {
+        "operationId": "AdminController_publishAiPrompt",
+        "parameters": [
+          {
+            "name": "version",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiPromptDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "发布 AI 提示词（重算 checksum 并冻结）",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/ai/invocations": {
+      "get": {
+        "operationId": "AdminController_aiInvocations",
+        "parameters": [
+          {
+            "name": "status",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "promptVersion",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "offset",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiInvocationListDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "AI 调用留痕（system_admin 专用；6 个月保留）",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/ai/health": {
+      "get": {
+        "operationId": "AdminController_aiHealth",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiHealthDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "AI 网关健康度（近 7 日调用/缓存命中/降级率）",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/ai/cache": {
+      "delete": {
+        "operationId": "AdminController_purgeAiCache",
+        "parameters": [
+          {
+            "name": "all",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiCachePurgeDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "清理 AI 结果缓存（默认只清过期；all=true 清全量）",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
     "/v1/scale/current": {
       "get": {
         "operationId": "ScaleController_current",
@@ -2764,6 +3011,245 @@
         },
         "required": [
           "items"
+        ]
+      },
+      "AiPromptDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "string",
+            "description": "提示词版本",
+            "example": "1"
+          },
+          "status": {
+            "type": "string",
+            "description": "状态",
+            "enum": [
+              "draft",
+              "published"
+            ]
+          },
+          "systemPrompt": {
+            "type": "string",
+            "description": "系统约束（角色 + 禁止事项）"
+          },
+          "userTemplate": {
+            "type": "string",
+            "description": "用户消息模板（占位符 {{conclusion}}/{{advice}}/{{ageBand}}）"
+          },
+          "outputSchema": {
+            "type": "string",
+            "description": "输出契约版本",
+            "example": "v1"
+          },
+          "checksum": {
+            "type": "string",
+            "description": "提示词指纹（发布时计算）"
+          },
+          "note": {
+            "type": "string",
+            "description": "备注",
+            "nullable": true
+          },
+          "publishedAt": {
+            "type": "string",
+            "description": "发布时间（ISO8601）",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "创建时间（ISO8601）"
+          }
+        },
+        "required": [
+          "version",
+          "status",
+          "systemPrompt",
+          "userTemplate",
+          "outputSchema",
+          "checksum",
+          "note",
+          "publishedAt",
+          "createdAt"
+        ]
+      },
+      "AiPromptListDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AiPromptDto"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "AiInvocationDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "description": "调用结果",
+            "enum": [
+              "success",
+              "rejected",
+              "timeout",
+              "error"
+            ]
+          },
+          "provider": {
+            "type": "string",
+            "description": "模型提供方",
+            "example": "mock"
+          },
+          "model": {
+            "type": "string",
+            "description": "模型名"
+          },
+          "modelVersion": {
+            "type": "string",
+            "description": "模型版本（落快照 aiModelVersion）"
+          },
+          "promptVersion": {
+            "type": "string",
+            "description": "提示词版本（落快照 promptVersion）"
+          },
+          "cacheHit": {
+            "type": "boolean",
+            "description": "是否缓存命中"
+          },
+          "reasonCode": {
+            "type": "string",
+            "description": "拒绝/失败原因码",
+            "nullable": true
+          },
+          "latencyMs": {
+            "type": "number",
+            "description": "耗时（毫秒）"
+          },
+          "requestSummary": {
+            "type": "object",
+            "description": "请求摘要（维度码/年龄段/entryCode，不含作答明细）"
+          },
+          "responseRaw": {
+            "type": "string",
+            "description": "响应原文（截断 16KB）",
+            "nullable": true
+          },
+          "validationErrors": {
+            "type": "object",
+            "description": "校验错误明细",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "调用时间（ISO8601）"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "provider",
+          "model",
+          "modelVersion",
+          "promptVersion",
+          "cacheHit",
+          "reasonCode",
+          "latencyMs",
+          "requestSummary",
+          "responseRaw",
+          "validationErrors",
+          "createdAt"
+        ]
+      },
+      "AiInvocationListDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AiInvocationDto"
+            }
+          },
+          "total": {
+            "type": "number",
+            "description": "总条数"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ]
+      },
+      "AiHealthDto": {
+        "type": "object",
+        "properties": {
+          "provider": {
+            "type": "string",
+            "description": "模型提供方"
+          },
+          "model": {
+            "type": "string",
+            "description": "模型名"
+          },
+          "modelVersion": {
+            "type": "string",
+            "description": "模型版本"
+          },
+          "promptVersion": {
+            "type": "string",
+            "description": "当前已发布提示词版本",
+            "nullable": true
+          },
+          "windowDays": {
+            "type": "number",
+            "description": "统计窗口（天）"
+          },
+          "invocations": {
+            "type": "number",
+            "description": "窗口内调用数"
+          },
+          "successRate": {
+            "type": "number",
+            "description": "通过校验率（含缓存命中）"
+          },
+          "cacheHitRate": {
+            "type": "number",
+            "description": "缓存命中率"
+          },
+          "fallbackRate": {
+            "type": "number",
+            "description": "降级率（rejected + timeout + error）"
+          }
+        },
+        "required": [
+          "provider",
+          "model",
+          "modelVersion",
+          "promptVersion",
+          "windowDays",
+          "invocations",
+          "successRate",
+          "cacheHitRate",
+          "fallbackRate"
+        ]
+      },
+      "AiCachePurgeDto": {
+        "type": "object",
+        "properties": {
+          "deleted": {
+            "type": "number",
+            "description": "删除的缓存条数"
+          }
+        },
+        "required": [
+          "deleted"
         ]
       },
       "AdvicePartitionDto": {

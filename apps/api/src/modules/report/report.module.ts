@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 
 import { PrismaService } from '../../common/prisma.service';
 import { AdviceModule } from '../advice/advice.module';
+import { AiModule } from '../ai/ai.module';
 import { AuthModule } from '../auth/auth.module';
 import { ConsentModule } from '../consent/consent.module';
 import { ScaleModule } from '../scale/scale.module';
@@ -14,7 +15,7 @@ import { ReportService } from './report.service';
  * 后台模板管理接口挂在 AdminController（system:read / system:config）。
  */
 @Module({
-  imports: [AuthModule, ConsentModule, ScaleModule, AdviceModule],
+  imports: [AuthModule, ConsentModule, ScaleModule, AdviceModule, AiModule],
   controllers: [ReportController],
   providers: [PrismaService, ReportService],
   exports: [ReportService],
