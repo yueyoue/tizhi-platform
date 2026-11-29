@@ -21,6 +21,17 @@ export const ErrorCodes = {
 
 export type ErrorCode = (typeof ErrorCodes)[keyof typeof ErrorCodes];
 
+/** 客户端类型（`x-client` 请求头取值，小程序预留 §2.5-4） */
+export const ClientTypes = ['android', 'wxmini', 'web'] as const;
+export type ClientType = (typeof ClientTypes)[number];
+
+/** 缺省端（缺少或非法 `x-client` 时的默认值） */
+export const DEFAULT_CLIENT_TYPE: ClientType = 'android';
+
+export function isClientType(value: unknown): value is ClientType {
+  return typeof value === 'string' && (ClientTypes as readonly string[]).includes(value);
+}
+
 /** 统一错误体（所有非 2xx 响应的结构） */
 export interface ApiErrorBody {
   code: ErrorCode;

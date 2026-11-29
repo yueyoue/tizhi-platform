@@ -1,0 +1,23 @@
+import { z } from 'zod';
+
+/**
+ * 环境变量 schema —— 启动即校验，缺项/非法值立即失败（fail fast）。
+ * 仓库只提交 .env.example，真实值经部署环境注入。
+ */
+export const envSchema = z.object({
+  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  PORT: z.coerce.number().int().positive().default(3000),
+  DATABASE_URL: z.string().min(1, 'DATABASE_URL 必填'),
+  LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace']).default('info'),
+});
+
+export type Env = z.infer<typeof envSchema>;
+
+export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
+  const parsed = envSchema.safeParse(source);
+  if (!parsed.success) {
+    const errors = parsed.error.flatten().fieldErrors;
+    throw new Error(`环境变量校验失败：${JSON.stringify(errors)}`);
+  }
+  return parsed.data;
+}
