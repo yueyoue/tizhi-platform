@@ -25,6 +25,14 @@ export interface ReportAdviceGroup {
   entries: { entryCode: string; title: string; body: string; foods: { name: string }[] }[];
 }
 
+/** 作答回看行（T2.10，§4.1.9 ⑥）：题干与选项文案按会话锁定的量表版本取，不读「当前版本」 */
+export interface ReportAnswerRow {
+  seq: number;
+  question: string;
+  value: number;
+  label: string;
+}
+
 export interface ReportRenderInput {
   layout: ReportLayout;
   versions: {
@@ -39,6 +47,8 @@ export interface ReportRenderInput {
   conclusion: ScoringResult;
   labels: ReportLabelGroup[];
   advice: ReportAdviceGroup[];
+  /** 作答回看（T2.10，§4.1.9 ⑥）：常驻正文、不可折叠 */
+  answers?: ReportAnswerRow[];
   basicInfo?: { age?: number; heightCm?: number; weightKg?: number };
   /**
    * AI 文案（T2.7）：解读段 + 按 entryCode 覆盖的建议正文。
@@ -108,16 +118,27 @@ function renderClusters(labels: ReportLabelGroup[]): string {
   return `<section class="clusters">${clusters || '<p class="muted">暂无可点亮的标签</p>'}</section>`;
 }
 
+/** 兼夹文案（§4.1.8 四分法）：是 → 「痰湿质」，倾向 → 「痰湿倾向」 */
+function concurrentText(conclusion: ScoringResult): string {
+  return conclusion.concurrent
+    .map((item) =>
+      item.level === 'tendency' ? `${item.label.replace(/质$/, '')}倾向` : item.label,
+    )
+    .join('、');
+}
+
+/** 结论标题（§4.1.8 四分法）：体质倾向：以 X 为主（基本是），兼夹 Y 倾向 */
+export function conclusionHeadline(conclusion: ScoringResult): string {
+  const concurrent = concurrentText(conclusion);
+  const primary = conclusion.primary;
+  if (!primary) {
+    return concurrent ? `体质倾向：未达主体质判定线，兼夹${concurrent}` : '体质倾向：未达判定阈值';
+  }
+  const head = `体质倾向：以${primary.label}为主${primary.basic ? '（基本是）' : ''}`;
+  return concurrent ? `${head}，兼夹${concurrent}` : head;
+}
+
 function renderConclusion(conclusion: ScoringResult, ai?: ReportRenderInput['ai']): string {
-  const primary = conclusion.primary
-    ? `${conclusion.primary.label}${conclusion.primary.basic ? '（基本是）' : ''}`
-    : '未达判定阈值';
-  const concurrent =
-    conclusion.concurrent.length > 0
-      ? conclusion.concurrent
-          .map((item) => `${item.label}${item.level === 'tendency' ? '（倾向）' : ''}`)
-          .join('、')
-      : '无';
   const interpretation = ai?.interpretation
     ? `<p class="ai-text">${escapeHtml(ai.interpretation)}</p>`
     : '';
@@ -128,10 +149,7 @@ function renderConclusion(conclusion: ScoringResult, ai?: ReportRenderInput['ai'
       : '体质判定由标准化量表规则计算，解读文案由 AI 辅助生成。';
   return `
     <section class="card" aria-label="体质倾向">
-      <h2>体质倾向</h2>
-      <p><strong>主体质：${escapeHtml(primary)}</strong>${
-        conclusion.concurrent.length > 0 ? `；兼夹倾向：${escapeHtml(concurrent)}` : ''
-      }</p>
+      <h2>${escapeHtml(conclusionHeadline(conclusion))}</h2>
       ${interpretation}
       <p>依据 GB/T 46939—2025《中医体质分类与判定》</p>
       <p>本结果为健康自评，不构成医学诊断，不作为用药或治疗依据。</p>
@@ -174,6 +192,25 @@ function renderAdvice(
         </section>`,
     )
     .join('');
+}
+
+/** 「我的作答」（T2.10，§4.1.9 ⑥）：常驻正文、不可折叠；题序 + 题干 + 所选选项 */
+function renderAnswers(answers?: ReportAnswerRow[]): string {
+  if (!answers || answers.length === 0) {
+    return '';
+  }
+  const items = answers
+    .map(
+      (answer) =>
+        `<li><span class="seq">${answer.seq}.</span> ${escapeHtml(answer.question)}
+          <span class="muted">${escapeHtml(answer.label)}（${answer.value} 分）</span></li>`,
+    )
+    .join('');
+  return `
+    <section class="answers" aria-label="我的作答">
+      <h3>我的作答</h3>
+      <ol class="answers-list">${items}</ol>
+    </section>`;
 }
 
 /**
@@ -229,6 +266,11 @@ export function renderReport(input: ReportRenderInput): string {
   .advice h3 { font-size:15px; margin:16px 0 8px; }
   .advice li { margin-bottom:8px; }
   .advice p { margin:2px 0; font-size:13px; }
+  .answers { margin:16px 0; }
+  .answers h3 { font-size:15px; margin:0 0 8px; }
+  .answers-list { margin:0; padding-left:20px; font-size:13px; }
+  .answers-list li { margin-bottom:4px; }
+  .answers-list .seq { color:var(--muted); }
   .muted { color:var(--muted); }
   footer { margin-top:16px; border-top:1px solid var(--line); padding-top:8px; font-size:12px; color:var(--muted); }
 </style>
@@ -250,6 +292,8 @@ export function renderReport(input: ReportRenderInput): string {
   ${normalizeSectionOrder(layout.sectionOrder)
     .map((section) => blocks[section])
     .join('\n')}
+
+  ${renderAnswers(input.answers)}
 
   <footer>
     <p>AI 评测：本报告含 AI 辅助生成的解读文案；体质判定由规则引擎完成，可复现。</p>
@@ -275,6 +319,8 @@ export function assertReportInvariants(html: string): void {
     { pattern: /<script/i, message: '报告不得包含脚本' },
     { pattern: /https?:\/\//i, message: '报告不得包含外链' },
     { pattern: /商品|购物车|淘宝|京东|天猫|拼多多/, message: '报告不得包含商品/品牌入口' },
+    // §4.1.8 / §4.1.9：合规信息与作答回看不得藏在折叠层里
+    { pattern: /<details/i, message: '报告不得包含折叠层' },
   ];
   for (const rule of forbidden) {
     if (rule.pattern.test(html)) {

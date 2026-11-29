@@ -16,6 +16,7 @@ import {
   computeTemplateChecksum,
   renderReport,
   type ReportAdviceGroup,
+  type ReportAnswerRow,
   type ReportLayout,
 } from './report-renderer';
 
@@ -102,6 +103,36 @@ function toDetailView(row: SnapshotRow): ReportSnapshotDetailView {
   };
 }
 
+/** 作答回看（T2.10）：按会话锁定的量表版本把题序映射成「题干 + 选项文案」，非法/缺项跳过 */
+function answerRowsOf(
+  answersJson: unknown,
+  questions: Array<{
+    seq: number;
+    stem: string;
+    options: Array<{ value: number; label: string }>;
+  }>,
+): ReportAnswerRow[] {
+  if (!answersJson || typeof answersJson !== 'object') {
+    return [];
+  }
+  const raw = answersJson as Record<string, unknown>;
+  const rows: ReportAnswerRow[] = [];
+  for (const question of questions) {
+    const value = Number(raw[String(question.seq)]);
+    if (!Number.isInteger(value) || value < 1 || value > 5) {
+      continue;
+    }
+    const label = question.options.find((option) => option.value === value)?.label;
+    rows.push({
+      seq: question.seq,
+      question: question.stem,
+      value,
+      label: label ?? `${value} 分`,
+    });
+  }
+  return rows;
+}
+
 /**
  * 报告渲染与快照（T2.6，需求 §4.1.9 / §4.1.11，验收 A2 / A6 / A19）。
  *
@@ -127,6 +158,7 @@ export class ReportService {
         userId: true,
         status: true,
         result: true,
+        answers: true,
         versionId: true,
         version: { select: { version: true } },
       },
@@ -238,10 +270,20 @@ export class ReportService {
       ...conclusion.concurrent.map((item) => item.dimension),
     ]);
 
-    const [mappingVersion, advice, labels] = await Promise.all([
+    const [mappingVersion, advice, labels, questions] = await Promise.all([
       this.mappingVersionOf(session.versionId, session.version.version),
       this.adviceFor(dimensions),
       this.labels.listGroupedForVersion(session.versionId),
+      // 作答回看（T2.10）：题干与选项按会话锁定的量表版本取，历史会话不会读到新题库
+      this.prisma.scaleQuestion.findMany({
+        where: { versionId: session.versionId },
+        orderBy: { seq: 'asc' },
+        select: {
+          seq: true,
+          stem: true,
+          options: { select: { value: true, label: true } },
+        },
+      }),
     ]);
 
     // T2.7：先尝试 AI 改写。网关内部保证任何失败都回落预置文案（不抛错，§8.2）
@@ -269,6 +311,7 @@ export class ReportService {
       conclusion,
       labels,
       advice: advice.groups,
+      answers: answerRowsOf(session.answers, questions),
       ai: {
         interpretation: ai.interpretation,
         adviceBodies: ai.adviceBodies,
