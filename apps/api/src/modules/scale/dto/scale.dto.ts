@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { CONSTITUTION_DIMENSIONS } from './scale-checksum';
-import type { ScaleVersionDetail, ScaleVersionView } from './scale.service';
+import { CONSTITUTION_DIMENSIONS } from '../scale-checksum';
+import type { ScaleVersionDetail, ScaleVersionView } from '../scale.service';
 
 export class ScaleOptionDto {
   @ApiProperty({ description: '选项分值（1-5）', example: 1 })
