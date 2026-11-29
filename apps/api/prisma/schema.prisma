@@ -27,6 +27,7 @@ model User {
   deletedAt  DateTime?  @map("deleted_at")
   identities Identity[]
   sessions   Session[]
+  consents   ConsentRecord[]
 
   @@map("users")
 }
@@ -82,4 +83,43 @@ model SmsSendRecord {
 
   @@index([phone, sentAt])
   @@map("sms_send_records")
+}
+
+/// 协议类型（T1.3）：隐私政策 / 用户协议 / 健康数据单独同意
+enum AgreementCode {
+  privacy_policy
+  user_agreement
+  health_data
+}
+
+/// 协议版本（T1.3）：只增不改，文案变更即新增一版；历史版本留库供留痕回溯
+model AgreementVersion {
+  id                      String          @id @default(cuid())
+  code                    AgreementCode
+  version                 String
+  title                   String
+  requiresSeparateConsent Boolean         @map("requires_separate_consent")
+  effectiveAt             DateTime        @map("effective_at")
+  createdAt               DateTime        @default(now()) @map("created_at")
+
+  @@unique([code, version])
+  @@index([code, effectiveAt])
+  @@map("agreement_versions")
+}
+
+/// 同意记录（T1.3，§9.1 单独同意）：逐用户逐版本留痕；撤回只置 revoked_at，不物理删除
+model ConsentRecord {
+  id        String        @id @default(cuid())
+  userId    String        @map("user_id")
+  code      AgreementCode
+  version   String
+  grantedAt DateTime      @default(now()) @map("granted_at")
+  revokedAt DateTime?     @map("revoked_at")
+  client    String?
+  ip        String?
+  userAgent String?       @map("user_agent")
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, code])
+  @@map("consent_records")
 }

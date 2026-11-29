@@ -3,6 +3,68 @@
 /**
  * 
  * @export
+ * @interface AgreementDto
+ */
+export interface AgreementDto {
+    /**
+     * 协议类型
+     * @type {string}
+     * @memberof AgreementDto
+     */
+    code: AgreementDtoCodeEnum;
+    /**
+     * 版本号
+     * @type {string}
+     * @memberof AgreementDto
+     */
+    version: string;
+    /**
+     * 协议标题
+     * @type {string}
+     * @memberof AgreementDto
+     */
+    title: string;
+    /**
+     * 是否必须单独同意（不得与其他协议打包）
+     * @type {boolean}
+     * @memberof AgreementDto
+     */
+    requiresSeparateConsent: boolean;
+    /**
+     * 生效时间（ISO8601）
+     * @type {string}
+     * @memberof AgreementDto
+     */
+    effectiveAt: string;
+}
+
+
+/**
+ * @export
+ */
+export const AgreementDtoCodeEnum = {
+    PrivacyPolicy: 'privacy_policy',
+    UserAgreement: 'user_agreement',
+    HealthData: 'health_data'
+} as const;
+export type AgreementDtoCodeEnum = typeof AgreementDtoCodeEnum[keyof typeof AgreementDtoCodeEnum];
+
+/**
+ * 
+ * @export
+ * @interface AgreementsResponseDto
+ */
+export interface AgreementsResponseDto {
+    /**
+     * 
+     * @type {Array<AgreementDto>}
+     * @memberof AgreementsResponseDto
+     */
+    items: Array<AgreementDto>;
+}
+/**
+ * 
+ * @export
  * @interface CapabilitiesResponseDto
  */
 export interface CapabilitiesResponseDto {
@@ -65,6 +127,97 @@ export interface CapabilityFlagsDto {
 /**
  * 
  * @export
+ * @interface ConsentStatusItemDto
+ */
+export interface ConsentStatusItemDto {
+    /**
+     * 协议类型
+     * @type {string}
+     * @memberof ConsentStatusItemDto
+     */
+    code: ConsentStatusItemDtoCodeEnum;
+    /**
+     * 版本号
+     * @type {string}
+     * @memberof ConsentStatusItemDto
+     */
+    version: string;
+    /**
+     * 协议标题
+     * @type {string}
+     * @memberof ConsentStatusItemDto
+     */
+    title: string;
+    /**
+     * 是否必须单独同意（不得与其他协议打包）
+     * @type {boolean}
+     * @memberof ConsentStatusItemDto
+     */
+    requiresSeparateConsent: boolean;
+    /**
+     * 生效时间（ISO8601）
+     * @type {string}
+     * @memberof ConsentStatusItemDto
+     */
+    effectiveAt: string;
+    /**
+     * 同意状态
+     * @type {string}
+     * @memberof ConsentStatusItemDto
+     */
+    status: ConsentStatusItemDtoStatusEnum;
+    /**
+     * 当前生效的同意版本（未同意为 null）
+     * @type {string}
+     * @memberof ConsentStatusItemDto
+     */
+    consentedVersion: string | null;
+    /**
+     * 同意时间（ISO8601，未同意为 null）
+     * @type {string}
+     * @memberof ConsentStatusItemDto
+     */
+    consentedAt: string | null;
+}
+
+
+/**
+ * @export
+ */
+export const ConsentStatusItemDtoCodeEnum = {
+    PrivacyPolicy: 'privacy_policy',
+    UserAgreement: 'user_agreement',
+    HealthData: 'health_data'
+} as const;
+export type ConsentStatusItemDtoCodeEnum = typeof ConsentStatusItemDtoCodeEnum[keyof typeof ConsentStatusItemDtoCodeEnum];
+
+/**
+ * @export
+ */
+export const ConsentStatusItemDtoStatusEnum = {
+    Granted: 'granted',
+    Outdated: 'outdated',
+    Revoked: 'revoked',
+    Missing: 'missing'
+} as const;
+export type ConsentStatusItemDtoStatusEnum = typeof ConsentStatusItemDtoStatusEnum[keyof typeof ConsentStatusItemDtoStatusEnum];
+
+/**
+ * 
+ * @export
+ * @interface ConsentStatusResponseDto
+ */
+export interface ConsentStatusResponseDto {
+    /**
+     * 
+     * @type {Array<ConsentStatusItemDto>}
+     * @memberof ConsentStatusResponseDto
+     */
+    items: Array<ConsentStatusItemDto>;
+}
+/**
+ * 
+ * @export
  * @interface HealthResponseDto
  */
 export interface HealthResponseDto {
@@ -112,6 +265,25 @@ export interface MeResponseDto {
      * @memberof MeResponseDto
      */
     sessionId: string;
+}
+/**
+ * 
+ * @export
+ * @interface RevokeConsentResponseDto
+ */
+export interface RevokeConsentResponseDto {
+    /**
+     * 是否存在可撤回的同意
+     * @type {boolean}
+     * @memberof RevokeConsentResponseDto
+     */
+    ok: boolean;
+    /**
+     * 本次撤回的记录数
+     * @type {number}
+     * @memberof RevokeConsentResponseDto
+     */
+    revoked: number;
 }
 /**
  * 

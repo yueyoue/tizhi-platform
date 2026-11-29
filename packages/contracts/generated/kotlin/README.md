@@ -51,17 +51,26 @@ All URIs are relative to *http://localhost*
 | *AuthApi* | [**authControllerSendSms**](docs/AuthApi.md#authcontrollersendsms) | **POST** /v1/auth/sms/send | 发送登录验证码（60s 频控 + 单日上限） |
 | *AuthApi* | [**authControllerSmsLogin**](docs/AuthApi.md#authcontrollersmslogin) | **POST** /v1/auth/sms/login | 短信验证码登录（AuthProvider.verify(凭证) → userId + 会话令牌） |
 | *ClientApi* | [**capabilitiesControllerGet**](docs/ClientApi.md#capabilitiescontrollerget) | **GET** /v1/client/capabilities | 端能力开关（按 x-client 返回） |
+| *ConsentApi* | [**consentControllerAgreements**](docs/ConsentApi.md#consentcontrolleragreements) | **GET** /v1/consents/agreements | 当前生效协议清单（首启弹窗用；公开接口） |
+| *ConsentApi* | [**consentControllerGrant**](docs/ConsentApi.md#consentcontrollergrant) | **POST** /v1/consents/grant | 授予同意（健康数据必须单独提交，不得与其他协议打包） |
+| *ConsentApi* | [**consentControllerRevoke**](docs/ConsentApi.md#consentcontrollerrevoke) | **POST** /v1/consents/revoke | 撤回同意（只置撤回时间，历史留痕不删除） |
+| *ConsentApi* | [**consentControllerStatus**](docs/ConsentApi.md#consentcontrollerstatus) | **GET** /v1/consents/status | 当前用户各协议的同意状态 |
 | *SystemApi* | [**healthControllerCheck**](docs/SystemApi.md#healthcontrollercheck) | **GET** /v1/health | 健康检查 |
 
 
 <a id="documentation-for-models"></a>
 ## Documentation for Models
 
+ - [org.openapitools.client.models.AgreementDto](docs/AgreementDto.md)
+ - [org.openapitools.client.models.AgreementsResponseDto](docs/AgreementsResponseDto.md)
  - [org.openapitools.client.models.CapabilitiesResponseDto](docs/CapabilitiesResponseDto.md)
  - [org.openapitools.client.models.CapabilityFlagsDto](docs/CapabilityFlagsDto.md)
+ - [org.openapitools.client.models.ConsentStatusItemDto](docs/ConsentStatusItemDto.md)
+ - [org.openapitools.client.models.ConsentStatusResponseDto](docs/ConsentStatusResponseDto.md)
  - [org.openapitools.client.models.HealthResponseDto](docs/HealthResponseDto.md)
  - [org.openapitools.client.models.LogoutResponseDto](docs/LogoutResponseDto.md)
  - [org.openapitools.client.models.MeResponseDto](docs/MeResponseDto.md)
+ - [org.openapitools.client.models.RevokeConsentResponseDto](docs/RevokeConsentResponseDto.md)
  - [org.openapitools.client.models.SendSmsResponseDto](docs/SendSmsResponseDto.md)
  - [org.openapitools.client.models.SmsLoginResponseDto](docs/SmsLoginResponseDto.md)
  - [org.openapitools.client.models.TokenPairDto](docs/TokenPairDto.md)

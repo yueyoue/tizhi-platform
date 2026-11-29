@@ -1,4 +1,4 @@
-import { AuthProvider, PrismaClient } from '@prisma/client';
+import { AgreementCode, AuthProvider, PrismaClient } from '@prisma/client';
 
 const prisma = new PrismaClient();
 
@@ -26,7 +26,28 @@ async function main(): Promise<void> {
     });
   }
 
-  console.log(`seed ok: user=${user.id}`);
+  // 协议版本（T1.3）：健康数据需单独同意（§9.1），不得与隐私政策打包勾选
+  const agreementSeeds = [
+    { code: AgreementCode.privacy_policy, title: '隐私政策', requiresSeparateConsent: false },
+    { code: AgreementCode.user_agreement, title: '用户协议', requiresSeparateConsent: false },
+    { code: AgreementCode.health_data, title: '健康数据单独同意', requiresSeparateConsent: true },
+  ];
+  for (const agreement of agreementSeeds) {
+    await prisma.agreementVersion.upsert({
+      where: { code_version: { code: agreement.code, version: '1.0.0' } },
+      update: {
+        title: agreement.title,
+        requiresSeparateConsent: agreement.requiresSeparateConsent,
+      },
+      create: {
+        ...agreement,
+        version: '1.0.0',
+        effectiveAt: new Date('2026-11-29T00:00:00.000Z'),
+      },
+    });
+  }
+
+  console.log(`seed ok: user=${user.id} agreements=${agreementSeeds.length}`);
 }
 
 void main()

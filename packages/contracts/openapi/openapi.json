@@ -173,6 +173,109 @@
           "auth"
         ]
       }
+    },
+    "/v1/consents/agreements": {
+      "get": {
+        "operationId": "ConsentController_agreements",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgreementsResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "当前生效协议清单（首启弹窗用；公开接口）",
+        "tags": [
+          "consent"
+        ]
+      }
+    },
+    "/v1/consents/status": {
+      "get": {
+        "operationId": "ConsentController_status",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsentStatusResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "当前用户各协议的同意状态",
+        "tags": [
+          "consent"
+        ]
+      }
+    },
+    "/v1/consents/grant": {
+      "post": {
+        "operationId": "ConsentController_grant",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsentStatusResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "授予同意（健康数据必须单独提交，不得与其他协议打包）",
+        "tags": [
+          "consent"
+        ]
+      }
+    },
+    "/v1/consents/revoke": {
+      "post": {
+        "operationId": "ConsentController_revoke",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RevokeConsentResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "撤回同意（只置撤回时间，历史留痕不删除）",
+        "tags": [
+          "consent"
+        ]
+      }
     }
   },
   "info": {
@@ -340,6 +443,158 @@
         "required": [
           "userId",
           "sessionId"
+        ]
+      },
+      "AgreementDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "协议类型",
+            "enum": [
+              "privacy_policy",
+              "user_agreement",
+              "health_data"
+            ]
+          },
+          "version": {
+            "type": "string",
+            "description": "版本号",
+            "example": "1.0.0"
+          },
+          "title": {
+            "type": "string",
+            "description": "协议标题",
+            "example": "隐私政策"
+          },
+          "requiresSeparateConsent": {
+            "type": "boolean",
+            "description": "是否必须单独同意（不得与其他协议打包）",
+            "example": false
+          },
+          "effectiveAt": {
+            "type": "string",
+            "description": "生效时间（ISO8601）",
+            "example": "2026-11-29T00:00:00.000Z"
+          }
+        },
+        "required": [
+          "code",
+          "version",
+          "title",
+          "requiresSeparateConsent",
+          "effectiveAt"
+        ]
+      },
+      "AgreementsResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AgreementDto"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "ConsentStatusItemDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "协议类型",
+            "enum": [
+              "privacy_policy",
+              "user_agreement",
+              "health_data"
+            ]
+          },
+          "version": {
+            "type": "string",
+            "description": "版本号",
+            "example": "1.0.0"
+          },
+          "title": {
+            "type": "string",
+            "description": "协议标题",
+            "example": "隐私政策"
+          },
+          "requiresSeparateConsent": {
+            "type": "boolean",
+            "description": "是否必须单独同意（不得与其他协议打包）",
+            "example": false
+          },
+          "effectiveAt": {
+            "type": "string",
+            "description": "生效时间（ISO8601）",
+            "example": "2026-11-29T00:00:00.000Z"
+          },
+          "status": {
+            "type": "string",
+            "description": "同意状态",
+            "enum": [
+              "granted",
+              "outdated",
+              "revoked",
+              "missing"
+            ]
+          },
+          "consentedVersion": {
+            "type": "string",
+            "description": "当前生效的同意版本（未同意为 null）",
+            "nullable": true
+          },
+          "consentedAt": {
+            "type": "string",
+            "description": "同意时间（ISO8601，未同意为 null）",
+            "nullable": true
+          }
+        },
+        "required": [
+          "code",
+          "version",
+          "title",
+          "requiresSeparateConsent",
+          "effectiveAt",
+          "status",
+          "consentedVersion",
+          "consentedAt"
+        ]
+      },
+      "ConsentStatusResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConsentStatusItemDto"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "RevokeConsentResponseDto": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "description": "是否存在可撤回的同意",
+            "example": true
+          },
+          "revoked": {
+            "type": "number",
+            "description": "本次撤回的记录数",
+            "example": 1
+          }
+        },
+        "required": [
+          "ok",
+          "revoked"
         ]
       }
     }
