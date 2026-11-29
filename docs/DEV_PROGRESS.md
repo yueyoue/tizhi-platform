@@ -1,0 +1,476 @@
+# 中医体质养生平台 — 开发执行计划与进度 V1.0
+
+- 编制时间：2026-11-29
+- 需求依据：《中医体质养生平台-需求文档 V2.1（含体质评测模块设计）》
+- 开发模式：AI 逐项开发 → 推送 GitHub → Actions 编译测试 → 更新本文件进度表
+- 适用前提：开发机不搭建本地环境，编译与测试全部在 GitHub 完成
+
+---
+
+## 0 结论速览
+
+### 0.1 仓库：单仓 monorepo，不要拆成两个
+
+**结论：放一个仓库。** 不是三仓，也不是两仓。
+
+| 方案 | 评价 | 原因 |
+| --- | --- | --- |
+| **单仓 monorepo（推荐）** | 采用 | 契约同源、一次 PR 改三处、单一 CI、单人维护成本最低 |
+| 后端+后台一仓、安卓一仓（2 仓） | 可接受的次选 | 后台与后端发布节奏绑定，可分；但契约仍需跨仓同步 |
+| 后端 / 后台 / 安卓 三仓 | 不推荐 | 一次契约变更要开三个 PR，AI 开发时极易版本漂移 |
+
+理由展开：
+
+1. **契约同源**：本项目最紧的耦合是「评测数据结构」和「商品/订单结构」。这些一旦变更，API、后台表单、安卓模型三处都要改。单仓下一个 PR 就能同时改完，CI 一次验证；分仓则要三个 PR、三次 review、还可能漏掉一处。
+2. **原子提交**：V2.1 里大量约束是"跨端一致"的（如结论卡四要素、标签必须来自映射配置）。单仓能用共享常量/枚举锁住，分仓只能靠人工对齐。
+3. **单一 CI**：一个 `.github/workflows/ci.yml` 管三端，path filter 决定跑哪些 job。分仓要维护三份几乎相同的 workflow。
+4. **单人维护**：你不是多团队协作，跨仓 PR 协调是纯成本，没有收益。
+5. **AI 开发的适配性**：AI 在单仓里能一次读到全部上下文（契约、测试、约束），改动一致性显著高于分仓。
+
+**什么时候该拆**（现在都不满足）：
+
+- 安卓有了独立团队与独立发布节奏；
+- 仓库体积超过 2GB 或 clone 超过 1 分钟；
+- 需要给外包/兼职开只读权限，而不想暴露全仓。
+
+**如果坚持分仓**，最小区分是两仓：`platform-core`（api + admin + shared）+ `platform-android`。契约从 core 仓发布为 npm 包或 OpenAPI 文件，安卓仓按 tag 拉取。别做三仓。
+
+### 0.2 技术栈：自研（路线 B），统一一条链
+
+| 层 | 选型 | 理由 |
+| --- | --- | --- |
+| 后端 API | Node + TypeScript（NestJS） | 与后台同语言、AI 生成质量高、CI 快、无 PHP 环境依赖 |
+| 后台 Web | React + TypeScript + Vite + Arco/AntD | 表单/表格密集，组件库成熟 |
+| 安卓 | Kotlin + Jetpack Compose | 你的主场，一套包单商户无需多租户 |
+| 数据库 | PostgreSQL 16 + Prisma | 迁移可版本化，CI 用 service container 即可 |
+| 契约 | OpenAPI 3.1（由代码生成，再生成 TS/Kotlin 客户端） | 三方共用同一份定义，防止漂移 |
+| 对象存储 | S3 兼容（本地用 MinIO 容器） | CI 可跑，未来换云不改代码 |
+
+> **为什么不走 ShopXO fork**：AI 在陌生 PHP 代码上改核心表（订单/商品/结算）出错率高，Actions 里跑 PHP+MySQL 也比 Node+Postgres 麻烦；而 V2.1 已收缩为单商户自营，ShopXO 的主要优势（现成商城）换来的是"永久 fork + 补丁手工合并"。若你仍想走 ShopXO，受影响的是 T0.2/T0.3/T3.1–T3.5（改为二次开发任务），P1/P2/P4/P5 基本不变。
+
+### 0.3 "本地不搭环境、全在 GitHub 编译测试"——能做到，但有 3 处必须人工
+
+**能自动化验证的**：编译、类型检查、单元测试、集成测试（容器内）、构建产物（APK / Web dist / Docker 镜像）、契约漂移、lint/格式、覆盖率门槛。
+
+**不能自动化验证、必须人工确认的**：
+
+| # | 环节 | 为什么 CI 不行 | 建议做法 |
+| --- | --- | --- | --- |
+| 1 | 真机 UI 与交互 | Runner 无 GUI；模拟器在 CI 里跑 instrumentation 成本高、易超时 | 每个 UI 任务在 PR 里附真机截图/录屏；你本地装一次 APK 验收 |
+| 2 | 外部凭证联调 | 无商户号、短信通道、大模型 key、发票资质 | 全部抽象 Provider + Mock，CI 用 Mock 跑；真实联调用你的账号单独验证一次 |
+| 3 | 3D 小人视觉 | AI 生成不了 3D 角色资产 | 先用"人体轮廓占位图 + 标签锚点坐标"跑通逻辑；素材到位后只换图不改代码 |
+
+另外两点现实约束：
+
+- **盲写循环慢**：AI 写完推上去才能知道编不编得过，一次 5–10 分钟。所以任务粒度要小，且**每个任务先绿再开下一个**，不要并行堆三四个未编译通过的任务。
+- **配额**：Free 计划私有仓约 2000 分钟/月（以 GitHub 官方当前套餐为准）。安卓构建 6–10 分钟/次，所以安卓 job 只在 PR 与 main 推送时跑，日常靠 lint+unit 快反馈。
+
+---
+
+## 1 仓库结构
+
+```
+platform/                          ← 仓库根
+├── .github/
+│   ├── workflows/
+│   │   ├── ci.yml                 ← 主流水线（path filter + 三端 job）
+│   │   └── release.yml            ← 安卓签名出包
+│   ├── pull_request_template.md
+│   └── CODEOWNERS（可选）
+├── .devcontainer/devcontainer.json ← Codespaces 与 CI 同镜像
+├── apps/
+│   ├── api/                       ← NestJS + Prisma
+│   │   ├── prisma/{schema.prisma,migrations/,seed/}
+│   │   └── src/modules/{auth,user,consent,assessment,report,ai,compliance,
+│   │                     product,order,payment,logistics,aftersale,content,
+│   │                     recommend,admin,audit}/
+│   ├── admin/                     ← React + Vite 后台
+│   │   └── src/{pages,components,api,stores}/
+│   └── android/                   ← Gradle 独立工程
+│       ├── settings.gradle.kts
+│       ├── app/
+│       └── core/{common,network,design,database}/ + feature/{assessment,shop,mine}/
+├── packages/
+│   ├── contracts/                 ← OpenAPI 源 + 生成的 TS 客户端
+│   ├── shared/                    ← 常量、枚举、错误码、词库（禁用词/标签/食材白名单）
+│   └── config/                    ← eslint / tsconfig / prettier 共享配置
+├── ops/
+│   ├── docker-compose.yml         ← postgres + minio + api
+│   └── seed-data/                 ← 样例题库、商品样例
+├── docs/
+│   ├── requirements-v2.1.md       ← 需求文档（入库，供 AI 随时读）
+│   └── DEV_PROGRESS.md            ← 本文件
+└── package.json / pnpm-workspace.yaml / turbo.json / .nvmrc / .editorconfig
+```
+
+要点：
+
+- **安卓独立 Gradle 工程**：`apps/android/settings.gradle.kts` 自带，根目录不放 Gradle 文件，避免 Node 工具链被拖慢。
+- **契约在 packages/contracts**：CI 会重新生成并比对，产物有 diff 即失败（防手改漂移）。
+- **词库在 packages/shared**：禁用词、标签枚举、食材白名单是**代码资产**，不是后台随便改的配置——需要走 PR 才能改，这样每次变更都有评审与测试。
+
+---
+
+## 2 分支、提交与 PR 规范
+
+| 项 | 约定 |
+| --- | --- |
+| 主分支 | `main`，开启保护：仅允许 PR 合并、CI 必须绿、线性历史（squash merge） |
+| 功能分支 | `feat/T2.2-scoring-engine`（ID + 短横线描述） |
+| 修复分支 | `fix/T3.5-payment-idempotency` |
+| 提交信息 | Conventional Commits：`feat(assessment): 计分引擎` / `fix(order): 修正退款状态机` |
+| PR 标题 | 与首个提交同格式，必须带任务 ID |
+| PR 大小 | **变更 ≤ 400 行**（生成代码除外）；超出先拆任务 |
+| PR 正文 | 用模板（见 §6.3），必须写清：对应需求章节、验收项、CI 结果、遗留问题 |
+
+`main` 每次合并都必须是"可编译 + 测试全绿"的状态——这是让 AI 连续开发的唯一安全底线。
+
+---
+
+## 3 CI 方案（GitHub Actions）
+
+### 3.1 job 划分
+
+| job | 触发路径 | 内容 | 典型耗时 |
+| --- | --- | --- | --- |
+| `contract` | `packages/contracts/**`、`apps/api/**` | 生成 OpenAPI 与客户端，检查产物 diff 为空 | 2–3 min |
+| `api` | `apps/api/**`、`packages/shared/**` | pnpm install → prisma migrate（PG service）→ lint → 单测 → 覆盖率门槛 | 3–5 min |
+| `web` | `apps/admin/**` | 类型检查 → build → 产物上传 | 2–3 min |
+| `android` | `apps/android/**` | JDK17 + SDK → lint → 单测 → assembleDebug → APK 上传 | 6–10 min |
+| `e2e`（可选，nightly） | 全仓 | 起容器栈 → 跑评测主链路 API 测试 | 5–8 min |
+
+### 3.2 workflow 骨架
+
+```yaml
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      api: ${{ steps.f.outputs.api }}
+      web: ${{ steps.f.outputs.web }}
+      android: ${{ steps.f.outputs.android }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: f
+        uses: dorny/paths-filter@v3
+        with:
+          filters: |
+            api: ['apps/api/**','packages/**','ops/**']
+            web: ['apps/admin/**','packages/**']
+            android: ['apps/android/**','packages/contracts/**']
+
+  api:
+    needs: changes
+    if: needs.changes.outputs.api == 'true'
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 10s
+          --health-timeout 5s --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter api prisma migrate deploy
+        env: { DATABASE_URL: postgresql://postgres:test@localhost:5432/test }
+      - run: pnpm --filter api lint
+      - run: pnpm --filter api test -- --coverage
+        env: { DATABASE_URL: postgresql://postgres:test@localhost:5432/test }
+
+  android:
+    needs: changes
+    if: needs.changes.outputs.android == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+      - run: ./gradlew :app:assembleDebug testDebugUnitTest --no-daemon
+        working-directory: apps/android
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-debug
+          path: apps/android/app/build/outputs/apk/debug/*.apk
+```
+
+要点：`concurrency` 防止重复跑；`--no-daemon` 避免 runner 卡住；Gradle 缓存由 `setup-gradle` 自动管理；APK 作为 artifact 可直接下载安装。
+
+### 3.3 Secrets 清单（一个都不要提交进仓库）
+
+| 名称 | 用途 | 何时需要 |
+| --- | --- | --- |
+| `ANDROID_KEYSTORE_BASE64` / `ANDROID_KEYSTORE_PASSWORD` / `ANDROID_KEY_ALIAS` / `ANDROID_KEY_PASSWORD` | 安卓 release 签名 | T5.7 |
+| `LLM_API_KEY` | 大模型调用（CI 用 Mock，不需要） | 真机联调时 |
+| `WECHAT_APPID` / `WECHAT_MCHID` / `WECHAT_API_V3_KEY` / `WECHAT_CERT_PEM` | 微信支付 | T3.5 真实联调 |
+| `SMS_PROVIDER_KEY` | 短信验证码 | T1.1 真实联调 |
+| `S3_ENDPOINT` / `S3_AK` / `S3_SK` | 对象存储 | 部署阶段 |
+
+原则：**CI 里一律用 Mock Provider**，Secrets 只在需要真实联调时读；仓库里只放 `.env.example`。
+
+### 3.4 Codespaces 可选加速
+
+`.devcontainer/devcontainer.json` 用与 CI 相同的镜像，好处是：AI 与你在 Codespaces 里跑出的结果和 CI 一致，不会出现"我这儿能跑"。Free 额度有限（以官方当前套餐为准），只在需要现场调试时开。
+
+---
+
+## 4 单项任务执行 SOP
+
+每个任务固定 6 步，不要跳步：
+
+1. **取任务**：打开本文件进度表，找到下一个「未开始」且依赖已满足的 ID。
+2. **读依据**：读 `docs/requirements-v2.1.md` 对应章节（任务表里已标），确认约束与禁止项。
+3. **建分支**：`feat/T2.2-scoring-engine`。
+4. **先写验收再写实现**：先提交测试骨架（失败），再写实现让它变绿。SQL 变更走 Prisma migration，不手改库。
+5. **推 PR**：跑一次 CI，红了就修，绿了再写 PR 正文（对应章节、验收项、CI 链接、遗留问题、截图/录屏）。
+6. **合并 + 更新进度表**：squash 合并到 main；把进度表该行改为「已验证」并填 PR 号、CI run 链接、完成日期；如产生新约束，同步写进「遗留与决策记录」。
+
+**完成定义（DoD）——四项齐全才算完**：
+
+- 代码 + 迁移（如有）+ 测试（覆盖正常/边界/异常三类）；
+- CI 三作业中相关 job 全绿；
+- PR 正文写明对应需求章节与逐条验收结果；
+- 进度表已更新。
+
+### 4.1 给 AI 的任务提示词模板
+
+```
+任务：T2.2 计分与判定引擎
+依据：docs/requirements-v2.1.md §4.1.6、§4.1.2；附录 D D-2
+范围：apps/api/src/modules/assessment/scoring/**（不得改动其他模块）
+要求：
+- 纯函数，无 IO、无副作用、不调用大模型
+- 输入 { answers: {itemId,score}[] }，输出 { primary, secondary[] }
+- 遵守：反向计分、转化分公式、阈值判定、多体质并列取前二
+禁止：修改量表配置；把判定逻辑写进 controller；硬编码题干文本
+测试：全 1 分、全 5 分、阈值上下各一例、两体质并列、缺项应报错
+交付：PR 标题 feat(assessment): scoring engine；变更 ≤400 行；CI 绿
+完成后：更新 docs/DEV_PROGRESS.md 中 T2.2 行
+```
+
+模板里三样东西最有用：**依据章节**（防跑偏）、**禁止项**（防越界改）、**测试用例清单**（防糊弄）。
+
+---
+
+## 5 任务清单
+
+规模：S ≈ 半天、M ≈ 1–2 天、L ≈ 3–4 天（AI 连续开发口径）。
+
+### P0 基建（先让三端空壳能编译）
+
+| ID | 任务 | 关键产出 | 验收（可自动） | 依赖 | 规模 |
+| --- | --- | --- | --- | --- | --- |
+| T0.1 | 仓库骨架 | pnpm workspace + turbo + 目录 + 根脚本 + .gitignore/.editorconfig/.nvmrc | `pnpm -w lint` 通过；CI 绿 | — | S |
+| T0.2 | API 骨架 | NestJS + TS strict + `/health` + 统一错误体 + 结构化日志 + env schema 校验 | `/health` 返回 200；env 缺项启动即失败 | T0.1 | M |
+| T0.3 | 数据库与迁移 | Postgres + Prisma + 初始迁移 + seed 框架 + docker-compose | `migrate deploy` 成功；CI 用 service 跑通 | T0.1 | M |
+| T0.4 | 契约先行 | OpenAPI 自动生成 + 生成 TS/Kotlin 客户端 + diff 检查 | 重新生成后产物 diff 为空 | T0.2 | M |
+| T0.5 | 后台骨架 | Vite+React+TS+路由+布局+请求层+登录占位 | `build` 产出 dist | T0.1 | M |
+| T0.6 | 安卓骨架 | Gradle+Compose 多模块（core-network/design/feature-assessment）+ 主题 + 导航 + Mock 数据源 | `assembleDebug` 成功并上传 APK | T0.1 | L |
+| T0.7 | CI 三作业 | ci.yml（path filter + 缓存 + artifact） | PR 触发三 job 全绿；二次跑命中缓存 | T0.2/T0.5/T0.6 | M |
+| T0.8 | 质量门 | eslint/prettier/ktlint/detekt + 后端单测覆盖率 ≥60% | 故意写坏一处 lint → CI 红 | T0.7 | S |
+| T0.9 | 统一开发容器 | devcontainer + docker-compose 一键起（pg+minio+api） | 容器内 `pnpm test` 与 CI 结果一致 | T0.3 | S |
+
+### P1 账号与合规底座
+
+| ID | 任务 | 关键产出 | 验收 | 依赖 | 规模 |
+| --- | --- | --- | --- | --- | --- |
+| T1.1 | 验证码登录 | SmsProvider 抽象 + Mock + 60s 频控 + 单日上限 | 同号 1 分钟内二次请求被拒；Mock 可断言 | T0.3 | M |
+| T1.2 | 会话与令牌 | access/refresh + 设备绑定 + 撤销/登出 | 过期刷新成功；撤销后旧 token 失效 | T1.1 | M |
+| T1.3 | 协议与同意 | 协议版本管理 + 同意记录 + **健康数据单独同意** | 未单独同意时评测接口返回 403 | T1.2 | M |
+| T1.4 | 用户权利 | 导出/删除/撤回/注销（含冷却期） | 注销后账号不可登录；导出含全量健康数据 | T1.3 | M |
+| T1.5 | RBAC + 审计 | 角色权限中间件 + 审计日志表（操作人/时间/IP/前后值） | 越权请求 403 且写审计；日志不可删 | T1.2 | M |
+| T1.6 | 脱敏 | 手机号/地址/姓名服务端脱敏，前端拿不到明文 | 抓包断言响应无明文手机号 | T1.5 | S |
+
+### P2 评测引擎与报告（本项目核心）
+
+| ID | 任务 | 关键产出 | 验收 | 依赖 | 规模 |
+| --- | --- | --- | --- | --- | --- |
+| T2.1 | 量表配置 | 27 题结构（题干/选项/维度/反向/版本）+ 只读锁 + 样例题库 | 后台无法增删题；版本号随配置变更递增 | T0.3 | M |
+| T2.2 | 计分与判定 | 纯函数：原始分→转化分→阈值→主体质+兼夹 | 全 1/全 5/阈值上下/并列/缺项 五类用例全绿 | T2.1 | L |
+| T2.3 | 标签映射配置 | 题→维度→部位→标签短语（下拉枚举，禁自由输入） | 写入非枚举值被拒；接口返回按部位分组 | T2.1 | M |
+| T2.4 | 评测会话 API | 创建/分屏保存/提交/幂等/未答完拒绝 | 重放同请求返回同一结果；缺项提交 400 | T2.2 | M |
+| T2.5 | 建议条目库 | 四分区条目 + 食材白名单（目录枚举）+ 版本 | 写入目录外食材被拒 | T0.3 | M |
+| T2.6 | 报告渲染与快照 | 服务端渲染 HTML + 四版本号落库 + 只读历史 | 改模板后历史报告内容不变 | T2.4/T2.5 | L |
+| T2.7 | AI 网关 | schema 校验 + 词库校验 + 建议白名单 + 超时降级 + 缓存 + 留痕 | 篡改响应字段→校验失败→回落预置文案 | T2.6 | L |
+| T2.8 | 合规引擎 `/check` | 词库 + 场景 + 命中记录 + 规则 ID | 六类场景样例各命中/放行正确 | T0.3 | M |
+| T2.9 | 安卓答题流程 | 分屏 27 题 + 进度 + 返回修改 + 5 级选项 + 不允许"不确定" | 真机走完 4 屏可提交；截图入 PR | T0.6/T2.4 | L |
+| T2.10 | 安卓结果页 | 3D 占位 + 标签簇 + 结论卡四要素 + 作答回看 | 四要素不可折叠；标签=配置内容；截图入 PR | T2.9 | L |
+| T2.11 | 安卓建议页 | 四分区 + 无商品 + 食材清单入口 | 断言页内无品牌/链接 | T2.10 | M |
+| T2.12 | 后台评测管理 | 量表只读/映射配置/建议库/快照查询 | 映射配置只能下拉；快照可检索 | T2.3/T2.6 | M |
+
+### P3 商城（平台自营）
+
+| ID | 任务 | 关键产出 | 验收 | 依赖 | 规模 |
+| --- | --- | --- | --- | --- | --- |
+| T3.1 | 商品与 SKU | 模型 + 后台 CRUD + 图片上传（S3/Mino） | CRUD 全流程；SKU 组合唯一性校验 | T0.3 | L |
+| T3.2 | 分类与属性标签 | 客观属性标签库 + **禁功效词校验** | 提交"祛湿"标签被拒 | T3.1/T2.8 | M |
+| T3.3 | 购物车 | 加购/改量/失效处理（单商户无拆单） | 下架商品自动标记失效 | T3.1 | M |
+| T3.4 | 订单与状态机 | 订单 + 商品快照 + 状态流转 + 防重复下单 | 非法状态跳转被拒；快照不随商品改价 | T3.3 | L |
+| T3.5 | 支付适配层 | PaymentProvider 抽象 + Mock + 微信 APP 支付实现骨架 | Mock 支付成功/失败/超时三态可测 | T3.4 | L |
+| T3.6 | 支付回调与对账 | 验签 + 幂等 + 重试 + 日对账脚本 | 重复回调不重复改状态 | T3.5 | L |
+| T3.7 | 发货与物流 | 发货单 + 物流查询抽象 + Mock | 发货后订单状态与物流号可查 | T3.4 | M |
+| T3.8 | 售后与退款 | 七天无理由 + 部分退 + 退款状态流 | 部分退后金额与库存正确回滚 | T3.6 | L |
+| T3.9 | 电子发票 | 申请流程 + 开票抽象 + Mock | 申请后状态可查；重复申请幂等 | T3.4 | M |
+| T3.10 | 评价 | 购买校验 + 词库校验 + 商家回复 | 非购买用户评价被拒；含功效词被拦 | T3.4/T2.8 | M |
+| T3.11 | 安卓商城 UI | 列表/详情/购物车/结算/订单/售后 | 真机走通下单闭环（Mock 支付）；截图 | T3.5/T3.8 | L |
+| T3.12 | 后台订单管理 | 订单列表/发货/退款/售后处理 | 状态与操作一一对应 | T3.8 | M |
+| T3.13 | 供货商域 | 供货商品/供货单/结算单；**接口不返回用户信息** | 越权断言：响应无手机号/地址 | T3.1 | L |
+
+### P4 内容与推荐
+
+| ID | 任务 | 关键产出 | 验收 | 依赖 | 规模 |
+| --- | --- | --- | --- | --- | --- |
+| T4.1 | 内容模型与发布流 | 撰写→预检→复核→发布→留痕（作者/审核人/版本） | 未复核不得发布；留痕可查 | T2.8 | M |
+| T4.2 | 内容前台 | 列表/详情/分类 | 分页与详情正确；无商品挂载 | T4.1 | M |
+| T4.3 | 推荐位与埋点 | "猜你喜欢" + 浏览/点击/下单事件 | 关闭开关后位置不展示 | T3.1 | M |
+| T4.4 | 四模式开关 | 模式 1–4 独立开关 + 食材清单入口 | 全关时评测链路无商品入口 | T2.11/T4.3 | S |
+
+### P5 合规收口与上架
+
+| ID | 任务 | 关键产出 | 验收 | 依赖 | 规模 |
+| --- | --- | --- | --- | --- | --- |
+| T5.1 | 六入口校验接入 | 商品/内容/推荐语/AI/评价/客服统一调 `/check` | 六入口各一例命中被拦 | T2.8 | M |
+| T5.2 | AI 标识注入 | 页面 + 导出长图 + 分享卡三处标识 | 三处均有；无关闭入口 | T2.10 | S |
+| T5.3 | 关于页与资质公示 | 营业执照/食品经营许可/ICP/APP 备案/模型登记号 | 页面元素齐全（mock 图） | T0.5 | S |
+| T5.4 | 隐私与 SDK 清单 | 隐私政策页 + SDK 清单 + 首启同意拦截 + 开屏可一键关闭 | 同意前无采集请求（抓包断言） | T1.3 | M |
+| T5.5 | 数据报表 | GMV/订单/评测完成率/转化漏斗 | 口径与实际数据一致（用种子数据校验） | T3.4/T2.4 | M |
+| T5.6 | 可观测 | 结构化日志 + 错误上报 + 关键指标 | 人为抛错可在上报端查到 | T0.2 | M |
+| T5.7 | 出包流程 | release.yml + 签名 Secrets + 版本号 + APK artifact | 打 tag 自动出签名 APK | T0.7 | M |
+| T5.8 | 上线自查自动化 | A1–A20 中可自动化的转为测试（约 14 条） | 自查脚本全绿 | P0–P5 | M |
+
+---
+
+## 6 进度表（每次合并后更新）
+
+状态取值：`未开始` / `进行中` / `CI通过` / `已验证` / `阻塞`。
+
+| ID | 任务 | 状态 | PR | CI | 完成日 | 备注 |
+| --- | --- | --- | --- | --- | --- | --- |
+| T0.1 | 仓库骨架 | 未开始 | — | — | — | — |
+| T0.2 | API 骨架 | 未开始 | — | — | — | — |
+| T0.3 | 数据库与迁移 | 未开始 | — | — | — | — |
+| T0.4 | 契约先行 | 未开始 | — | — | — | — |
+| T0.5 | 后台骨架 | 未开始 | — | — | — | — |
+| T0.6 | 安卓骨架 | 未开始 | — | — | — | — |
+| T0.7 | CI 三作业 | 未开始 | — | — | — | — |
+| T0.8 | 质量门 | 未开始 | — | — | — | — |
+| T0.9 | 统一开发容器 | 未开始 | — | — | — | — |
+| T1.1 | 验证码登录 | 未开始 | — | — | — | — |
+| T1.2 | 会话与令牌 | 未开始 | — | — | — | — |
+| T1.3 | 协议与同意 | 未开始 | — | — | — | — |
+| T1.4 | 用户权利 | 未开始 | — | — | — | — |
+| T1.5 | RBAC + 审计 | 未开始 | — | — | — | — |
+| T1.6 | 脱敏 | 未开始 | — | — | — | — |
+| T2.1 | 量表配置 | 未开始 | — | — | — | — |
+| T2.2 | 计分与判定 | 未开始 | — | — | — | — |
+| T2.3 | 标签映射配置 | 未开始 | — | — | — | — |
+| T2.4 | 评测会话 API | 未开始 | — | — | — | — |
+| T2.5 | 建议条目库 | 未开始 | — | — | — | — |
+| T2.6 | 报告渲染与快照 | 未开始 | — | — | — | — |
+| T2.7 | AI 网关 | 未开始 | — | — | — | — |
+| T2.8 | 合规引擎 | 未开始 | — | — | — | — |
+| T2.9 | 安卓答题流程 | 未开始 | — | — | — | — |
+| T2.10 | 安卓结果页 | 未开始 | — | — | — | — |
+| T2.11 | 安卓建议页 | 未开始 | — | — | — | — |
+| T2.12 | 后台评测管理 | 未开始 | — | — | — | — |
+| T3.1 | 商品与 SKU | 未开始 | — | — | — | — |
+| T3.2 | 分类与属性标签 | 未开始 | — | — | — | — |
+| T3.3 | 购物车 | 未开始 | — | — | — | — |
+| T3.4 | 订单与状态机 | 未开始 | — | — | — | — |
+| T3.5 | 支付适配层 | 未开始 | — | — | — | — |
+| T3.6 | 支付回调与对账 | 未开始 | — | — | — | — |
+| T3.7 | 发货与物流 | 未开始 | — | — | — | — |
+| T3.8 | 售后与退款 | 未开始 | — | — | — | — |
+| T3.9 | 电子发票 | 未开始 | — | — | — | — |
+| T3.10 | 评价 | 未开始 | — | — | — | — |
+| T3.11 | 安卓商城 UI | 未开始 | — | — | — | — |
+| T3.12 | 后台订单管理 | 未开始 | — | — | — | — |
+| T3.13 | 供货商域 | 未开始 | — | — | — | — |
+| T4.1 | 内容模型与发布流 | 未开始 | — | — | — | — |
+| T4.2 | 内容前台 | 未开始 | — | — | — | — |
+| T4.3 | 推荐位与埋点 | 未开始 | — | — | — | — |
+| T4.4 | 四模式开关 | 未开始 | — | — | — | — |
+| T5.1 | 六入口校验接入 | 未开始 | — | — | — | — |
+| T5.2 | AI 标识注入 | 未开始 | — | — | — | — |
+| T5.3 | 关于页与资质公示 | 未开始 | — | — | — | — |
+| T5.4 | 隐私与 SDK 清单 | 未开始 | — | — | — | — |
+| T5.5 | 数据报表 | 未开始 | — | — | — | — |
+| T5.6 | 可观测 | 未开始 | — | — | — | — |
+| T5.7 | 出包流程 | 未开始 | — | — | — | — |
+| T5.8 | 上线自查自动化 | 未开始 | — | — | — | — |
+
+---
+
+## 7 里程碑
+
+| 里程碑 | 范围 | 可演示什么 | 估算 |
+| --- | --- | --- | --- |
+| **M0 骨架** | P0 | 三端能编译，CI 三作业绿，APK 可下载 | 1 周 |
+| **M1 评测闭环** | P1 + P2 | 登录 → 27 题分屏 → 3D 结果页 → 报告 → 建议页 | 2–3 周 |
+| **M2 商城闭环** | P3 | 浏览 → 下单 → Mock 支付 → 发货 → 售后 | 2–3 周 |
+| **M3 内容与合规** | P4 + P5 | 内容发布、四模式开关、六入口校验、出包 | 1–2 周 |
+
+**MVP-0 建议（最值得先做的一版）**：T0.1–T0.8 + T1.1/T1.2 + T2.1–T2.6 + T2.9/T2.10，约 2 周。这一版不含商城，能完整演示"答题 → 3D 结果 → 报告"，正好用来验证你最初的核心假设。商城等验证完再投入，能省掉 60% 前期工作量。
+
+---
+
+## 8 约束与风险（开工前请先认下）
+
+| # | 风险 | 影响 | 应对 |
+| --- | --- | --- | --- |
+| 1 | CI 无法验证真实 UI | 页面可能"编得过但不好用" | 每 UI 任务 PR 附真机截图/录屏；你本地装 APK 验收 |
+| 2 | 3D 素材缺失 | 结果页做不出最终观感 | 先用人体轮廓占位 + 锚点坐标；素材到位只换图 |
+| 3 | 外部凭证缺失 | 支付/短信/发票/大模型无法真跑 | Provider 抽象 + Mock；凭证到位后只换实现 |
+| 4 | 27 题标准文本未取得 | T2.1 阻塞 | 先用样例题库跑通引擎；文本到位后仅替换配置，不改代码 |
+| 5 | Actions 配额 | 月中触顶后 CI 停摆 | 安卓只在 PR + main 跑；日常靠 lint/unit；必要时把仓库转公开（免费无限，但你得接受代码公开） |
+| 6 | AI 单次改动过大 | review 不动、错误难定位 | PR ≤400 行；超了先拆任务 |
+| 7 | 盲写循环慢 | 每轮 5–10 分钟 | 每任务先绿再下一个；不要并行堆未编译通过的任务 |
+| 8 | 合规靠代码拦不全 | 词库不全导致漏放 | 词库初版由人工补全，每季度复核；`/check` 全站强制调用 |
+
+---
+
+## 9 与需求文档的对应关系
+
+| 任务组 | 需求文档章节 |
+| --- | --- |
+| P0 | 第十章 技术架构 |
+| P1 | 第九章 个人信息保护、第六章 权限矩阵、4.7 客户端禁止事项 |
+| P2 | 第四章 4.1（13 小节）、附录 D |
+| P3 | 第四章 4.3、第五章 5.1/5.2、第七章 资金结算 |
+| P4 | 第四章 4.4、4.5 |
+| P5 | 第三章合规基线、第八章 AI 合规、第十二章 资质、第十四章验收 A1–A20 |
+
+每个任务必须能指回上表某一行——指不回去的，说明需求没写清，先补需求再开发。
+
+---
+
+## 10 开工前请你确认的三件事
+
+1. **仓库**：新建私有仓 `platform`，把需求文档 V2.1 放进 `docs/`，并给 `main` 开保护规则。
+2. **技术栈**：确认走自研（TS + Kotlin）。若要改走 ShopXO（PHP），告诉我，我把 T0.2/T0.3/T3.1–T3.5 换成二次开发任务。
+3. **样例素材**：给我一版"3D 小人占位图 + 5 个标签位置"的示意（哪怕手画），T2.10 才能一次做对。
+
+---
+
+**文档结束**
+
+> 本文件是开发执行主文档，每次合并后更新第 6 章进度表。需求变更以 V2.1 为准，本文件只记录"怎么做、做到哪"。
