@@ -400,7 +400,7 @@ jobs:
 | T0.4 | 契约先行 | 已验证 | [#4](https://github.com/yueyoue/tizhi-platform/pull/4) | [ci](https://github.com/yueyoue/tizhi-platform/actions/runs/46218388865) | 2026-11-29 | OpenAPI→TS/Kotlin 客户端；CI 重生成 diff 为空；产物为 OpenAPI 3.0 |
 | T0.5 | 后台骨架 | 已验证 | [#5](https://github.com/yueyoue/tizhi-platform/pull/5) | [ci](https://github.com/yueyoue/tizhi-platform/actions/runs/46218948630) | 2026-11-29 | build 产出 dist；请求层含 x-client=web |
 | T0.6 | 安卓骨架 | 已验证 | [#6](https://github.com/yueyoue/tizhi-platform/pull/6) | [ci](https://github.com/yueyoue/tizhi-platform/actions/runs/46219695062) | 2026-11-29 | Gradle+Compose 多模块（core/{common,network,design}+feature/assessment+app）；assembleDebug+单测绿；APK artifact 可下载；真机 UI 待人工验收 |
-| T0.7 | CI 三作业 | 未开始 | — | — | — | — |
+| T0.7 | CI 三作业 | 已验证 | [#7](https://github.com/yueyoue/tizhi-platform/pull/7) | [ci](https://github.com/yueyoue/tizhi-platform/actions/runs/46221686730) | 2026-11-29 | changes+contract/api/web/android 路径过滤；pnpm/Gradle 缓存二次跑命中（attempt 2 仅 79s）；artifact×3；docs-only 变更全 job 跳过 |
 | T0.8 | 质量门 | 未开始 | — | — | — | — |
 | T0.9 | 统一开发容器 | 未开始 | — | — | — | — |
 | T1.1 | 验证码登录 | 未开始 | — | — | — | — |
