@@ -4,6 +4,7 @@ services:
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: test
+      # 与 api/dev 服务的 DATABASE_URL 库名保持一致（缺省会只建 postgres 库）
       POSTGRES_DB: tizhi
     ports:
       - '5432:5432'
@@ -15,8 +16,11 @@ services:
       timeout: 5s
       retries: 5
 
+  # S3 兼容对象存储。
+  # 注：minio/minio 已于 2026-09 被官方从 Docker Hub 删除，改用 pgsty/silo
+  # （MinIO 社区维护分支：兼容 MINIO_* 环境变量/命令/health 路由/数据格式，持续安全修复）。
   minio:
-    image: minio/minio:latest
+    image: pgsty/silo:RELEASE.2026-11-12T00-00-00Z
     command: server /data --console-address ":9001"
     environment:
       MINIO_ROOT_USER: minioadmin
@@ -27,12 +31,40 @@ services:
     volumes:
       - minio-data:/data
     healthcheck:
-      test: ['CMD', 'mc', 'ready', 'local']
+      test: ['CMD-SHELL', 'curl -fsS http://localhost:9000/minio/health/live || exit 1']
       interval: 10s
       timeout: 5s
       retries: 5
 
-  # api 服务容器在 T0.9（统一开发容器）接入
+  # 业务 API 容器（T0.9 接入）：镜像构建见 apps/api/Dockerfile
+  api:
+    build:
+      context: ..
+      dockerfile: apps/api/Dockerfile
+    environment:
+      NODE_ENV: development
+      PORT: '3000'
+      DATABASE_URL: postgresql://postgres:test@postgres:5432/tizhi
+      LOG_LEVEL: info
+    ports:
+      - '3000:3000'
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # 开发壳（devcontainer 附着于此，workspace 整仓挂载）
+  dev:
+    image: mcr.microsoft.com/devcontainers/javascript-node:22-bookworm
+    working_dir: /workspace
+    volumes:
+      - ..:/workspace
+    command: sleep infinity
+    environment:
+      DATABASE_URL: postgresql://postgres:test@postgres:5432/tizhi
+      LOG_LEVEL: info
+    depends_on:
+      postgres:
+        condition: service_healthy
 
 volumes:
   pg-data:

@@ -24,6 +24,7 @@ jobs:
       api: ${{ steps.f.outputs.api }}
       web: ${{ steps.f.outputs.web }}
       android: ${{ steps.f.outputs.android }}
+      devcontainer: ${{ steps.f.outputs.devcontainer }}
     steps:
       - uses: actions/checkout@v4
       - id: f
@@ -33,6 +34,8 @@ jobs:
             quality:
               - 'apps/**'
               - 'packages/**'
+              - '.devcontainer/**'
+              - 'ops/**'
               - 'package.json'
               - 'pnpm-lock.yaml'
               - '.prettierrc.json'
@@ -55,6 +58,14 @@ jobs:
             android:
               - 'apps/android/**'
               - 'packages/contracts/**'
+              - '.github/workflows/ci.yml'
+            devcontainer:
+              - '.devcontainer/**'
+              - 'ops/**'
+              - 'apps/api/Dockerfile'
+              - 'package.json'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
               - '.github/workflows/ci.yml'
 
   # 质量门：全仓格式（prettier）+ 全量 eslint（api/admin/shared）
@@ -92,7 +103,17 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - run: pnpm -w gen:contracts
+      # openapi-generator 的 jar 托管在 maven.org，公共 IP 偶发 429 限流；重试兜底
+      - name: 生成契约（maven 429 自动重试）
+        run: |
+          for i in 1 2 3 4; do
+            if pnpm -w gen:contracts; then
+              exit 0
+            fi
+            echo "::warning::gen:contracts 第 ${i} 次失败，等待重试"
+            sleep $((i * 15))
+          done
+          echo "gen:contracts 连续失败 4 次"; exit 1
       - uses: actions/upload-artifact@v4
         with:
           name: contracts
@@ -185,19 +206,58 @@ jobs:
           name: app-debug
           path: apps/android/app/build/outputs/apk/debug/*.apk
 
+  # 统一开发容器：真实 devcontainer 内验证「pg+minio+api 一键起 + pnpm test 与 CI 结果一致」。
+  # 注：devcontainer.json（本地 VS Code / Codespaces）附着的即下方 compose 的 `dev` 服务；
+  # CI 直接驱动同一服务做一致性验证——devcontainers/ci 与 `devcontainer up` 在当前
+  # runner 上不可用（bake fs.read 权限拦截 / compose up 子进程报错被工具链吞掉，无法排障）。
+  devcontainer:
+    needs: changes
+    if: needs.changes.outputs.devcontainer == 'true'
+    runs-on: ubuntu-latest
+    env:
+      # buildx 0.20+（安全修复 GHSA-gwr2-q96m-6682）默认强制 bake 的 fs 读权限，
+      # 会拦掉构建期引用 /tmp 文件的场景；按官方建议关闭该强制
+      BUILDX_BAKE_ENTITLEMENTS_FS: '0'
+      COMPOSE_BAKE: 'false'
+      COMPOSE_FILE: ops/docker-compose.yml
+    steps:
+      - uses: actions/checkout@v4
+      - name: compose 一键起（postgres + minio + api + dev）
+        run: |
+          docker compose version
+          # 公共镜像拉取偶发限流，拉取失败自动重试
+          for i in 1 2 3; do
+            if docker compose pull postgres minio dev; then break; fi
+            echo "::warning::镜像拉取失败，重试 ${i}/3"; sleep 10
+          done
+          docker compose up -d --build postgres minio api dev
+      - name: 容器内初始化（依赖安装 + 迁移 + 种子）
+        run: docker compose exec -T -u root dev bash .devcontainer/post-create.sh
+      - name: 容器内一致性验证（compose 栈健康 + pnpm test）
+        run: docker compose exec -T -u root dev bash .devcontainer/ci-check.sh
+      - name: 诊断输出（失败时）
+        if: failure()
+        run: |
+          docker compose ps -a || true
+          docker compose logs --tail 100 || true
+          docker ps -a || true
+      - name: 关闭栈
+        if: always()
+        run: docker compose down -v || true
+
   # 汇总门禁：分支保护只需盯这一个 check；路径过滤跳过的 job 视为通过
   ci-ok:
-    needs: [changes, quality, contract, api, web, android]
+    needs: [changes, quality, contract, api, web, android, devcontainer]
     if: always()
     runs-on: ubuntu-latest
     steps:
       - name: 判定各作业结果
         run: |
-          echo "changes=${{ needs.changes.result }} quality=${{ needs.quality.result }} contract=${{ needs.contract.result }} api=${{ needs.api.result }} web=${{ needs.web.result }} android=${{ needs.android.result }}"
+          echo "changes=${{ needs.changes.result }} quality=${{ needs.quality.result }} contract=${{ needs.contract.result }} api=${{ needs.api.result }} web=${{ needs.web.result }} android=${{ needs.android.result }} devcontainer=${{ needs.devcontainer.result }}"
           if [ "${{ needs.changes.result }}" != "success" ]; then
             echo "changes job 未成功"; exit 1
           fi
-          for r in ${{ needs.quality.result }} ${{ needs.contract.result }} ${{ needs.api.result }} ${{ needs.web.result }} ${{ needs.android.result }}; do
+          for r in ${{ needs.quality.result }} ${{ needs.contract.result }} ${{ needs.api.result }} ${{ needs.web.result }} ${{ needs.android.result }} ${{ needs.devcontainer.result }}; do
             if [ "$r" != "success" ] && [ "$r" != "skipped" ]; then
               echo "存在失败作业"; exit 1
             fi
