@@ -5,9 +5,12 @@ docs/CapabilitiesResponseDto.md
 docs/CapabilityFlagsDto.md
 docs/ClientApi.md
 docs/HealthResponseDto.md
+docs/LogoutResponseDto.md
+docs/MeResponseDto.md
 docs/SendSmsResponseDto.md
 docs/SmsLoginResponseDto.md
 docs/SystemApi.md
+docs/TokenPairDto.md
 gradle/wrapper/gradle-wrapper.jar
 gradle/wrapper/gradle-wrapper.properties
 gradlew
@@ -36,5 +39,11 @@ src/main/kotlin/org/openapitools/client/infrastructure/UUIDAdapter.kt
 src/main/kotlin/org/openapitools/client/models/CapabilitiesResponseDto.kt
 src/main/kotlin/org/openapitools/client/models/CapabilityFlagsDto.kt
 src/main/kotlin/org/openapitools/client/models/HealthResponseDto.kt
+src/main/kotlin/org/openapitools/client/models/LogoutResponseDto.kt
+src/main/kotlin/org/openapitools/client/models/MeResponseDto.kt
 src/main/kotlin/org/openapitools/client/models/SendSmsResponseDto.kt
 src/main/kotlin/org/openapitools/client/models/SmsLoginResponseDto.kt
+src/main/kotlin/org/openapitools/client/models/TokenPairDto.kt
+src/test/kotlin/org/openapitools/client/models/LogoutResponseDtoTest.kt
+src/test/kotlin/org/openapitools/client/models/MeResponseDtoTest.kt
+src/test/kotlin/org/openapitools/client/models/TokenPairDtoTest.kt

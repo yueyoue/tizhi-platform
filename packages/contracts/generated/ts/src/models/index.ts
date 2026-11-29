@@ -84,6 +84,38 @@ export interface HealthResponseDto {
 /**
  * 
  * @export
+ * @interface LogoutResponseDto
+ */
+export interface LogoutResponseDto {
+    /**
+     * 是否已撤销会话
+     * @type {boolean}
+     * @memberof LogoutResponseDto
+     */
+    ok: boolean;
+}
+/**
+ * 
+ * @export
+ * @interface MeResponseDto
+ */
+export interface MeResponseDto {
+    /**
+     * 内部用户 ID
+     * @type {string}
+     * @memberof MeResponseDto
+     */
+    userId: string;
+    /**
+     * 会话 ID
+     * @type {string}
+     * @memberof MeResponseDto
+     */
+    sessionId: string;
+}
+/**
+ * 
+ * @export
  * @interface SendSmsResponseDto
  */
 export interface SendSmsResponseDto {
@@ -101,9 +133,52 @@ export interface SendSmsResponseDto {
  */
 export interface SmsLoginResponseDto {
     /**
+     * 访问令牌（Bearer）
+     * @type {string}
+     * @memberof SmsLoginResponseDto
+     */
+    accessToken: string;
+    /**
+     * 刷新令牌（仅存哈希；设备绑定）
+     * @type {string}
+     * @memberof SmsLoginResponseDto
+     */
+    refreshToken: string;
+    /**
+     * access token 有效期（秒）
+     * @type {number}
+     * @memberof SmsLoginResponseDto
+     */
+    expiresIn: number;
+    /**
      * 内部用户 ID（user_id，非手机号）
      * @type {string}
      * @memberof SmsLoginResponseDto
      */
     userId: string;
+}
+/**
+ * 
+ * @export
+ * @interface TokenPairDto
+ */
+export interface TokenPairDto {
+    /**
+     * 访问令牌（Bearer）
+     * @type {string}
+     * @memberof TokenPairDto
+     */
+    accessToken: string;
+    /**
+     * 刷新令牌（仅存哈希；设备绑定）
+     * @type {string}
+     * @memberof TokenPairDto
+     */
+    refreshToken: string;
+    /**
+     * access token 有效期（秒）
+     * @type {number}
+     * @memberof TokenPairDto
+     */
+    expiresIn: number;
 }

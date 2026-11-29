@@ -45,8 +45,11 @@ All URIs are relative to *http://localhost*
 
 | Class | Method | HTTP request | Description |
 | ------------ | ------------- | ------------- | ------------- |
+| *AuthApi* | [**authControllerLogout**](docs/AuthApi.md#authcontrollerlogout) | **POST** /v1/auth/logout | 登出：撤销会话，旧 access / refresh 一律失效 |
+| *AuthApi* | [**authControllerMe**](docs/AuthApi.md#authcontrollerme) | **GET** /v1/auth/me | 当前登录用户（演示 access 校验；撤销后旧 token 失效） |
+| *AuthApi* | [**authControllerRefresh**](docs/AuthApi.md#authcontrollerrefresh) | **POST** /v1/auth/token/refresh | 刷新令牌（设备绑定；refresh 轮换） |
 | *AuthApi* | [**authControllerSendSms**](docs/AuthApi.md#authcontrollersendsms) | **POST** /v1/auth/sms/send | 发送登录验证码（60s 频控 + 单日上限） |
-| *AuthApi* | [**authControllerSmsLogin**](docs/AuthApi.md#authcontrollersmslogin) | **POST** /v1/auth/sms/login | 短信验证码登录（AuthProvider.verify(凭证) → userId） |
+| *AuthApi* | [**authControllerSmsLogin**](docs/AuthApi.md#authcontrollersmslogin) | **POST** /v1/auth/sms/login | 短信验证码登录（AuthProvider.verify(凭证) → userId + 会话令牌） |
 | *ClientApi* | [**capabilitiesControllerGet**](docs/ClientApi.md#capabilitiescontrollerget) | **GET** /v1/client/capabilities | 端能力开关（按 x-client 返回） |
 | *SystemApi* | [**healthControllerCheck**](docs/SystemApi.md#healthcontrollercheck) | **GET** /v1/health | 健康检查 |
 
@@ -57,8 +60,11 @@ All URIs are relative to *http://localhost*
  - [org.openapitools.client.models.CapabilitiesResponseDto](docs/CapabilitiesResponseDto.md)
  - [org.openapitools.client.models.CapabilityFlagsDto](docs/CapabilityFlagsDto.md)
  - [org.openapitools.client.models.HealthResponseDto](docs/HealthResponseDto.md)
+ - [org.openapitools.client.models.LogoutResponseDto](docs/LogoutResponseDto.md)
+ - [org.openapitools.client.models.MeResponseDto](docs/MeResponseDto.md)
  - [org.openapitools.client.models.SendSmsResponseDto](docs/SendSmsResponseDto.md)
  - [org.openapitools.client.models.SmsLoginResponseDto](docs/SmsLoginResponseDto.md)
+ - [org.openapitools.client.models.TokenPairDto](docs/TokenPairDto.md)
 
 
 <a id="documentation-for-authorization"></a>
