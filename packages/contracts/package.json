@@ -2,5 +2,12 @@
   "name": "@tizhi/contracts",
   "version": "0.0.0",
   "private": true,
-  "description": "OpenAPI 3.1 契约源 + 生成的 TS/Kotlin 客户端（T0.4 落地）"
+  "description": "OpenAPI 契约源（由 API 代码生成）+ 生成的 TS/Kotlin 客户端",
+  "scripts": {
+    "gen:ts": "openapi-generator-cli generate -i openapi/openapi.json -g typescript-fetch -o generated/ts --additional-properties=npmName=@tizhi/api-client,supportsES6=true,withoutRuntimeChecks=true",
+    "gen:kotlin": "openapi-generator-cli generate -i openapi/openapi.json -g kotlin -o generated/kotlin"
+  },
+  "devDependencies": {
+    "@openapitools/openapi-generator-cli": "^2.24.0"
+  }
 }

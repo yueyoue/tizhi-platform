@@ -10,7 +10,8 @@
     "lint": "turbo run lint",
     "test": "turbo run test",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "gen:contracts": "pnpm --filter api gen:openapi && pnpm --filter @tizhi/contracts gen:ts && pnpm --filter @tizhi/contracts gen:kotlin"
   },
   "devDependencies": {
     "prettier": "^3.4.2",

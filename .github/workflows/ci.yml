@@ -36,5 +36,20 @@ jobs:
       - run: pnpm -w build
       - run: pnpm --filter api db:migrate
       - run: pnpm --filter api db:seed
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: pnpm -w gen:contracts
+      - uses: actions/upload-artifact@v4
+        with:
+          name: contracts
+          path: |
+            packages/contracts/openapi
+            packages/contracts/generated
+      - name: 契约产物 diff 检查（防手改漂移）
+        run: |
+          git add -A packages/contracts
+          git diff --cached --exit-code
       - run: pnpm -w lint
       - run: pnpm -w test
