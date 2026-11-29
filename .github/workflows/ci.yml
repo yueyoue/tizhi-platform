@@ -9,8 +9,80 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+# dorny/paths-filter 在 pull_request 事件下需读 PR 文件列表
+permissions:
+  contents: read
+  pull-requests: read
+
 jobs:
-  lint:
+  # 路径过滤：只跑受影响的端，省 Actions 配额（docs-only 变更全部跳过）
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      contract: ${{ steps.f.outputs.contract }}
+      api: ${{ steps.f.outputs.api }}
+      web: ${{ steps.f.outputs.web }}
+      android: ${{ steps.f.outputs.android }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: f
+        uses: dorny/paths-filter@v3
+        with:
+          filters: |
+            contract:
+              - 'packages/contracts/**'
+              - 'apps/api/**'
+              - '.github/workflows/ci.yml'
+            api:
+              - 'apps/api/**'
+              - 'packages/**'
+              - 'ops/**'
+              - '.github/workflows/ci.yml'
+            web:
+              - 'apps/admin/**'
+              - 'packages/**'
+              - '.github/workflows/ci.yml'
+            android:
+              - 'apps/android/**'
+              - 'packages/contracts/**'
+              - '.github/workflows/ci.yml'
+
+  # 契约：OpenAPI + TS/Kotlin 客户端重生成，产物 diff 为空（防手改漂移）
+  contract:
+    needs: changes
+    if: needs.changes.outputs.contract == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter api exec prisma generate
+      - run: pnpm -w build
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: pnpm -w gen:contracts
+      - uses: actions/upload-artifact@v4
+        with:
+          name: contracts
+          include-hidden-files: true
+          path: |
+            packages/contracts/openapi
+            packages/contracts/generated
+      - name: 契约产物 diff 检查（防手改漂移）
+        run: |
+          git add -A packages/contracts
+          git diff --cached --exit-code
+
+  # 后端：迁移 + seed + lint + 单测（PG service）
+  api:
+    needs: changes
+    if: needs.changes.outputs.api == 'true'
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -36,26 +108,34 @@ jobs:
       - run: pnpm -w build
       - run: pnpm --filter api db:migrate
       - run: pnpm --filter api db:seed
-      - uses: actions/setup-java@v4
+      - run: pnpm --filter api --filter @tizhi/shared lint
+      - run: pnpm --filter @tizhi/shared test
+      - run: pnpm --filter api test -- --coverage
+
+  # 后台：类型检查（tsc --noEmit 在 build 内）+ 构建 + dist 产物
+  web:
+    needs: changes
+    if: needs.changes.outputs.web == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
         with:
-          distribution: temurin
-          java-version: 17
-      - run: pnpm -w gen:contracts
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter admin lint
+      - run: pnpm --filter admin build
       - uses: actions/upload-artifact@v4
         with:
-          name: contracts
-          include-hidden-files: true
-          path: |
-            packages/contracts/openapi
-            packages/contracts/generated
-      - name: 契约产物 diff 检查（防手改漂移）
-        run: |
-          git add -A packages/contracts
-          git diff --cached --exit-code
-      - run: pnpm -w lint
-      - run: pnpm -w test
+          name: admin-dist
+          path: apps/admin/dist
 
+  # 安卓：assembleDebug + 单测 + APK 产物（Gradle 缓存由 setup-gradle 管理）
   android:
+    needs: changes
+    if: needs.changes.outputs.android == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
