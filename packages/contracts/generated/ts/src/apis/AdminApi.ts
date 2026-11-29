@@ -28,6 +28,9 @@ import type {
   AiPromptDto,
   AiPromptListDto,
   AuditLogListDto,
+  ComplianceHitLogListDto,
+  ComplianceRuleListDto,
+  ComplianceStatsDto,
   LabelGroupsDto,
   LabelUpdateResponseDto,
   ReportTemplateDto,
@@ -892,6 +895,84 @@ export class AdminApi extends runtime.BaseAPI {
      */
     async adminControllerUsers(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AdminUserListDto> {
         const response = await this.adminControllerUsersRaw(initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * 命中日志（按场景/规则/业务对象过滤，只读、不存原文）
+     */
+    async complianceAdminControllerHitsRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ComplianceHitLogListDto>> {
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/admin/compliance/hits`,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 命中日志（按场景/规则/业务对象过滤，只读、不存原文）
+     */
+    async complianceAdminControllerHits(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ComplianceHitLogListDto> {
+        const response = await this.complianceAdminControllerHitsRaw(initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * 合规规则目录（规则 ID / 适用场景 / 规则集版本与指纹，只读）
+     */
+    async complianceAdminControllerRulesRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ComplianceRuleListDto>> {
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/admin/compliance/rules`,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 合规规则目录（规则 ID / 适用场景 / 规则集版本与指纹，只读）
+     */
+    async complianceAdminControllerRules(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ComplianceRuleListDto> {
+        const response = await this.complianceAdminControllerRulesRaw(initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * 拦截统计（窗口内按规则/按场景的命中数）
+     */
+    async complianceAdminControllerStatsRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ComplianceStatsDto>> {
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/admin/compliance/stats`,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 拦截统计（窗口内按规则/按场景的命中数）
+     */
+    async complianceAdminControllerStats(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ComplianceStatsDto> {
+        const response = await this.complianceAdminControllerStatsRaw(initOverrides);
         return await response.value();
     }
 

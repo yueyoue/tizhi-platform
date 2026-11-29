@@ -1693,6 +1693,124 @@
           "assessment"
         ]
       }
+    },
+    "/v1/compliance/check": {
+      "post": {
+        "operationId": "ComplianceController_check",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ComplianceCheckRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComplianceCheckResultDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "内容合规预检（命中即拦截；命中写命中记录，不存原文）",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/v1/admin/compliance/rules": {
+      "get": {
+        "operationId": "ComplianceAdminController_rules",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComplianceRuleListDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "合规规则目录（规则 ID / 适用场景 / 规则集版本与指纹，只读）",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/compliance/hits": {
+      "get": {
+        "operationId": "ComplianceAdminController_hits",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComplianceHitLogListDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "命中日志（按场景/规则/业务对象过滤，只读、不存原文）",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/compliance/stats": {
+      "get": {
+        "operationId": "ComplianceAdminController_stats",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComplianceStatsDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "拦截统计（窗口内按规则/按场景的命中数）",
+        "tags": [
+          "admin"
+        ]
+      }
     }
   },
   "info": {
@@ -3589,6 +3707,468 @@
           "submittedAt",
           "result",
           "conclusion"
+        ]
+      },
+      "ComplianceCheckRequestDto": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string",
+            "description": "合规场景",
+            "enum": [
+              "product_title",
+              "product_selling_point",
+              "product_detail",
+              "product_tag",
+              "review_reply",
+              "cs_reply",
+              "content",
+              "advice",
+              "report",
+              "ai_output"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "description": "待校验文案（1–20000 字，原文不落库）"
+          },
+          "field": {
+            "type": "string",
+            "description": "来源字段名，如 title / detail / reply"
+          },
+          "subjectType": {
+            "type": "string",
+            "description": "业务对象类型，如 product / review / content"
+          },
+          "subjectId": {
+            "type": "string",
+            "description": "业务对象 ID（复核时按它回业务表取原文）"
+          }
+        },
+        "required": [
+          "scene",
+          "text"
+        ]
+      },
+      "ComplianceHitDto": {
+        "type": "object",
+        "properties": {
+          "ruleId": {
+            "type": "string",
+            "description": "规则 ID",
+            "enum": [
+              "C1",
+              "C2",
+              "C3",
+              "C4",
+              "C5",
+              "C6",
+              "C7",
+              "C8",
+              "C9"
+            ]
+          },
+          "ruleName": {
+            "type": "string",
+            "description": "规则中文名",
+            "example": "脏腑功能/养生功效"
+          },
+          "severity": {
+            "type": "string",
+            "description": "严重级别：block 命中即拦截",
+            "example": "block"
+          },
+          "term": {
+            "type": "string",
+            "description": "命中的词或正则片段",
+            "example": "祛湿"
+          },
+          "index": {
+            "type": "number",
+            "description": "在原文中的起始位置",
+            "example": 6
+          },
+          "message": {
+            "type": "string",
+            "description": "命中说明（规则 ID + 规则名 + 命中词）"
+          }
+        },
+        "required": [
+          "ruleId",
+          "ruleName",
+          "severity",
+          "term",
+          "index",
+          "message"
+        ]
+      },
+      "ComplianceCheckResultDto": {
+        "type": "object",
+        "properties": {
+          "verdict": {
+            "type": "string",
+            "description": "放行或拦截",
+            "enum": [
+              "pass",
+              "block"
+            ]
+          },
+          "scene": {
+            "type": "string",
+            "description": "场景",
+            "enum": [
+              "product_title",
+              "product_selling_point",
+              "product_detail",
+              "product_tag",
+              "review_reply",
+              "cs_reply",
+              "content",
+              "advice",
+              "report",
+              "ai_output"
+            ]
+          },
+          "field": {
+            "type": "string",
+            "description": "来源字段名",
+            "example": "text"
+          },
+          "ruleSetVersion": {
+            "type": "string",
+            "description": "规则集版本（词库变更必须递增）",
+            "example": "2026.11.1"
+          },
+          "ruleSetFingerprint": {
+            "type": "string",
+            "description": "规则集指纹（规则目录 + 全部词表）",
+            "example": "3f6a1c02"
+          },
+          "textDigest": {
+            "type": "string",
+            "description": "原文 sha256 前 32 hex（不存原文）"
+          },
+          "textLength": {
+            "type": "number",
+            "description": "原文长度（字符数）",
+            "example": 9
+          },
+          "hits": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ComplianceHitDto"
+            }
+          }
+        },
+        "required": [
+          "verdict",
+          "scene",
+          "field",
+          "ruleSetVersion",
+          "ruleSetFingerprint",
+          "textDigest",
+          "textLength",
+          "hits"
+        ]
+      },
+      "ComplianceSceneDto": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string",
+            "description": "场景 code",
+            "enum": [
+              "product_title",
+              "product_selling_point",
+              "product_detail",
+              "product_tag",
+              "review_reply",
+              "cs_reply",
+              "content",
+              "advice",
+              "report",
+              "ai_output"
+            ]
+          },
+          "label": {
+            "type": "string",
+            "description": "场景中文名",
+            "example": "商品标题"
+          }
+        },
+        "required": [
+          "scene",
+          "label"
+        ]
+      },
+      "ComplianceRuleDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "规则 ID",
+            "enum": [
+              "C1",
+              "C2",
+              "C3",
+              "C4",
+              "C5",
+              "C6",
+              "C7",
+              "C8",
+              "C9"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "description": "规则中文名"
+          },
+          "description": {
+            "type": "string",
+            "description": "规则说明（含需求依据）"
+          },
+          "severity": {
+            "type": "string",
+            "description": "严重级别",
+            "example": "block"
+          },
+          "scenes": {
+            "type": "array",
+            "description": "适用场景",
+            "items": {
+              "type": "string",
+              "enum": [
+                "product_title",
+                "product_selling_point",
+                "product_detail",
+                "product_tag",
+                "review_reply",
+                "cs_reply",
+                "content",
+                "advice",
+                "report",
+                "ai_output"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description",
+          "severity",
+          "scenes"
+        ]
+      },
+      "ComplianceRuleListDto": {
+        "type": "object",
+        "properties": {
+          "ruleSetVersion": {
+            "type": "string",
+            "description": "规则集版本",
+            "example": "2026.11.1"
+          },
+          "ruleSetFingerprint": {
+            "type": "string",
+            "description": "规则集指纹",
+            "example": "3f6a1c02"
+          },
+          "scenes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ComplianceSceneDto"
+            }
+          },
+          "rules": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ComplianceRuleDto"
+            }
+          }
+        },
+        "required": [
+          "ruleSetVersion",
+          "ruleSetFingerprint",
+          "scenes",
+          "rules"
+        ]
+      },
+      "ComplianceHitLogDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "命中记录 ID"
+          },
+          "scene": {
+            "type": "string",
+            "description": "场景",
+            "enum": [
+              "product_title",
+              "product_selling_point",
+              "product_detail",
+              "product_tag",
+              "review_reply",
+              "cs_reply",
+              "content",
+              "advice",
+              "report",
+              "ai_output"
+            ]
+          },
+          "ruleId": {
+            "type": "string",
+            "description": "规则 ID",
+            "enum": [
+              "C1",
+              "C2",
+              "C3",
+              "C4",
+              "C5",
+              "C6",
+              "C7",
+              "C8",
+              "C9"
+            ]
+          },
+          "ruleName": {
+            "type": "string",
+            "description": "规则中文名"
+          },
+          "severity": {
+            "type": "string",
+            "description": "严重级别"
+          },
+          "term": {
+            "type": "string",
+            "description": "命中的词"
+          },
+          "field": {
+            "type": "string",
+            "description": "来源字段名"
+          },
+          "textDigest": {
+            "type": "string",
+            "description": "原文指纹（不存原文）"
+          },
+          "textLength": {
+            "type": "number",
+            "description": "原文长度"
+          },
+          "subjectType": {
+            "type": "string",
+            "description": "业务对象类型",
+            "nullable": true
+          },
+          "subjectId": {
+            "type": "string",
+            "description": "业务对象 ID",
+            "nullable": true
+          },
+          "actorId": {
+            "type": "string",
+            "description": "操作人 user_id",
+            "nullable": true
+          },
+          "clientType": {
+            "type": "string",
+            "description": "端类型",
+            "nullable": true
+          },
+          "ruleSetVersion": {
+            "type": "string",
+            "description": "规则集版本"
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "发生时间（ISO 8601）"
+          }
+        },
+        "required": [
+          "id",
+          "scene",
+          "ruleId",
+          "ruleName",
+          "severity",
+          "term",
+          "field",
+          "textDigest",
+          "textLength",
+          "subjectType",
+          "subjectId",
+          "actorId",
+          "clientType",
+          "ruleSetVersion",
+          "createdAt"
+        ]
+      },
+      "ComplianceHitLogListDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ComplianceHitLogDto"
+            }
+          },
+          "total": {
+            "type": "number",
+            "description": "符合筛选条件的总数"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ]
+      },
+      "ComplianceStatItemDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "规则 ID 或场景 code"
+          },
+          "count": {
+            "type": "number",
+            "description": "命中行数",
+            "example": 3
+          }
+        },
+        "required": [
+          "key",
+          "count"
+        ]
+      },
+      "ComplianceStatsDto": {
+        "type": "object",
+        "properties": {
+          "windowDays": {
+            "type": "number",
+            "description": "统计窗口（天）",
+            "example": 7
+          },
+          "totalHits": {
+            "type": "number",
+            "description": "窗口内命中行数合计"
+          },
+          "byRule": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ComplianceStatItemDto"
+            }
+          },
+          "byScene": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ComplianceStatItemDto"
+            }
+          }
+        },
+        "required": [
+          "windowDays",
+          "totalHits",
+          "byRule",
+          "byScene"
         ]
       }
     }

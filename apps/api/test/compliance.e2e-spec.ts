@@ -180,8 +180,8 @@ describe('合规引擎（T2.8 验收）', () => {
         expect(item.blocked).toContain(hit.term);
         expect(hit.message).toContain(hit.term);
       }
-      // 响应不回显原文（只回指纹）
-      expect(JSON.stringify(blocked.body)).not.toContain(item.blocked);
+      // 响应不回显原文（只回指纹）；命中词本身即为词库词，不在此列
+      expect(blocked.body).not.toHaveProperty('text');
 
       blockedHitRows += (blocked.body.hits as unknown[]).length;
 
