@@ -58,6 +58,50 @@
           "client"
         ]
       }
+    },
+    "/v1/auth/sms/send": {
+      "post": {
+        "operationId": "AuthController_sendSms",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SendSmsResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "发送登录验证码（60s 频控 + 单日上限）",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/v1/auth/sms/login": {
+      "post": {
+        "operationId": "AuthController_smsLogin",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SmsLoginResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "短信验证码登录（AuthProvider.verify(凭证) → userId）",
+        "tags": [
+          "auth"
+        ]
+      }
     }
   },
   "info": {
@@ -133,6 +177,31 @@
         "required": [
           "client",
           "capabilities"
+        ]
+      },
+      "SendSmsResponseDto": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "description": "是否受理成功",
+            "example": true
+          }
+        },
+        "required": [
+          "ok"
+        ]
+      },
+      "SmsLoginResponseDto": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "description": "内部用户 ID（user_id，非手机号）"
+          }
+        },
+        "required": [
+          "userId"
         ]
       }
     }

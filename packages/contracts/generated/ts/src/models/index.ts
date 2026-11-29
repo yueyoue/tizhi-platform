@@ -81,3 +81,29 @@ export interface HealthResponseDto {
      */
     timestamp: string;
 }
+/**
+ * 
+ * @export
+ * @interface SendSmsResponseDto
+ */
+export interface SendSmsResponseDto {
+    /**
+     * 是否受理成功
+     * @type {boolean}
+     * @memberof SendSmsResponseDto
+     */
+    ok: boolean;
+}
+/**
+ * 
+ * @export
+ * @interface SmsLoginResponseDto
+ */
+export interface SmsLoginResponseDto {
+    /**
+     * 内部用户 ID（user_id，非手机号）
+     * @type {string}
+     * @memberof SmsLoginResponseDto
+     */
+    userId: string;
+}
