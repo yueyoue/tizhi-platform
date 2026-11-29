@@ -14,6 +14,9 @@ export * from './rbac';
 // 计分与判定（T2.2，需求 §4.1.6）：纯函数，api 与后台预览共用
 export * from './scoring';
 
+// 标签映射枚举（T2.3，需求 §4.1.5）：身体部位与每部位标签上限
+export * from './labels';
+
 /** 统一错误码（错误体 code 字段取值） */
 export const ErrorCodes = {
   VALIDATION_ERROR: 'VALIDATION_ERROR',

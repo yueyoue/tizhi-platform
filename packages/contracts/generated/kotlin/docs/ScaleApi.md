@@ -5,6 +5,7 @@ All URIs are relative to *http://localhost*
 | Method | HTTP request | Description |
 | ------------- | ------------- | ------------- |
 | [**scaleControllerCurrent**](ScaleApi.md#scaleControllerCurrent) | **GET** /v1/scale/current | 当前生效量表（27 题结构 + 5 级选项） |
+| [**scaleControllerLabelGroups**](ScaleApi.md#scaleControllerLabelGroups) | **GET** /v1/scale/labels | 标签映射（按部位分组，每部位最多 3 个，超出折叠） |
 | [**scaleControllerVersion**](ScaleApi.md#scaleControllerVersion) | **GET** /v1/scale/versions/{version} | 指定版本量表详情（题目按 seq 升序） |
 | [**scaleControllerVersions**](ScaleApi.md#scaleControllerVersions) | **GET** /v1/scale/versions | 量表版本列表 |
 
@@ -40,6 +41,47 @@ This endpoint does not need any parameter.
 ### Return type
 
 [**ScaleVersionDetailDto**](ScaleVersionDetailDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a id="scaleControllerLabelGroups"></a>
+# **scaleControllerLabelGroups**
+> LabelGroupsDto scaleControllerLabelGroups()
+
+标签映射（按部位分组，每部位最多 3 个，超出折叠）
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = ScaleApi()
+try {
+    val result : LabelGroupsDto = apiInstance.scaleControllerLabelGroups()
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling ScaleApi#scaleControllerLabelGroups")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling ScaleApi#scaleControllerLabelGroups")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+This endpoint does not need any parameter.
+
+### Return type
+
+[**LabelGroupsDto**](LabelGroupsDto.md)
 
 ### Authorization
 

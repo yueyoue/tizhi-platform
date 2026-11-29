@@ -22,6 +22,8 @@ import okhttp3.HttpUrl
 import org.openapitools.client.models.AdminMeDto
 import org.openapitools.client.models.AdminUserListDto
 import org.openapitools.client.models.AuditLogListDto
+import org.openapitools.client.models.LabelGroupsDto
+import org.openapitools.client.models.LabelUpdateResponseDto
 import org.openapitools.client.models.RoleAssignmentResponseDto
 import org.openapitools.client.models.RolesResponseDto
 import org.openapitools.client.models.ScaleVersionDetailDto
@@ -256,6 +258,74 @@ class AdminApi(basePath: kotlin.String = defaultBasePath, client: Call.Factory =
     }
 
     /**
+     * 标签映射（按部位分组，只读）
+     * 
+     * @return LabelGroupsDto
+     * @throws IllegalStateException If the request is not correctly configured
+     * @throws IOException Rethrows the OkHttp execute method exception
+     * @throws UnsupportedOperationException If the API returns an informational or redirection response
+     * @throws ClientException If the API returns a client error response
+     * @throws ServerException If the API returns a server error response
+     */
+    @Suppress("UNCHECKED_CAST")
+    @Throws(IllegalStateException::class, IOException::class, UnsupportedOperationException::class, ClientException::class, ServerException::class)
+    fun adminControllerScaleLabels() : LabelGroupsDto {
+        val localVarResponse = adminControllerScaleLabelsWithHttpInfo()
+
+        return when (localVarResponse.responseType) {
+            ResponseType.Success -> (localVarResponse as Success<*>).data as LabelGroupsDto
+            ResponseType.Informational -> throw UnsupportedOperationException("Client does not support Informational responses.")
+            ResponseType.Redirection -> throw UnsupportedOperationException("Client does not support Redirection responses.")
+            ResponseType.ClientError -> {
+                val localVarError = localVarResponse as ClientError<*>
+                throw ClientException("Client error : ${localVarError.statusCode} ${localVarError.message.orEmpty()}", localVarError.statusCode, localVarResponse)
+            }
+            ResponseType.ServerError -> {
+                val localVarError = localVarResponse as ServerError<*>
+                throw ServerException("Server error : ${localVarError.statusCode} ${localVarError.message.orEmpty()} ${localVarError.body}", localVarError.statusCode, localVarResponse)
+            }
+        }
+    }
+
+    /**
+     * 标签映射（按部位分组，只读）
+     * 
+     * @return ApiResponse<LabelGroupsDto?>
+     * @throws IllegalStateException If the request is not correctly configured
+     * @throws IOException Rethrows the OkHttp execute method exception
+     */
+    @Suppress("UNCHECKED_CAST")
+    @Throws(IllegalStateException::class, IOException::class)
+    fun adminControllerScaleLabelsWithHttpInfo() : ApiResponse<LabelGroupsDto?> {
+        val localVariableConfig = adminControllerScaleLabelsRequestConfig()
+
+        return request<Unit, LabelGroupsDto>(
+            localVariableConfig
+        )
+    }
+
+    /**
+     * To obtain the request config of the operation adminControllerScaleLabels
+     *
+     * @return RequestConfig
+     */
+    fun adminControllerScaleLabelsRequestConfig() : RequestConfig<Unit> {
+        val localVariableBody = null
+        val localVariableQuery: MultiValueMap = mutableMapOf()
+        val localVariableHeaders: MutableMap<String, String> = mutableMapOf()
+        localVariableHeaders["Accept"] = "application/json"
+
+        return RequestConfig(
+            method = RequestMethod.GET,
+            path = "/v1/admin/scale/labels",
+            query = localVariableQuery,
+            headers = localVariableHeaders,
+            requiresAuthentication = false,
+            body = localVariableBody
+        )
+    }
+
+    /**
      * 量表版本详情（只读，题目按 seq 升序）
      * 
      * @param version 
@@ -458,6 +528,77 @@ class AdminApi(basePath: kotlin.String = defaultBasePath, client: Call.Factory =
         return RequestConfig(
             method = RequestMethod.PUT,
             path = "/v1/admin/users/{userId}/role".replace("{"+"userId"+"}", encodeURIComponent(userId.toString())),
+            query = localVariableQuery,
+            headers = localVariableHeaders,
+            requiresAuthentication = false,
+            body = localVariableBody
+        )
+    }
+
+    /**
+     * 更新单题标签映射（部位/短语限定枚举，写审计含前后值）
+     * 
+     * @param seq 
+     * @return LabelUpdateResponseDto
+     * @throws IllegalStateException If the request is not correctly configured
+     * @throws IOException Rethrows the OkHttp execute method exception
+     * @throws UnsupportedOperationException If the API returns an informational or redirection response
+     * @throws ClientException If the API returns a client error response
+     * @throws ServerException If the API returns a server error response
+     */
+    @Suppress("UNCHECKED_CAST")
+    @Throws(IllegalStateException::class, IOException::class, UnsupportedOperationException::class, ClientException::class, ServerException::class)
+    fun adminControllerUpdateScaleLabel(seq: kotlin.String) : LabelUpdateResponseDto {
+        val localVarResponse = adminControllerUpdateScaleLabelWithHttpInfo(seq = seq)
+
+        return when (localVarResponse.responseType) {
+            ResponseType.Success -> (localVarResponse as Success<*>).data as LabelUpdateResponseDto
+            ResponseType.Informational -> throw UnsupportedOperationException("Client does not support Informational responses.")
+            ResponseType.Redirection -> throw UnsupportedOperationException("Client does not support Redirection responses.")
+            ResponseType.ClientError -> {
+                val localVarError = localVarResponse as ClientError<*>
+                throw ClientException("Client error : ${localVarError.statusCode} ${localVarError.message.orEmpty()}", localVarError.statusCode, localVarResponse)
+            }
+            ResponseType.ServerError -> {
+                val localVarError = localVarResponse as ServerError<*>
+                throw ServerException("Server error : ${localVarError.statusCode} ${localVarError.message.orEmpty()} ${localVarError.body}", localVarError.statusCode, localVarResponse)
+            }
+        }
+    }
+
+    /**
+     * 更新单题标签映射（部位/短语限定枚举，写审计含前后值）
+     * 
+     * @param seq 
+     * @return ApiResponse<LabelUpdateResponseDto?>
+     * @throws IllegalStateException If the request is not correctly configured
+     * @throws IOException Rethrows the OkHttp execute method exception
+     */
+    @Suppress("UNCHECKED_CAST")
+    @Throws(IllegalStateException::class, IOException::class)
+    fun adminControllerUpdateScaleLabelWithHttpInfo(seq: kotlin.String) : ApiResponse<LabelUpdateResponseDto?> {
+        val localVariableConfig = adminControllerUpdateScaleLabelRequestConfig(seq = seq)
+
+        return request<Unit, LabelUpdateResponseDto>(
+            localVariableConfig
+        )
+    }
+
+    /**
+     * To obtain the request config of the operation adminControllerUpdateScaleLabel
+     *
+     * @param seq 
+     * @return RequestConfig
+     */
+    fun adminControllerUpdateScaleLabelRequestConfig(seq: kotlin.String) : RequestConfig<Unit> {
+        val localVariableBody = null
+        val localVariableQuery: MultiValueMap = mutableMapOf()
+        val localVariableHeaders: MutableMap<String, String> = mutableMapOf()
+        localVariableHeaders["Accept"] = "application/json"
+
+        return RequestConfig(
+            method = RequestMethod.PUT,
+            path = "/v1/admin/scale/questions/{seq}/label".replace("{"+"seq"+"}", encodeURIComponent(seq.toString())),
             query = localVariableQuery,
             headers = localVariableHeaders,
             requiresAuthentication = false,

@@ -549,6 +549,69 @@
         ]
       }
     },
+    "/v1/admin/scale/labels": {
+      "get": {
+        "operationId": "AdminController_scaleLabels",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabelGroupsDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "标签映射（按部位分组，只读）",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/scale/questions/{seq}/label": {
+      "put": {
+        "operationId": "AdminController_updateScaleLabel",
+        "parameters": [
+          {
+            "name": "seq",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabelUpdateResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "更新单题标签映射（部位/短语限定枚举，写审计含前后值）",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
     "/v1/admin/users/{userId}/role": {
       "put": {
         "operationId": "AdminController_setRole",
@@ -655,6 +718,28 @@
           }
         },
         "summary": "指定版本量表详情（题目按 seq 升序）",
+        "tags": [
+          "scale"
+        ]
+      }
+    },
+    "/v1/scale/labels": {
+      "get": {
+        "operationId": "ScaleController_labelGroups",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LabelGroupsDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "标签映射（按部位分组，每部位最多 3 个，超出折叠）",
         "tags": [
           "scale"
         ]
@@ -1530,6 +1615,183 @@
           "note",
           "publishedAt",
           "questions"
+        ]
+      },
+      "LabelItemDto": {
+        "type": "object",
+        "properties": {
+          "seq": {
+            "type": "number",
+            "description": "题序",
+            "example": 1
+          },
+          "dimension": {
+            "type": "string",
+            "description": "体质维度",
+            "example": "qixu"
+          },
+          "phraseCode": {
+            "type": "string",
+            "description": "标签短语 code（库内值）",
+            "example": "q1"
+          },
+          "labelText": {
+            "type": "string",
+            "description": "标签文字（表现描述，禁证候名）",
+            "example": "【占位】第 1 题表现标签"
+          }
+        },
+        "required": [
+          "seq",
+          "dimension",
+          "phraseCode",
+          "labelText"
+        ]
+      },
+      "LabelGroupDto": {
+        "type": "object",
+        "properties": {
+          "bodyPart": {
+            "type": "string",
+            "description": "3D 标注部位",
+            "enum": [
+              "full_body",
+              "limbs",
+              "abdomen",
+              "hands_feet",
+              "mouth",
+              "chest",
+              "face",
+              "skin",
+              "lower_abdomen",
+              "nose",
+              "emotion"
+            ]
+          },
+          "bodyPartLabel": {
+            "type": "string",
+            "description": "部位中文名",
+            "example": "四肢"
+          },
+          "total": {
+            "type": "number",
+            "description": "该部位标签总数（分页前）",
+            "example": 3
+          },
+          "truncated": {
+            "type": "boolean",
+            "description": "是否因每部位上限（3）被折叠",
+            "example": false
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LabelItemDto"
+            }
+          }
+        },
+        "required": [
+          "bodyPart",
+          "bodyPartLabel",
+          "total",
+          "truncated",
+          "items"
+        ]
+      },
+      "LabelGroupsDto": {
+        "type": "object",
+        "properties": {
+          "groups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LabelGroupDto"
+            }
+          }
+        },
+        "required": [
+          "groups"
+        ]
+      },
+      "LabelMappingDto": {
+        "type": "object",
+        "properties": {
+          "seq": {
+            "type": "number",
+            "description": "题序",
+            "example": 1
+          },
+          "dimension": {
+            "type": "string",
+            "description": "体质维度",
+            "example": "qixu"
+          },
+          "phraseCode": {
+            "type": "string",
+            "description": "标签短语 code（库内值）",
+            "example": "q1"
+          },
+          "labelText": {
+            "type": "string",
+            "description": "标签文字（表现描述，禁证候名）",
+            "example": "【占位】第 1 题表现标签"
+          },
+          "bodyPart": {
+            "type": "string",
+            "description": "3D 标注部位",
+            "enum": [
+              "full_body",
+              "limbs",
+              "abdomen",
+              "hands_feet",
+              "mouth",
+              "chest",
+              "face",
+              "skin",
+              "lower_abdomen",
+              "nose",
+              "emotion"
+            ]
+          },
+          "bodyPartLabel": {
+            "type": "string",
+            "description": "部位中文名",
+            "example": "四肢"
+          }
+        },
+        "required": [
+          "seq",
+          "dimension",
+          "phraseCode",
+          "labelText",
+          "bodyPart",
+          "bodyPartLabel"
+        ]
+      },
+      "LabelUpdateResponseDto": {
+        "type": "object",
+        "properties": {
+          "before": {
+            "description": "变更前映射（首次配置为 null）",
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LabelMappingDto"
+              }
+            ]
+          },
+          "after": {
+            "description": "变更后映射",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LabelMappingDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "before",
+          "after"
         ]
       },
       "RoleAssignmentResponseDto": {

@@ -150,7 +150,9 @@ describe('RBAC 与审计（T1.5 验收）', () => {
       .expect(200);
     expect(me.body.role).toBe('platform_ops');
 
-    const deniedCountBefore = await prisma.auditLog.count({ where: { result: 'denied' } });
+    const deniedCountBefore = await prisma.auditLog.count({
+      where: { result: 'denied', actorId: ops.userId },
+    });
 
     await request(app.getHttpServer())
       .put(`/v1/admin/users/${ops.userId}/role`)
@@ -165,7 +167,9 @@ describe('RBAC 与审计（T1.5 验收）', () => {
 
     await request(app.getHttpServer()).get('/v1/admin/roles').set(as(ops.accessToken)).expect(403);
 
-    const deniedCountAfter = await prisma.auditLog.count({ where: { result: 'denied' } });
+    const deniedCountAfter = await prisma.auditLog.count({
+      where: { result: 'denied', actorId: ops.userId },
+    });
     expect(deniedCountAfter - deniedCountBefore).toBe(3);
 
     const assignDenied = await lastAudit({ action: 'system.config' });

@@ -21,6 +21,11 @@ docs/ConsentStatusResponseDto.md
 docs/DeletionRequestDto.md
 docs/DeletionStatusResponseDto.md
 docs/HealthResponseDto.md
+docs/LabelGroupDto.md
+docs/LabelGroupsDto.md
+docs/LabelItemDto.md
+docs/LabelMappingDto.md
+docs/LabelUpdateResponseDto.md
 docs/LogoutResponseDto.md
 docs/MeResponseDto.md
 docs/RevokeConsentResponseDto.md
@@ -82,6 +87,11 @@ src/main/kotlin/org/openapitools/client/models/ConsentStatusResponseDto.kt
 src/main/kotlin/org/openapitools/client/models/DeletionRequestDto.kt
 src/main/kotlin/org/openapitools/client/models/DeletionStatusResponseDto.kt
 src/main/kotlin/org/openapitools/client/models/HealthResponseDto.kt
+src/main/kotlin/org/openapitools/client/models/LabelGroupDto.kt
+src/main/kotlin/org/openapitools/client/models/LabelGroupsDto.kt
+src/main/kotlin/org/openapitools/client/models/LabelItemDto.kt
+src/main/kotlin/org/openapitools/client/models/LabelMappingDto.kt
+src/main/kotlin/org/openapitools/client/models/LabelUpdateResponseDto.kt
 src/main/kotlin/org/openapitools/client/models/LogoutResponseDto.kt
 src/main/kotlin/org/openapitools/client/models/MeResponseDto.kt
 src/main/kotlin/org/openapitools/client/models/RevokeConsentResponseDto.kt

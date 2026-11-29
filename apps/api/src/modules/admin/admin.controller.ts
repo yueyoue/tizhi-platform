@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   ForbiddenException,
@@ -16,12 +17,14 @@ import { permissionsOf } from '@tizhi/shared';
 
 import { AccessTokenGuard } from '../auth/access-token.guard';
 import { AuthUser } from '../auth/current-user.decorator';
+import { LabelGroupsDto, LabelUpdateResponseDto, parseLabelBody } from '../scale/dto/label.dto';
 import {
   ScaleVersionDetailDto,
   ScaleVersionListDto,
   toScaleDetailDto,
   toScaleVersionDto,
 } from '../scale/dto/scale.dto';
+import { LabelService } from '../scale/label.service';
 import { ScaleService } from '../scale/scale.service';
 import { AdminService } from './admin.service';
 import { AuditService } from './audit.service';
@@ -71,6 +74,7 @@ export class AdminController {
     private readonly admin: AdminService,
     private readonly audit: AuditService,
     private readonly scale: ScaleService,
+    private readonly labels: LabelService,
   ) {}
 
   @Get('me')
@@ -156,6 +160,90 @@ export class AdminController {
       throw new NotFoundException('量表版本不存在');
     }
     return toScaleDetailDto(detail);
+  }
+
+  @Get('scale/labels')
+  @RequirePermission('system', 'read')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: '标签映射（按部位分组，只读）' })
+  @ApiOkResponse({ type: LabelGroupsDto })
+  async scaleLabels(): Promise<LabelGroupsDto> {
+    const groups = await this.labels.listGrouped();
+    return {
+      groups: groups.map((group) => ({
+        bodyPart: group.bodyPart,
+        bodyPartLabel: group.bodyPartLabel,
+        total: group.total,
+        truncated: group.truncated,
+        items: group.items,
+      })),
+    };
+  }
+
+  @Put('scale/questions/:seq/label')
+  @RequirePermission('system', 'config')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: '更新单题标签映射（部位/短语限定枚举，写审计含前后值）' })
+  @ApiOkResponse({ type: LabelUpdateResponseDto })
+  async updateScaleLabel(
+    @AuthUser() user: { userId: string },
+    @Param('seq') seqParam: string,
+    @Body() body: unknown,
+    @Req() req: AdminRequest,
+  ): Promise<LabelUpdateResponseDto> {
+    const seq = Number(seqParam);
+    if (!Number.isInteger(seq) || seq < 1) {
+      throw new BadRequestException('题序必须为正整数');
+    }
+    const parsed = parseLabelBody(body ?? {});
+    const result = await this.labels.updateQuestionLabel(seq, parsed.bodyPart, parsed.phraseCode);
+
+    const userAgent = req.headers['user-agent'];
+    await this.audit.record({
+      actorId: user.userId,
+      actorRole: req.adminRole ?? null,
+      action: 'scale.label.update',
+      resource: 'scale',
+      resourceId: String(seq),
+      result: 'success',
+      method: req.method ?? 'PUT',
+      path: req.url ?? '',
+      ip: req.ip,
+      userAgent: typeof userAgent === 'string' ? userAgent : undefined,
+      before: result.before
+        ? {
+            bodyPart: result.before.bodyPart,
+            phraseCode: result.before.phraseCode,
+            labelText: result.before.labelText,
+          }
+        : null,
+      after: {
+        bodyPart: result.after.bodyPart,
+        phraseCode: result.after.phraseCode,
+        labelText: result.after.labelText,
+      },
+    });
+
+    return {
+      before: result.before
+        ? {
+            seq: result.before.seq,
+            dimension: result.before.dimension,
+            phraseCode: result.before.phraseCode,
+            labelText: result.before.labelText,
+            bodyPart: result.before.bodyPart,
+            bodyPartLabel: result.before.bodyPartLabel,
+          }
+        : null,
+      after: {
+        seq: result.after.seq,
+        dimension: result.after.dimension,
+        phraseCode: result.after.phraseCode,
+        labelText: result.after.labelText,
+        bodyPart: result.after.bodyPart,
+        bodyPartLabel: result.after.bodyPartLabel,
+      },
+    };
   }
 
   @Put('users/:userId/role')
