@@ -545,3 +545,48 @@ model AiCacheEntry {
   @@index([expiresAt])
   @@map("ai_cache_entries")
 }
+
+/// 合规场景（T2.8，§4.3.2 商品六位置 + §4.4 内容 + §4.1.10 建议/报告 + AI/客服）
+enum ComplianceScene {
+  product_title
+  product_selling_point
+  product_detail
+  product_tag
+  review_reply
+  cs_reply
+  content
+  advice
+  report
+  ai_output
+}
+
+/// 合规命中记录（T2.8，§5.1 命中日志）：命中即一行，只追加（DB 触发器禁 UPDATE）
+/// 不存原文：只存命中词、文本指纹/长度与调用方声明的业务对象（§9.3 最小化）
+model ComplianceHitLog {
+  id                 String          @id @default(cuid())
+  scene              ComplianceScene
+  ruleId             String          @map("rule_id")
+  ruleName           String          @map("rule_name")
+  /// block / warn（warn 只记录不拦，留给新词观察期）
+  severity           String
+  term               String
+  field              String
+  /// 原文 sha256 前 32 hex（不落原文）
+  textDigest         String          @map("text_digest")
+  textLength         Int             @map("text_length")
+  ruleSetVersion     String          @map("rule_set_version")
+  ruleSetFingerprint String          @map("rule_set_fingerprint")
+  /// 业务对象（product / review / content / report…），用于回业务表取原文复核
+  subjectType        String?         @map("subject_type")
+  subjectId          String?         @map("subject_id")
+  /// 操作人（不建外键：删用户不应静默抹掉合规留痕）
+  actorId            String?         @map("actor_id")
+  clientType         String?         @map("client_type")
+  createdAt          DateTime        @default(now()) @map("created_at")
+
+  @@index([scene, createdAt])
+  @@index([ruleId, createdAt])
+  @@index([subjectId, createdAt])
+  @@index([createdAt])
+  @@map("compliance_hit_logs")
+}
