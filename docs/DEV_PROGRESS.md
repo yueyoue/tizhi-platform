@@ -401,7 +401,7 @@ jobs:
 | T0.5 | 后台骨架 | 已验证 | [#5](https://github.com/yueyoue/tizhi-platform/pull/5) | [ci](https://github.com/yueyoue/tizhi-platform/actions/runs/46218948630) | 2026-11-29 | build 产出 dist；请求层含 x-client=web |
 | T0.6 | 安卓骨架 | 已验证 | [#6](https://github.com/yueyoue/tizhi-platform/pull/6) | [ci](https://github.com/yueyoue/tizhi-platform/actions/runs/46219695062) | 2026-11-29 | Gradle+Compose 多模块（core/{common,network,design}+feature/assessment+app）；assembleDebug+单测绿；APK artifact 可下载；真机验收通过（2026-11-29 截图确认：题目列表/国标标注/无布局异常） |
 | T0.7 | CI 三作业 | 已验证 | [#7](https://github.com/yueyoue/tizhi-platform/pull/7) | [ci](https://github.com/yueyoue/tizhi-platform/actions/runs/46221686730) | 2026-11-29 | changes+contract/api/web/android 路径过滤；pnpm/Gradle 缓存二次跑命中（attempt 2 仅 79s）；artifact×3；docs-only 变更全 job 跳过 |
-| T0.8 | 质量门 | 未开始 | — | — | — | — |
+| T0.8 | 质量门 | 已验证 | [#8](https://github.com/yueyoue/tizhi-platform/pull/8) | [ci](https://github.com/yueyoue/tizhi-platform/actions/runs/46224090479) | 2026-11-29 | prettier/eslint/ktlint/detekt 四门禁 + 后端覆盖率≥60% + ci-ok 汇总（分支保护 required check 已切至 ci-ok）；破坏性验证红灯→恢复绿 |
 | T0.9 | 统一开发容器 | 未开始 | — | — | — | — |
 | T1.1 | 验证码登录 | 未开始 | — | — | — | — |
 | T1.2 | 会话与令牌 | 未开始 | — | — | — | — |
