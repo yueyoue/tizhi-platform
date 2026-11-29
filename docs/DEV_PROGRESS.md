@@ -394,7 +394,7 @@ jobs:
 
 | ID | 任务 | 状态 | PR | CI | 完成日 | 备注 |
 | --- | --- | --- | --- | --- | --- | --- |
-| T0.1 | 仓库骨架 | 未开始 | — | — | — | — |
+| T0.1 | 仓库骨架 | 已验证 | [#1](https://github.com/yueyoue/tizhi-platform/pull/1) | [ci](https://github.com/yueyoue/tizhi-platform/actions/runs/46216312902) | 2026-11-29 | build/lint/test 全绿 |
 | T0.2 | API 骨架 | 未开始 | — | — | — | — |
 | T0.3 | 数据库与迁移 | 未开始 | — | — | — | — |
 | T0.4 | 契约先行 | 未开始 | — | — | — | — |
