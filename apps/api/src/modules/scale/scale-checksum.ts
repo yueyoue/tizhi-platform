@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 
 import type { ConstitutionDimension } from '@prisma/client';
+import { CONSTITUTION_DIMENSIONS as SHARED_CONSTITUTION_DIMENSIONS } from '@tizhi/shared';
 
 /** 量表标识（一期固定） */
 export const SCALE_CODE = 'tcm_standard';
@@ -29,18 +30,12 @@ export interface ScaleChecksumInput {
   questions: ScaleQuestionInput[];
 }
 
-/** 九种体质（需求 §4.1.1），顺序即占位题的维度轮转顺序 */
-export const CONSTITUTION_DIMENSIONS: readonly ConstitutionDimension[] = [
-  'pinghe',
-  'qixu',
-  'yangxu',
-  'yinxu',
-  'tanshi',
-  'shire',
-  'xueyu',
-  'qiyu',
-  'tebing',
-];
+/**
+ * 九种体质：与 @tizhi/shared 的计分维度共用同一份定义（T2.2 起单一来源，避免两处漂移）。
+ * Prisma 枚举 ConstitutionDimension 的取值与之逐值一致。
+ */
+export const CONSTITUTION_DIMENSIONS: readonly ConstitutionDimension[] =
+  SHARED_CONSTITUTION_DIMENSIONS;
 
 /**
  * 量表内容指纹（sha256）：题干/选项/维度/反向/顺序任一变化都会改变指纹。

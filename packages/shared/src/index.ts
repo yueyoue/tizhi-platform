@@ -11,6 +11,9 @@ export const API_PREFIX = '/v1';
 // 后台 RBAC 权限目录（T1.5，需求 §6.2）：api 守卫与后台前端菜单共用
 export * from './rbac';
 
+// 计分与判定（T2.2，需求 §4.1.6）：纯函数，api 与后台预览共用
+export * from './scoring';
+
 /** 统一错误码（错误体 code 字段取值） */
 export const ErrorCodes = {
   VALIDATION_ERROR: 'VALIDATION_ERROR',
