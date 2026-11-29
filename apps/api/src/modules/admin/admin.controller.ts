@@ -2,6 +2,7 @@ import {
   BadRequestException,
   Body,
   Controller,
+  Delete,
   ForbiddenException,
   Get,
   NotFoundException,
@@ -13,10 +14,24 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import type { AuditLog } from '@prisma/client';
+import type { AiInvocationStatus, AuditLog } from '@prisma/client';
 import { permissionsOf } from '@tizhi/shared';
 
 import { AdviceService } from '../advice/advice.service';
+import { AiGatewayService } from '../ai/ai-gateway.service';
+import { AiService } from '../ai/ai.service';
+import {
+  AiCachePurgeDto,
+  AiHealthDto,
+  AiInvocationListDto,
+  AiPromptDto,
+  AiPromptListDto,
+  aiPromptCreateSchema,
+  parseAiBody,
+  toAiHealthDto,
+  toAiInvocationDto,
+  toAiPromptDto,
+} from '../ai/dto/ai.dto';
 import {
   AdviceEntryDto,
   AdviceEntryUpdateResponseDto,
@@ -66,6 +81,29 @@ import {
 import { AdminRequest, RbacGuard } from './rbac.guard';
 import { RequirePermission } from './require-permission.decorator';
 
+const AI_INVOCATION_STATUSES = ['success', 'rejected', 'timeout', 'error'] as const;
+
+function parseAiInvocationStatus(raw?: string): AiInvocationStatus | undefined {
+  if (!raw) {
+    return undefined;
+  }
+  if (!(AI_INVOCATION_STATUSES as readonly string[]).includes(raw)) {
+    throw new BadRequestException('status 必须是 success / rejected / timeout / error');
+  }
+  return raw as AiInvocationStatus;
+}
+
+function parsePositiveInt(raw: string | undefined, name: string, max: number): number | undefined {
+  if (raw === undefined || raw === '') {
+    return undefined;
+  }
+  const value = Number(raw);
+  if (!Number.isInteger(value) || value < 0 || value > max) {
+    throw new BadRequestException(`${name} 必须是 0–${max} 的整数`);
+  }
+  return value;
+}
+
 function toAuditDto(row: AuditLog): AuditLogDto {
   return {
     id: row.id,
@@ -100,6 +138,8 @@ export class AdminController {
     private readonly labels: LabelService,
     private readonly advice: AdviceService,
     private readonly reports: ReportService,
+    private readonly aiGateway: AiGatewayService,
+    private readonly ai: AiService,
   ) {}
 
   @Get('me')
@@ -506,6 +546,139 @@ export class AdminController {
       actorRole: req.adminRole ?? null,
       action,
       resource: 'report',
+      resourceId,
+      result: 'success',
+      method: req.method ?? 'POST',
+      path: req.url ?? '',
+      ip: req.ip,
+      userAgent: typeof userAgent === 'string' ? userAgent : undefined,
+      before,
+      after,
+    });
+  }
+
+  // ---------- AI 网关（T2.7，§8.1 留痕与标识） ----------
+
+  @Get('ai/prompts')
+  @RequirePermission('system', 'read')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'AI 提示词版本列表（含 draft，只读）' })
+  @ApiOkResponse({ type: AiPromptListDto })
+  async aiPrompts(): Promise<AiPromptListDto> {
+    const items = await this.ai.listPrompts();
+    return { items: items.map(toAiPromptDto) };
+  }
+
+  @Get('ai/prompts/:version')
+  @RequirePermission('system', 'read')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'AI 提示词版本明细（含 checksum）' })
+  @ApiOkResponse({ type: AiPromptDto })
+  async aiPrompt(@Param('version') version: string): Promise<AiPromptDto> {
+    return toAiPromptDto(await this.ai.getPrompt(version));
+  }
+
+  @Post('ai/prompts')
+  @RequirePermission('system', 'config')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: '新建 AI 提示词（draft；占位符仅允许 conclusion/advice/ageBand）' })
+  @ApiOkResponse({ type: AiPromptDto })
+  async createAiPrompt(
+    @AuthUser() user: { userId: string },
+    @Body() body: unknown,
+    @Req() req: AdminRequest,
+  ): Promise<AiPromptDto> {
+    const parsed = parseAiBody(aiPromptCreateSchema, body ?? {});
+    const created = await this.ai.createPrompt(parsed);
+    await this.auditAiWrite(user.userId, req, 'ai.prompt.create', created.version, null, {
+      version: created.version,
+      checksum: created.checksum,
+    });
+    return toAiPromptDto(created);
+  }
+
+  @Post('ai/prompts/:version/publish')
+  @RequirePermission('system', 'config')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: '发布 AI 提示词（重算 checksum 并冻结）' })
+  @ApiOkResponse({ type: AiPromptDto })
+  async publishAiPrompt(
+    @AuthUser() user: { userId: string },
+    @Param('version') version: string,
+    @Req() req: AdminRequest,
+  ): Promise<AiPromptDto> {
+    const published = await this.ai.publishPrompt(version);
+    await this.auditAiWrite(user.userId, req, 'ai.prompt.publish', version, null, {
+      version: published.version,
+      checksum: published.checksum,
+    });
+    return toAiPromptDto(published);
+  }
+
+  @Get('ai/invocations')
+  @RequirePermission('audit', 'read')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'AI 调用留痕（system_admin 专用；6 个月保留）' })
+  @ApiOkResponse({ type: AiInvocationListDto })
+  async aiInvocations(
+    @Query('status') status?: string,
+    @Query('promptVersion') promptVersion?: string,
+    @Query('limit') limit?: string,
+    @Query('offset') offset?: string,
+  ): Promise<AiInvocationListDto> {
+    const parsedStatus = parseAiInvocationStatus(status);
+    const parsedLimit = parsePositiveInt(limit, 'limit', 200);
+    const parsedOffset = parsePositiveInt(offset, 'offset', 100_000);
+    const { items, total } = await this.ai.listInvocations({
+      status: parsedStatus,
+      promptVersion: promptVersion || undefined,
+      limit: parsedLimit,
+      offset: parsedOffset,
+    });
+    return { items: items.map(toAiInvocationDto), total };
+  }
+
+  @Get('ai/health')
+  @RequirePermission('system', 'read')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: 'AI 网关健康度（近 7 日调用/缓存命中/降级率）' })
+  @ApiOkResponse({ type: AiHealthDto })
+  async aiHealth(): Promise<AiHealthDto> {
+    return toAiHealthDto(await this.ai.health(this.aiGateway.providerInfo()));
+  }
+
+  @Delete('ai/cache')
+  @RequirePermission('system', 'config')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: '清理 AI 结果缓存（默认只清过期；all=true 清全量）' })
+  @ApiOkResponse({ type: AiCachePurgeDto })
+  async purgeAiCache(
+    @AuthUser() user: { userId: string },
+    @Req() req: AdminRequest,
+    @Query('all') all?: string,
+  ): Promise<AiCachePurgeDto> {
+    const deleted = await this.ai.purgeCache(all === 'true');
+    await this.auditAiWrite(user.userId, req, 'ai.cache.purge', 'ai_cache', null, {
+      all: all === 'true',
+      deleted,
+    });
+    return { deleted };
+  }
+
+  private async auditAiWrite(
+    actorId: string,
+    req: AdminRequest,
+    action: string,
+    resourceId: string,
+    before: unknown,
+    after: unknown,
+  ): Promise<void> {
+    const userAgent = req.headers['user-agent'];
+    await this.audit.record({
+      actorId,
+      actorRole: req.adminRole ?? null,
+      action,
+      resource: 'ai',
       resourceId,
       result: 'success',
       method: req.method ?? 'POST',

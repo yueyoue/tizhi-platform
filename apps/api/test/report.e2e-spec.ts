@@ -146,8 +146,9 @@ describe('报告渲染与快照（T2.6 验收）', () => {
     expect(firstSnapshot.adviceVersion).toBe('0.1.0');
     expect(firstSnapshot.templateVersion).toBe('1');
     expect(firstSnapshot.mappingVersion).toMatch(/^0\.1\.0-[0-9a-f]{12}$/);
-    expect(firstSnapshot.aiModelVersion).toBeNull();
-    expect(firstSnapshot.promptVersion).toBeNull();
+    // T2.7：AI 网关接入后，走 Mock provider 也要落模型与提示词版本
+    expect(firstSnapshot.aiModelVersion).toBe('mock-2026.11');
+    expect(firstSnapshot.promptVersion).toBe('1');
 
     const html = firstSnapshot.html;
     expect(html.startsWith('<!doctype html>')).toBe(true);

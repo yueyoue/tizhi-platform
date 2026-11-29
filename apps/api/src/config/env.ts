@@ -4,7 +4,7 @@ import { z } from 'zod';
  * 环境变量 schema —— 启动即校验，缺项/非法值立即失败（fail fast）。
  * 仓库只提交 .env.example，真实值经部署环境注入。
  */
-export const envSchema = z.object({
+const baseEnvSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().positive().default(3000),
   DATABASE_URL: z.string().min(1, 'DATABASE_URL 必填'),
@@ -14,9 +14,42 @@ export const envSchema = z.object({
     .string()
     .min(16, 'AUTH_TOKEN_SECRET 至少 16 位')
     .default('dev-only-secret-change-me!'),
+  // AI 网关（T2.7，需求 §8.2）：默认 mock（CI 与无凭证环境）；生产禁止 mock（见下方 refine）
+  LLM_PROVIDER: z.enum(['mock', 'openai-compatible']).default('mock'),
+  /** 3 秒硬上限（§8.2）；测试可调小以缩短等待 */
+  LLM_TIMEOUT_MS: z.coerce.number().int().min(100).max(30_000).default(3000),
+  LLM_MODEL: z.string().min(1).default('mock-tizhi-v1'),
+  LLM_MODEL_VERSION: z.string().min(1).default('mock-2026.11'),
+  /** openai-compatible 端点；key 只经部署环境注入，不进仓库 */
+  LLM_BASE_URL: z.string().url().optional(),
+  LLM_API_KEY: z.string().min(1).optional(),
+  /** 仅 Mock：故障注入模式（e2e 用），生产无效 */
+  AI_MOCK_MODE: z
+    .enum([
+      'ok',
+      'timeout',
+      'malformed',
+      'unsafe',
+      'dosage',
+      'link',
+      'unknown_entry',
+      'new_conclusion',
+    ])
+    .default('ok'),
 });
 
-export type Env = z.infer<typeof envSchema>;
+export const envSchema = baseEnvSchema.superRefine((env, ctx) => {
+  if (env.NODE_ENV === 'production' && env.LLM_PROVIDER === 'mock') {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['LLM_PROVIDER'],
+      message:
+        '生产环境禁止使用 mock 模型提供方（LLM_PROVIDER=openai-compatible 并配置 LLM_BASE_URL/LLM_API_KEY）',
+    });
+  }
+});
+
+export type Env = z.infer<typeof baseEnvSchema>;
 
 export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
   const parsed = envSchema.safeParse(source);
@@ -29,5 +62,5 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
 
 /** 只取签名密钥（不校验其他必填项；供 AuthModule 在无 DB 环境（如契约生成）中使用） */
 export function authTokenSecret(source: NodeJS.ProcessEnv = process.env): string {
-  return envSchema.shape.AUTH_TOKEN_SECRET.parse(source.AUTH_TOKEN_SECRET);
+  return baseEnvSchema.shape.AUTH_TOKEN_SECRET.parse(source.AUTH_TOKEN_SECRET);
 }

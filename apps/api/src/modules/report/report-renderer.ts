@@ -22,7 +22,7 @@ export interface ReportLabelGroup {
 export interface ReportAdviceGroup {
   partition: string;
   label: string;
-  entries: { title: string; body: string; foods: { name: string }[] }[];
+  entries: { entryCode: string; title: string; body: string; foods: { name: string }[] }[];
 }
 
 export interface ReportRenderInput {
@@ -40,6 +40,15 @@ export interface ReportRenderInput {
   labels: ReportLabelGroup[];
   advice: ReportAdviceGroup[];
   basicInfo?: { age?: number; heightCm?: number; weightKg?: number };
+  /**
+   * AI 文案（T2.7）：解读段 + 按 entryCode 覆盖的建议正文。
+   * `source` 只影响「AI 分工说明」的措辞，不影响标识是否存在（A2 要求标识恒在）。
+   */
+  ai?: {
+    interpretation: string;
+    adviceBodies: Record<string, string>;
+    source: 'ai' | 'fallback';
+  };
 }
 
 /** 模板版式指纹（发布时计算，防手改漂移）：只覆盖版式参数，不含合规元素 */
@@ -99,7 +108,7 @@ function renderClusters(labels: ReportLabelGroup[]): string {
   return `<section class="clusters">${clusters || '<p class="muted">暂无可点亮的标签</p>'}</section>`;
 }
 
-function renderConclusion(conclusion: ScoringResult): string {
+function renderConclusion(conclusion: ScoringResult, ai?: ReportRenderInput['ai']): string {
   const primary = conclusion.primary
     ? `${conclusion.primary.label}${conclusion.primary.basic ? '（基本是）' : ''}`
     : '未达判定阈值';
@@ -109,20 +118,32 @@ function renderConclusion(conclusion: ScoringResult): string {
           .map((item) => `${item.label}${item.level === 'tendency' ? '（倾向）' : ''}`)
           .join('、')
       : '无';
+  const interpretation = ai?.interpretation
+    ? `<p class="ai-text">${escapeHtml(ai.interpretation)}</p>`
+    : '';
+  // 分工说明恒在（A19）：只切换措辞，不允许因降级而消失
+  const aiNote =
+    ai?.source === 'fallback'
+      ? '体质判定由标准化量表规则计算，本次解读文案为平台预置（AI 服务不可用或未通过校验）。'
+      : '体质判定由标准化量表规则计算，解读文案由 AI 辅助生成。';
   return `
     <section class="card" aria-label="体质倾向">
       <h2>体质倾向</h2>
       <p><strong>主体质：${escapeHtml(primary)}</strong>${
         conclusion.concurrent.length > 0 ? `；兼夹倾向：${escapeHtml(concurrent)}` : ''
       }</p>
+      ${interpretation}
       <p>依据 GB/T 46939—2025《中医体质分类与判定》</p>
       <p>本结果为健康自评，不构成医学诊断，不作为用药或治疗依据。</p>
-      <p>体质判定由标准化量表规则计算，解读文案由 AI 辅助生成。</p>
+      <p>${aiNote}</p>
       <p>如有明显不适或症状持续，请及时就医。</p>
     </section>`;
 }
 
-function renderAdvice(groups: ReportAdviceGroup[]): string {
+function renderAdvice(
+  groups: ReportAdviceGroup[],
+  adviceBodies: Record<string, string> = {},
+): string {
   return groups
     .map(
       (group) => `
@@ -137,7 +158,7 @@ function renderAdvice(groups: ReportAdviceGroup[]): string {
                 (entry) => `
               <li>
                 <strong>${escapeHtml(entry.title)}</strong>
-                <p>${escapeHtml(entry.body)}</p>
+                <p>${escapeHtml(adviceBodies[entry.entryCode] ?? entry.body)}</p>
                 ${
                   entry.foods.length > 0
                     ? `<p class="muted">可用食材：${entry.foods
@@ -179,8 +200,8 @@ export function renderReport(input: ReportRenderInput): string {
 
   const blocks: Record<ReportSection, string> = {
     clusters: renderClusters(input.labels),
-    conclusion: renderConclusion(input.conclusion),
-    advice: renderAdvice(input.advice),
+    conclusion: renderConclusion(input.conclusion, input.ai),
+    advice: renderAdvice(input.advice, input.ai?.adviceBodies ?? {}),
   };
 
   return `<!doctype html>
@@ -204,6 +225,7 @@ export function renderReport(input: ReportRenderInput): string {
   .card { border:1px solid var(--line); border-radius:12px; padding:12px 16px; margin:12px 0; }
   .card h2 { margin:0 0 8px; font-size:18px; }
   .card p { margin:4px 0; font-size:13px; }
+  .ai-text { background:#f6f8fa; border-radius:8px; padding:8px 10px; color:var(--fg); }
   .advice h3 { font-size:15px; margin:16px 0 8px; }
   .advice li { margin-bottom:8px; }
   .advice p { margin:2px 0; font-size:13px; }

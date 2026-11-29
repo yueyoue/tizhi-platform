@@ -9,6 +9,7 @@ import {
 import { createHash } from 'node:crypto';
 
 import { PrismaService } from '../../common/prisma.service';
+import { AiGatewayService } from '../ai/ai-gateway.service';
 import { LabelService } from '../scale/label.service';
 import {
   assertReportInvariants,
@@ -23,10 +24,16 @@ export const REPORT_TEMPLATE_CODE = 'default';
 /** 模板版本号格式：1 / 1.1 / 1.1.1（版式变更必须递增） */
 export const TEMPLATE_VERSION_PATTERN = /^\d+(\.\d+){0,2}$/;
 
-/** 快照内的结论副本：判定结果 + 当时命中的建议 entryCode（回溯「报告当时引用了什么」） */
+/** 快照内的结论副本：判定结果 + 当时命中的建议 entryCode + AI 改写来源（回溯「报告当时引用了什么」） */
 export interface ReportConclusionSnapshot {
   scoring: ScoringResult;
   adviceEntryCodes: string[];
+  ai: {
+    source: 'ai' | 'fallback';
+    modelVersion: string;
+    promptVersion: string;
+    cacheHit: boolean;
+  };
 }
 
 export interface ReportSnapshotView {
@@ -109,6 +116,7 @@ export class ReportService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly labels: LabelService,
+    private readonly ai: AiGatewayService,
   ) {}
 
   private async getOwnedSession(userId: string, id: string) {
@@ -161,6 +169,7 @@ export class ReportService {
     version: string;
     groups: ReportAdviceGroup[];
     entryCodes: string[];
+    entries: { entryCode: string; body: string }[];
   }> {
     const version = await this.prisma.adviceVersion.findFirst({
       where: { code: ADVICE_LIBRARY_CODE, status: 'published' },
@@ -187,12 +196,14 @@ export class ReportService {
     return {
       version: version.version,
       entryCodes: hit.map((entry) => entry.entryCode),
+      entries: hit.map((entry) => ({ entryCode: entry.entryCode, body: entry.body })),
       groups: ADVICE_PARTITIONS.map((partition) => ({
         partition,
         label: ADVICE_PARTITION_LABELS[partition],
         entries: hit
           .filter((entry) => entry.partition === partition)
           .map((entry) => ({
+            entryCode: entry.entryCode,
             title: entry.title,
             body: entry.body,
             foods: entry.foodCodes.map((code) => ({ name: foodNames.get(code) ?? code })),
@@ -233,6 +244,16 @@ export class ReportService {
       this.labels.listGroupedForVersion(session.versionId),
     ]);
 
+    // T2.7：先尝试 AI 改写。网关内部保证任何失败都回落预置文案（不抛错，§8.2）
+    const ai = await this.ai.rewrite({
+      userId,
+      assessmentSessionId: sessionId,
+      conclusion,
+      advice: advice.entries,
+      adviceVersion: advice.version,
+      templateVersion: template.version,
+    });
+
     const generatedAt = new Date();
     const html = renderReport({
       layout: template.layout as ReportLayout,
@@ -241,19 +262,30 @@ export class ReportService {
         mapping: mappingVersion,
         advice: advice.version,
         template: template.version,
-        aiModel: null,
-        prompt: null,
+        aiModel: ai.modelVersion,
+        prompt: ai.promptVersion,
       },
       generatedAt,
       conclusion,
       labels,
       advice: advice.groups,
+      ai: {
+        interpretation: ai.interpretation,
+        adviceBodies: ai.adviceBodies,
+        source: ai.source,
+      },
     });
     assertReportInvariants(html);
 
     const snapshotConclusion: ReportConclusionSnapshot = {
       scoring: conclusion,
       adviceEntryCodes: advice.entryCodes,
+      ai: {
+        source: ai.source,
+        modelVersion: ai.modelVersion,
+        promptVersion: ai.promptVersion,
+        cacheHit: ai.cacheHit,
+      },
     };
 
     try {
@@ -265,6 +297,8 @@ export class ReportService {
           mappingVersion,
           adviceVersion: advice.version,
           templateVersion: template.version,
+          aiModelVersion: ai.modelVersion,
+          promptVersion: ai.promptVersion,
           conclusion: snapshotConclusion as unknown as Prisma.InputJsonValue,
           html,
           generatedAt,
