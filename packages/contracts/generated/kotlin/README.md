@@ -45,6 +45,8 @@ All URIs are relative to *http://localhost*
 
 | Class | Method | HTTP request | Description |
 | ------------ | ------------- | ------------- | ------------- |
+| *AuthApi* | [**authControllerSendSms**](docs/AuthApi.md#authcontrollersendsms) | **POST** /v1/auth/sms/send | 发送登录验证码（60s 频控 + 单日上限） |
+| *AuthApi* | [**authControllerSmsLogin**](docs/AuthApi.md#authcontrollersmslogin) | **POST** /v1/auth/sms/login | 短信验证码登录（AuthProvider.verify(凭证) → userId） |
 | *ClientApi* | [**capabilitiesControllerGet**](docs/ClientApi.md#capabilitiescontrollerget) | **GET** /v1/client/capabilities | 端能力开关（按 x-client 返回） |
 | *SystemApi* | [**healthControllerCheck**](docs/SystemApi.md#healthcontrollercheck) | **GET** /v1/health | 健康检查 |
 
@@ -55,6 +57,8 @@ All URIs are relative to *http://localhost*
  - [org.openapitools.client.models.CapabilitiesResponseDto](docs/CapabilitiesResponseDto.md)
  - [org.openapitools.client.models.CapabilityFlagsDto](docs/CapabilityFlagsDto.md)
  - [org.openapitools.client.models.HealthResponseDto](docs/HealthResponseDto.md)
+ - [org.openapitools.client.models.SendSmsResponseDto](docs/SendSmsResponseDto.md)
+ - [org.openapitools.client.models.SmsLoginResponseDto](docs/SmsLoginResponseDto.md)
 
 
 <a id="documentation-for-authorization"></a>

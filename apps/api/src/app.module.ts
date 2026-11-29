@@ -3,11 +3,12 @@ import { APP_FILTER } from '@nestjs/core';
 
 import { HttpExceptionFilter } from './common/http-exception.filter';
 import { JsonLogger } from './common/json-logger';
+import { AuthModule } from './modules/auth/auth.module';
 import { CapabilitiesModule } from './modules/capabilities/capabilities.module';
 import { HealthModule } from './modules/health/health.module';
 
 @Module({
-  imports: [HealthModule, CapabilitiesModule],
+  imports: [HealthModule, CapabilitiesModule, AuthModule],
   providers: [JsonLogger, { provide: APP_FILTER, useClass: HttpExceptionFilter }],
 })
 export class AppModule {}
