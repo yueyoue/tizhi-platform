@@ -154,13 +154,17 @@ describe('标签映射（T2.3 验收）', () => {
   });
 
   it('运营角色写入 → 403（并落 denied 审计）', async () => {
-    const deniedBefore = await prisma.auditLog.count({ where: { result: 'denied' } });
+    const deniedBefore = await prisma.auditLog.count({
+      where: { result: 'denied', actorId: ops.userId },
+    });
     await request(app.getHttpServer())
       .put('/v1/admin/scale/questions/1/label')
       .set(as(ops.accessToken))
       .send({ bodyPart: 'mouth', phraseCode: 'q1' })
       .expect(403);
-    const deniedAfter = await prisma.auditLog.count({ where: { result: 'denied' } });
+    const deniedAfter = await prisma.auditLog.count({
+      where: { result: 'denied', actorId: ops.userId },
+    });
     expect(deniedAfter).toBe(deniedBefore + 1);
   });
 
