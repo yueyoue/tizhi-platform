@@ -16,7 +16,7 @@ import type {
   ComplianceStatsView,
   ComplianceStatItem,
   ComplianceHitView,
-} from './compliance.service';
+} from '../compliance.service';
 
 /** 预检请求体：场景 + 文本（20000 字上限）+ 可选的来源/业务对象 */
 export const complianceCheckBodySchema = z.object({
