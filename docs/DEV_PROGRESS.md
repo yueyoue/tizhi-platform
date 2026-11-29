@@ -107,7 +107,7 @@ platform/                          ← 仓库根
 要点：
 
 - **安卓独立 Gradle 工程**：`apps/android/settings.gradle.kts` 自带，根目录不放 Gradle 文件，避免 Node 工具链被拖慢。
-- **契约在 packages/contracts**：CI 会重新生成并比对，产物有 diff 即失败（防手改漂移）。入库产物必须与「已有产物存在时」的生成结果逐字节一致：`openapi-generator` 不覆盖已存在的 kotlin test 文件，重生成时 `.openapi-generator/FILES` 不列这些条目；修正产物时不能直接把「首次生成」的 artifact 整套搬入，需按 CI diff 逐项对齐。
+- **契约在 packages/contracts**：CI 会重新生成并比对，产物有 diff 即失败（防手改漂移）。入库产物必须与「已有产物存在时」的生成结果逐字节一致：`openapi-generator` 不覆盖已存在的 kotlin test 文件，重生成时 `.openapi-generator/FILES` 不列这些条目；修正产物时不能直接把「首次生成」的 artifact 整套搬入，需按 CI diff 逐项对齐。在 Windows 上改写生成产物必须写成 LF——Python 文本写入默认把 `\n` 转成 CRLF，会让整个文件变成一条 diff。
 - **词库在 packages/shared**：禁用词、标签枚举、食材白名单是**代码资产**，不是后台随便改的配置——需要走 PR 才能改，这样每次变更都有评审与测试。
 
 ---
@@ -405,7 +405,7 @@ jobs:
 | T0.9 | 统一开发容器 | 已验证 | [#9](https://github.com/yueyoue/tizhi-platform/pull/9) | [ci](https://github.com/yueyoue/tizhi-platform/actions/runs/46228132446) | 2026-11-29 | devcontainer.json+post-create.sh+compose 一键起 pg/minio/api；CI 用 compose 驱动同一 dev 服务做「容器内 pnpm test 与 CI 结果一致」验证（6 套 18 用例全绿）；devcontainers/ci 与 `devcontainer up` 在当前 runner 不可用（bake fs.read 权限拦截 + compose up 子进程报错被吞），改为 compose 驱动；对象存储镜像 minio/minio 已被官方从 Docker Hub 删除（2026-09），换用 pgsty/silo（MinIO 社区维护分支，配置/数据格式零改动兼容）；顺带修复 postgres 缺 POSTGRES_DB=tizhi 导致 migrate 必失败的 bug |
 | T1.1 | 验证码登录 | 已验证 | [#10](https://github.com/yueyoue/tizhi-platform/pull/10) | [ci](https://github.com/yueyoue/tizhi-platform/actions/runs/46229097620) | 2026-11-29 | SmsProvider+Mock+AuthProvider.verify(凭证)→userId；60s 频控 + 单日 10 条上限（sms_send_records 落库判定）；identity 多身份解耦（手机号仅存 external_id，非主键）；新表 sms_codes/sms_send_records；e2e 覆盖频控/上限/错码/过期/重放/双 identity/内部 user_id；契约已重生成入库 |
 | T1.2 | 会话与令牌 | 已验证 | [#11](https://github.com/yueyoue/tizhi-platform/pull/11) | [ci](https://github.com/yueyoue/tizhi-platform/actions/runs/46231299587) | 2026-11-29 | access（HMAC-SHA256 自签，无第三方依赖，2h）+ refresh（30d，库内只存 SHA-256 哈希）；refresh 轮换（旧 refresh 一次性）+ 设备绑定（deviceId 不符 401）+ 登出撤销（撤销后旧 access 一并失效）；新表 sessions；env 增 AUTH_TOKEN_SECRET（缺省值仅 dev，≥16 位校验）；e2e 覆盖 过期刷新/设备不符/轮换一次性/登出失效/伪造 token；契约（openapi + TS/Kotlin 客户端）已重生成入库 |
-| T1.3 | 协议与同意 | 未开始 | — | — | — | — |
+| T1.3 | 协议与同意 | 已验证 | [#12](https://github.com/yueyoue/tizhi-platform/pull/12) | [ci](https://github.com/yueyoue/tizhi-platform/actions/runs/46232194422) | 2026-11-29 | 新表 agreement_versions（只增不改，code+version 唯一）+ consent_records（逐用户逐版本留痕，撤回只置 revoked_at 不删）；枚举 AgreementCode（privacy_policy/user_agreement/health_data）；接口 /v1/consents/agreements（公开，首启弹窗）、status、grant、revoke；健康数据与其他协议打包提交 400、版本不匹配 409、同版本重复授权幂等、升版后旧同意记 outdated；HealthConsentGuard 按当前生效版本判定，未单独同意时评测类接口 403（e2e 以测试内探针路由验证，T2.4 接入生产评测路由）；契约已重生成入库 |
 | T1.4 | 用户权利 | 未开始 | — | — | — | — |
 | T1.5 | RBAC + 审计 | 未开始 | — | — | — | — |
 | T1.6 | 脱敏 | 未开始 | — | — | — | — |
