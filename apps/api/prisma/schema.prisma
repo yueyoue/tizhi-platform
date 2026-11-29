@@ -44,3 +44,26 @@ model Identity {
   @@index([userId])
   @@map("identity")
 }
+
+/// 短信验证码（本地生成落库；SmsProvider 只负责送达）
+model SmsCode {
+  id         String    @id @default(cuid())
+  phone      String
+  code       String
+  expiresAt  DateTime  @map("expires_at")
+  consumedAt DateTime? @map("consumed_at")
+  createdAt  DateTime  @default(now())
+
+  @@index([phone, createdAt])
+  @@map("sms_codes")
+}
+
+/// 短信发送记录（60s 频控 + 单日上限判定依据）
+model SmsSendRecord {
+  id     String   @id @default(cuid())
+  phone  String
+  sentAt DateTime @default(now()) @map("sent_at")
+
+  @@index([phone, sentAt])
+  @@map("sms_send_records")
+}
