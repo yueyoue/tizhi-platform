@@ -1,0 +1,179 @@
+# AdminApi
+
+All URIs are relative to *http://localhost*
+
+| Method | HTTP request | Description |
+| ------------- | ------------- | ------------- |
+| [**adminControllerAuditLogs**](AdminApi.md#adminControllerAuditLogs) | **GET** /v1/admin/audit-logs | 审计日志查询/导出（按时间倒序，只读） |
+| [**adminControllerMe**](AdminApi.md#adminControllerMe) | **GET** /v1/admin/me | 当前后台账号的角色与权限位（未分配角色 403） |
+| [**adminControllerRoles**](AdminApi.md#adminControllerRoles) | **GET** /v1/admin/roles | 角色权限矩阵（后台菜单与权限页复用同一份） |
+| [**adminControllerSetRole**](AdminApi.md#adminControllerSetRole) | **PUT** /v1/admin/users/{userId}/role | 指派/变更/撤销后台角色（写审计，含前后值） |
+
+
+<a id="adminControllerAuditLogs"></a>
+# **adminControllerAuditLogs**
+> AuditLogListDto adminControllerAuditLogs()
+
+审计日志查询/导出（按时间倒序，只读）
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = AdminApi()
+try {
+    val result : AuditLogListDto = apiInstance.adminControllerAuditLogs()
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling AdminApi#adminControllerAuditLogs")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling AdminApi#adminControllerAuditLogs")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+This endpoint does not need any parameter.
+
+### Return type
+
+[**AuditLogListDto**](AuditLogListDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a id="adminControllerMe"></a>
+# **adminControllerMe**
+> AdminMeDto adminControllerMe()
+
+当前后台账号的角色与权限位（未分配角色 403）
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = AdminApi()
+try {
+    val result : AdminMeDto = apiInstance.adminControllerMe()
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling AdminApi#adminControllerMe")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling AdminApi#adminControllerMe")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+This endpoint does not need any parameter.
+
+### Return type
+
+[**AdminMeDto**](AdminMeDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a id="adminControllerRoles"></a>
+# **adminControllerRoles**
+> RolesResponseDto adminControllerRoles()
+
+角色权限矩阵（后台菜单与权限页复用同一份）
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = AdminApi()
+try {
+    val result : RolesResponseDto = apiInstance.adminControllerRoles()
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling AdminApi#adminControllerRoles")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling AdminApi#adminControllerRoles")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+This endpoint does not need any parameter.
+
+### Return type
+
+[**RolesResponseDto**](RolesResponseDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a id="adminControllerSetRole"></a>
+# **adminControllerSetRole**
+> RoleAssignmentResponseDto adminControllerSetRole(userId)
+
+指派/变更/撤销后台角色（写审计，含前后值）
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = AdminApi()
+val userId : kotlin.String = userId_example // kotlin.String | 
+try {
+    val result : RoleAssignmentResponseDto = apiInstance.adminControllerSetRole(userId)
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling AdminApi#adminControllerSetRole")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling AdminApi#adminControllerSetRole")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **userId** | **kotlin.String**|  | |
+
+### Return type
+
+[**RoleAssignmentResponseDto**](RoleAssignmentResponseDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
