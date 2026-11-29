@@ -309,7 +309,7 @@ export class AiService {
           inputDigest: input.inputDigest,
           requestSummary: input.requestSummary,
           responseRaw: input.responseRaw ? input.responseRaw.slice(0, 16 * 1024) : null,
-          validationErrors: input.validationErrors ?? null,
+          ...(input.validationErrors ? { validationErrors: input.validationErrors } : {}),
         },
       });
     } catch (error) {

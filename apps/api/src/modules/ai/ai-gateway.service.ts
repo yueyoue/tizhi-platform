@@ -7,6 +7,7 @@ import {
   type AgeBand,
   type ScoringResult,
 } from '@tizhi/shared';
+import type { Prisma } from '@prisma/client';
 import { createHash } from 'node:crypto';
 
 import { AiService, type AiCachePayload } from './ai.service';
@@ -145,7 +146,7 @@ export class AiGatewayService {
         reasonCode: 'no_prompt',
         latencyMs: 0,
         inputDigest: '',
-        requestSummary: this.requestSummary(input, dimensions, ageBand, prompt.version),
+        requestSummary: this.requestSummary(input, dimensions, ageBand, 'none'),
       });
       return fallback('error', 'no_prompt', 'none');
     }
@@ -252,7 +253,7 @@ export class AiGatewayService {
         inputDigest: digest,
         requestSummary,
         responseRaw: completion.text,
-        validationErrors: validation.issues as unknown as Record<string, unknown>[],
+        validationErrors: validation.issues as unknown as Prisma.InputJsonValue,
       });
       return fallback('rejected', reason, prompt.version);
     }
@@ -323,14 +324,15 @@ export class AiGatewayService {
     dimensions: string[],
     ageBand: AgeBand,
     promptVersion: string,
-  ): Record<string, unknown> {
-    return {
-      dimensions,
+  ): Prisma.InputJsonValue {
+    const summary: Prisma.InputJsonValue = {
+      dimensions: [...dimensions],
       ageBand,
       promptVersion,
       entryCodes: input.advice.map((entry) => entry.entryCode),
       adviceCount: input.advice.length,
     };
+    return summary;
   }
 
   private async completeWithTimeout(request: LlmCompleteRequest): Promise<LlmCompleteResult> {
