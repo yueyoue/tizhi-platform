@@ -41,6 +41,7 @@ fun ResultScreen(
     baseUrl: String,
     sessionId: String,
     token: String? = null,
+    onOpenAdvice: (() -> Unit)? = null,
 ) {
     val headers = remember(token) { ResultUrl.authHeaders(token) }
     var webView by remember { mutableStateOf<WebView?>(null) }
@@ -54,53 +55,65 @@ fun ResultScreen(
 
     val url = remember(baseUrl, sessionId) { ResultUrl.reportUrl(baseUrl, sessionId) }
 
-    Box(modifier = Modifier.fillMaxSize()) {
-        AndroidView(
-            modifier = Modifier.fillMaxSize(),
-            factory = { context ->
-                WebView(context).apply {
-                    settings.javaScriptEnabled = false
-                    settings.allowFileAccess = false
-                    settings.allowContentAccess = false
-                    webViewClient = object : WebViewClient() {
-                        override fun onPageFinished(view: WebView?, url: String?) {
-                            loading = false
-                        }
+    Column(modifier = Modifier.fillMaxSize()) {
+        Box(modifier = Modifier.weight(1f)) {
+            AndroidView(
+                modifier = Modifier.fillMaxSize(),
+                factory = { context ->
+                    WebView(context).apply {
+                        settings.javaScriptEnabled = false
+                        settings.allowFileAccess = false
+                        settings.allowContentAccess = false
+                        webViewClient = object : WebViewClient() {
+                            override fun onPageFinished(view: WebView?, url: String?) {
+                                loading = false
+                            }
 
-                        override fun onReceivedError(
-                            view: WebView?,
-                            request: WebResourceRequest?,
-                            errorResponse: WebResourceError?,
-                        ) {
-                            loading = false
-                            error = "结果加载失败，请检查网络后重试"
-                        }
+                            override fun onReceivedError(
+                                view: WebView?,
+                                request: WebResourceRequest?,
+                                errorResponse: WebResourceError?,
+                            ) {
+                                loading = false
+                                error = "结果加载失败，请检查网络后重试"
+                            }
 
-                        override fun shouldOverrideUrlLoading(
-                            view: WebView?,
-                            request: WebResourceRequest?,
-                        ): Boolean = true
+                            override fun shouldOverrideUrlLoading(
+                                view: WebView?,
+                                request: WebResourceRequest?,
+                            ): Boolean = true
+                        }
+                        loadUrl(url, headers)
+                        webView = this
                     }
-                    loadUrl(url, headers)
-                    webView = this
-                }
-            },
-            update = { view -> webView = view },
-        )
+                },
+                update = { view -> webView = view },
+            )
 
-        if (loading) {
-            Skeleton()
+            if (loading) {
+                Skeleton()
+            }
+
+            error?.let { message ->
+                ErrorOverlay(
+                    message = message,
+                    onRetry = {
+                        error = null
+                        loading = true
+                        webView?.reload()
+                    },
+                )
+            }
         }
 
-        error?.let { message ->
-            ErrorOverlay(
-                message = message,
-                onRetry = {
-                    error = null
-                    loading = true
-                    webView?.reload()
-                },
-            )
+        // §4.1.9 ⑤ 建议入口：结果页底部进入原生建议页（WebView 内不挂商品/链接）
+        if (onOpenAdvice != null) {
+            Button(
+                onClick = onOpenAdvice,
+                modifier = Modifier.fillMaxWidth().padding(16.dp),
+            ) {
+                Text(text = "查看健康建议")
+            }
         }
     }
 }
