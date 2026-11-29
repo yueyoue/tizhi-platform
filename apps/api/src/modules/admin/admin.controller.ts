@@ -3,6 +3,7 @@ import {
   Controller,
   ForbiddenException,
   Get,
+  NotFoundException,
   Param,
   Put,
   Query,
@@ -15,6 +16,13 @@ import { permissionsOf } from '@tizhi/shared';
 
 import { AccessTokenGuard } from '../auth/access-token.guard';
 import { AuthUser } from '../auth/current-user.decorator';
+import {
+  ScaleVersionDetailDto,
+  ScaleVersionListDto,
+  toScaleDetailDto,
+  toScaleVersionDto,
+} from '../scale/dto/scale.dto';
+import { ScaleService } from '../scale/scale.service';
 import { AdminService } from './admin.service';
 import { AuditService } from './audit.service';
 import {
@@ -62,6 +70,7 @@ export class AdminController {
   constructor(
     private readonly admin: AdminService,
     private readonly audit: AuditService,
+    private readonly scale: ScaleService,
   ) {}
 
   @Get('me')
@@ -124,6 +133,29 @@ export class AdminController {
       })),
       total,
     };
+  }
+
+  @Get('scale/versions')
+  @RequirePermission('system', 'read')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: '量表版本列表（只读；后台没有任何增删题/改计分的路由）' })
+  @ApiOkResponse({ type: ScaleVersionListDto })
+  async scaleVersions(): Promise<ScaleVersionListDto> {
+    const items = await this.scale.listVersions();
+    return { items: items.map(toScaleVersionDto) };
+  }
+
+  @Get('scale/versions/:version')
+  @RequirePermission('system', 'read')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: '量表版本详情（只读，题目按 seq 升序）' })
+  @ApiOkResponse({ type: ScaleVersionDetailDto })
+  async scaleVersion(@Param('version') version: string): Promise<ScaleVersionDetailDto> {
+    const detail = await this.scale.getVersion(version);
+    if (!detail) {
+      throw new NotFoundException('量表版本不存在');
+    }
+    return toScaleDetailDto(detail);
   }
 
   @Put('users/:userId/role')
