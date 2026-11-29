@@ -4,7 +4,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import type { AdvicePartition, ConstitutionDimension, Prisma } from '@prisma/client';
+import type { AdvicePartition, ConstitutionDimension } from '@prisma/client';
 import {
   ADVICE_LIBRARY_CODE,
   ADVICE_LIMITS,
@@ -65,7 +65,7 @@ export interface AdviceEntryInput {
 
 /** 建议区禁用项的结构层兜底（真正的疗效词拦截在 T2.8 合规引擎） */
 const URL_PATTERN = /(https?:\/\/|www\.)/i;
-const DOSAGE_PATTERN = /\d+(\.\d+)?\s*(g|mg|克|千克|ml|毫升|钱|两|片|粒)\b?/i;
+const DOSAGE_PATTERN = /\d+(\.\d+)?\s*(g|mg|克|千克|ml|毫升|钱|两|片|粒)/i;
 const TREATMENT_PATTERN = /疗程|处方|方剂/;
 
 interface EntryRow {
