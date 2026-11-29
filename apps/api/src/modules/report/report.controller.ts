@@ -11,7 +11,6 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOkResponse, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
-import type { Response } from 'express';
 
 import { AccessTokenGuard } from '../auth/access-token.guard';
 import { AuthUser } from '../auth/current-user.decorator';
@@ -23,6 +22,11 @@ import {
   toReportSnapshotDto,
 } from './dto/report.dto';
 import { ReportService } from './report.service';
+
+/** 只用到响应对象的 type()；api 未直接依赖 @types/express，避免引入额外类型依赖 */
+interface HtmlResponse {
+  type(value: string): unknown;
+}
 
 function parsePageParam(raw: string | undefined, name: string, max: number): number | undefined {
   if (raw === undefined || raw === '') {
@@ -69,7 +73,7 @@ export class ReportController {
     @AuthUser() user: { userId: string },
     @Param('id') id: string,
     @Query('format') format: string | undefined,
-    @Res({ passthrough: true }) res: Response,
+    @Res({ passthrough: true }) res: HtmlResponse,
   ): Promise<ReportSnapshotDetailDto | string> {
     const detail = await this.reports.latest(user.userId, id);
     if (format === 'html') {
@@ -107,7 +111,7 @@ export class ReportController {
     @AuthUser() user: { userId: string },
     @Param('snapshotId') snapshotId: string,
     @Query('format') format: string | undefined,
-    @Res({ passthrough: true }) res: Response,
+    @Res({ passthrough: true }) res: HtmlResponse,
   ): Promise<ReportSnapshotDetailDto | string> {
     const detail = await this.reports.getById(user.userId, snapshotId);
     if (format === 'html') {
