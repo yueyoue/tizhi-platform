@@ -138,11 +138,16 @@ export class AccountService {
     if (!user) {
       throw new NotFoundException('用户不存在');
     }
-    const [identities, sessions, consents, deletions] = await Promise.all([
+    const [identities, sessions, consents, deletions, assessments] = await Promise.all([
       this.prisma.identity.findMany({ where: { userId }, orderBy: { createdAt: 'asc' } }),
       this.prisma.session.findMany({ where: { userId }, orderBy: { createdAt: 'asc' } }),
       this.prisma.consentRecord.findMany({ where: { userId }, orderBy: { grantedAt: 'asc' } }),
       this.prisma.deletionRequest.findMany({ where: { userId }, orderBy: { requestedAt: 'asc' } }),
+      // T2.4：健康/评测数据域（作答与判定结果），本人导出时必须全量包含
+      this.prisma.assessmentSession.findMany({
+        where: { userId },
+        orderBy: { createdAt: 'asc' },
+      }),
     ]);
 
     return {
@@ -185,6 +190,8 @@ export class AccountService {
     });
     for (const request of due) {
       await this.prisma.$transaction([
+        // T2.4：健康/评测数据随注销清理（§6.3 账号注销后删除健康与评测数据）
+        this.prisma.assessmentSession.deleteMany({ where: { userId: request.userId } }),
         this.prisma.session.deleteMany({ where: { userId: request.userId } }),
         this.prisma.consentRecord.deleteMany({ where: { userId: request.userId } }),
         this.prisma.identity.deleteMany({ where: { userId: request.userId } }),
