@@ -1,6 +1,5 @@
 # detekt 配置（T0.8 质量门）
-# 配合 --build-upon-default-config 使用：此处只覆盖需要放宽/调整的规则
-buildUponDefaultConfig: true
+# 与 CLI 的 --build-upon-default-config 配合：此处只覆盖需要放宽/调整的规则
 
 complexity:
   LongMethod:
