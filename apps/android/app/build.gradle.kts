@@ -47,6 +47,7 @@ dependencies {
     implementation(project(":feature:result"))
     implementation(project(":feature:advice"))
     implementation(project(":feature:store"))
+    implementation(project(":feature:checkout"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
