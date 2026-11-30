@@ -4,6 +4,13 @@ on:
   pull_request:
   push:
     branches: [main]
+  # 手动出包：可指定 APK 内置 API 地址（真机演示指向自建后端）
+  workflow_dispatch:
+    inputs:
+      api_base_url:
+        description: 'APK 内置 API 地址（如 http://192.168.31.190:3366）；留空用默认 10.0.2.2（仅模拟器）'
+        required: false
+        default: ''
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -211,8 +218,16 @@ jobs:
           java -jar detekt-cli-1.23.6-all.jar --input apps/android/app/src,apps/android/core,apps/android/feature --config apps/android/detekt.yml --build-upon-default-config
       - uses: gradle/actions/setup-gradle@v4
       # runner 镜像预装 Android SDK（含已接受许可）；AGP 自动补平台包
-      - run: ./gradlew :app:assembleDebug testDebugUnitTest --no-daemon
+      - name: 构建 Debug APK 与单测
         working-directory: apps/android
+        env:
+          API_BASE_URL_INPUT: ${{ inputs.api_base_url }}
+        run: |
+          if [ -n "$API_BASE_URL_INPUT" ]; then
+            ./gradlew :app:assembleDebug testDebugUnitTest --no-daemon "-PapiBaseUrl=$API_BASE_URL_INPUT"
+          else
+            ./gradlew :app:assembleDebug testDebugUnitTest --no-daemon
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: app-debug
