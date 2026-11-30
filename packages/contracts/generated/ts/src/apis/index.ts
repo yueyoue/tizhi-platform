@@ -9,6 +9,7 @@ export * from './CartApi';
 export * from './ClientApi';
 export * from './ComplianceApi';
 export * from './ConsentApi';
+export * from './OrdersApi';
 export * from './ReportApi';
 export * from './ScaleApi';
 export * from './SystemApi';

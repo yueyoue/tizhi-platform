@@ -2297,6 +2297,229 @@
         ]
       }
     },
+    "/v1/orders/preview": {
+      "post": {
+        "operationId": "OrderController_preview",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderPreviewDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "结算预览（items 省略则取购物车；金额服务端计算，S1）",
+        "tags": [
+          "orders"
+        ]
+      }
+    },
+    "/v1/orders": {
+      "post": {
+        "operationId": "OrderController_create",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "下单（服务端重算金额、事务扣库存、幂等键防重复下单）",
+        "tags": [
+          "orders"
+        ]
+      },
+      "get": {
+        "operationId": "OrderController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderListDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "本人订单列表（按状态过滤、分页）",
+        "tags": [
+          "orders"
+        ]
+      }
+    },
+    "/v1/orders/{id}": {
+      "get": {
+        "operationId": "OrderController_detail",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "订单详情（仅本人；他人订单 403 且写审计）",
+        "tags": [
+          "orders"
+        ]
+      }
+    },
+    "/v1/orders/{id}/cancel": {
+      "post": {
+        "operationId": "OrderController_cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "取消订单（仅待支付；取消回补库存）",
+        "tags": [
+          "orders"
+        ]
+      }
+    },
+    "/v1/orders/{id}/confirm": {
+      "post": {
+        "operationId": "OrderController_confirm",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "确认收货（仅已发货 → 已完成）",
+        "tags": [
+          "orders"
+        ]
+      }
+    },
+    "/v1/admin/orders/{id}/status": {
+      "post": {
+        "operationId": "AdminOrderController_transition",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "订单状态流转（白名单校验；非法跳转 409）",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
     "/v1/admin/products": {
       "get": {
         "operationId": "ProductController_list",
@@ -5476,6 +5699,204 @@
         "required": [
           "items",
           "summary"
+        ]
+      },
+      "OrderPreviewItemDto": {
+        "type": "object",
+        "properties": {
+          "skuId": {
+            "type": "string"
+          },
+          "productId": {
+            "type": "string"
+          },
+          "productTitle": {
+            "type": "string"
+          },
+          "spec": {
+            "type": "string"
+          },
+          "unitPriceCents": {
+            "type": "number",
+            "description": "服务端单价（分）"
+          },
+          "quantity": {
+            "type": "number"
+          },
+          "subtotalCents": {
+            "type": "number"
+          },
+          "imageKey": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "skuId",
+          "productId",
+          "productTitle",
+          "spec",
+          "unitPriceCents",
+          "quantity",
+          "subtotalCents"
+        ]
+      },
+      "OrderPreviewDto": {
+        "type": "object",
+        "properties": {
+          "seller": {
+            "type": "string",
+            "description": "单商户自营，销售方恒为平台主体"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderPreviewItemDto"
+            }
+          },
+          "totalAmountCents": {
+            "type": "number",
+            "description": "合计金额（分），服务端计算（S1）"
+          }
+        },
+        "required": [
+          "seller",
+          "items",
+          "totalAmountCents"
+        ]
+      },
+      "OrderItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "productId": {
+            "type": "string"
+          },
+          "skuId": {
+            "type": "string"
+          },
+          "productTitle": {
+            "type": "string",
+            "description": "下单时的商品标题快照"
+          },
+          "spec": {
+            "type": "string",
+            "description": "下单时的规格快照"
+          },
+          "unitPriceCents": {
+            "type": "number",
+            "description": "下单时的单价快照（分）"
+          },
+          "quantity": {
+            "type": "number"
+          },
+          "subtotalCents": {
+            "type": "number"
+          },
+          "imageKey": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "productId",
+          "skuId",
+          "productTitle",
+          "spec",
+          "unitPriceCents",
+          "quantity",
+          "subtotalCents"
+        ]
+      },
+      "OrderDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "orderNo": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending_payment",
+              "paid",
+              "shipped",
+              "completed",
+              "cancelled"
+            ]
+          },
+          "totalAmountCents": {
+            "type": "number",
+            "description": "商品金额合计（分），服务端计算（S1）"
+          },
+          "receiverName": {
+            "type": "string",
+            "description": "收货人姓名快照"
+          },
+          "receiverPhone": {
+            "type": "string",
+            "description": "收货手机号快照"
+          },
+          "receiverAddress": {
+            "type": "string",
+            "description": "收货地址快照"
+          },
+          "remark": {
+            "type": "object"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderItemDto"
+            }
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "paidAt": {
+            "type": "object"
+          },
+          "shippedAt": {
+            "type": "object"
+          },
+          "completedAt": {
+            "type": "object"
+          },
+          "cancelledAt": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "orderNo",
+          "status",
+          "totalAmountCents",
+          "receiverName",
+          "receiverPhone",
+          "receiverAddress",
+          "items",
+          "createdAt"
+        ]
+      },
+      "OrderListDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total"
         ]
       },
       "ProductImageDto": {

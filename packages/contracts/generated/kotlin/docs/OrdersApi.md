@@ -1,0 +1,269 @@
+# OrdersApi
+
+All URIs are relative to *http://localhost*
+
+| Method | HTTP request | Description |
+| ------------- | ------------- | ------------- |
+| [**orderControllerCancel**](OrdersApi.md#orderControllerCancel) | **POST** /v1/orders/{id}/cancel | 取消订单（仅待支付；取消回补库存） |
+| [**orderControllerConfirm**](OrdersApi.md#orderControllerConfirm) | **POST** /v1/orders/{id}/confirm | 确认收货（仅已发货 → 已完成） |
+| [**orderControllerCreate**](OrdersApi.md#orderControllerCreate) | **POST** /v1/orders | 下单（服务端重算金额、事务扣库存、幂等键防重复下单） |
+| [**orderControllerDetail**](OrdersApi.md#orderControllerDetail) | **GET** /v1/orders/{id} | 订单详情（仅本人；他人订单 403 且写审计） |
+| [**orderControllerList**](OrdersApi.md#orderControllerList) | **GET** /v1/orders | 本人订单列表（按状态过滤、分页） |
+| [**orderControllerPreview**](OrdersApi.md#orderControllerPreview) | **POST** /v1/orders/preview | 结算预览（items 省略则取购物车；金额服务端计算，S1） |
+
+
+<a id="orderControllerCancel"></a>
+# **orderControllerCancel**
+> OrderDto orderControllerCancel(id)
+
+取消订单（仅待支付；取消回补库存）
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = OrdersApi()
+val id : kotlin.String = id_example // kotlin.String | 
+try {
+    val result : OrderDto = apiInstance.orderControllerCancel(id)
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling OrdersApi#orderControllerCancel")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling OrdersApi#orderControllerCancel")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **id** | **kotlin.String**|  | |
+
+### Return type
+
+[**OrderDto**](OrderDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a id="orderControllerConfirm"></a>
+# **orderControllerConfirm**
+> OrderDto orderControllerConfirm(id)
+
+确认收货（仅已发货 → 已完成）
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = OrdersApi()
+val id : kotlin.String = id_example // kotlin.String | 
+try {
+    val result : OrderDto = apiInstance.orderControllerConfirm(id)
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling OrdersApi#orderControllerConfirm")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling OrdersApi#orderControllerConfirm")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **id** | **kotlin.String**|  | |
+
+### Return type
+
+[**OrderDto**](OrderDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a id="orderControllerCreate"></a>
+# **orderControllerCreate**
+> OrderDto orderControllerCreate()
+
+下单（服务端重算金额、事务扣库存、幂等键防重复下单）
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = OrdersApi()
+try {
+    val result : OrderDto = apiInstance.orderControllerCreate()
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling OrdersApi#orderControllerCreate")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling OrdersApi#orderControllerCreate")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+This endpoint does not need any parameter.
+
+### Return type
+
+[**OrderDto**](OrderDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a id="orderControllerDetail"></a>
+# **orderControllerDetail**
+> OrderDto orderControllerDetail(id)
+
+订单详情（仅本人；他人订单 403 且写审计）
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = OrdersApi()
+val id : kotlin.String = id_example // kotlin.String | 
+try {
+    val result : OrderDto = apiInstance.orderControllerDetail(id)
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling OrdersApi#orderControllerDetail")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling OrdersApi#orderControllerDetail")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **id** | **kotlin.String**|  | |
+
+### Return type
+
+[**OrderDto**](OrderDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a id="orderControllerList"></a>
+# **orderControllerList**
+> OrderListDto orderControllerList()
+
+本人订单列表（按状态过滤、分页）
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = OrdersApi()
+try {
+    val result : OrderListDto = apiInstance.orderControllerList()
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling OrdersApi#orderControllerList")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling OrdersApi#orderControllerList")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+This endpoint does not need any parameter.
+
+### Return type
+
+[**OrderListDto**](OrderListDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a id="orderControllerPreview"></a>
+# **orderControllerPreview**
+> OrderPreviewDto orderControllerPreview()
+
+结算预览（items 省略则取购物车；金额服务端计算，S1）
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = OrdersApi()
+try {
+    val result : OrderPreviewDto = apiInstance.orderControllerPreview()
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling OrdersApi#orderControllerPreview")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling OrdersApi#orderControllerPreview")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+This endpoint does not need any parameter.
+
+### Return type
+
+[**OrderPreviewDto**](OrderPreviewDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+

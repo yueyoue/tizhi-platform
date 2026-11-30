@@ -67,6 +67,12 @@ docs/LabelPhraseListDto.md
 docs/LabelUpdateResponseDto.md
 docs/LogoutResponseDto.md
 docs/MeResponseDto.md
+docs/OrderDto.md
+docs/OrderItemDto.md
+docs/OrderListDto.md
+docs/OrderPreviewDto.md
+docs/OrderPreviewItemDto.md
+docs/OrdersApi.md
 docs/ProductCategoryDto.md
 docs/ProductCategoryListDto.md
 docs/ProductDto.md
@@ -111,6 +117,7 @@ src/main/kotlin/org/openapitools/client/apis/CartApi.kt
 src/main/kotlin/org/openapitools/client/apis/ClientApi.kt
 src/main/kotlin/org/openapitools/client/apis/ComplianceApi.kt
 src/main/kotlin/org/openapitools/client/apis/ConsentApi.kt
+src/main/kotlin/org/openapitools/client/apis/OrdersApi.kt
 src/main/kotlin/org/openapitools/client/apis/ReportApi.kt
 src/main/kotlin/org/openapitools/client/apis/ScaleApi.kt
 src/main/kotlin/org/openapitools/client/apis/SystemApi.kt
@@ -189,6 +196,11 @@ src/main/kotlin/org/openapitools/client/models/LabelPhraseListDto.kt
 src/main/kotlin/org/openapitools/client/models/LabelUpdateResponseDto.kt
 src/main/kotlin/org/openapitools/client/models/LogoutResponseDto.kt
 src/main/kotlin/org/openapitools/client/models/MeResponseDto.kt
+src/main/kotlin/org/openapitools/client/models/OrderDto.kt
+src/main/kotlin/org/openapitools/client/models/OrderItemDto.kt
+src/main/kotlin/org/openapitools/client/models/OrderListDto.kt
+src/main/kotlin/org/openapitools/client/models/OrderPreviewDto.kt
+src/main/kotlin/org/openapitools/client/models/OrderPreviewItemDto.kt
 src/main/kotlin/org/openapitools/client/models/ProductCategoryDto.kt
 src/main/kotlin/org/openapitools/client/models/ProductCategoryListDto.kt
 src/main/kotlin/org/openapitools/client/models/ProductDto.kt

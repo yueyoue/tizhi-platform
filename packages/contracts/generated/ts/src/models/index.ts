@@ -2350,6 +2350,271 @@ export interface MeResponseDto {
 /**
  * 
  * @export
+ * @interface OrderDto
+ */
+export interface OrderDto {
+    /**
+     * 
+     * @type {string}
+     * @memberof OrderDto
+     */
+    id: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof OrderDto
+     */
+    orderNo: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof OrderDto
+     */
+    status: OrderDtoStatusEnum;
+    /**
+     * 商品金额合计（分），服务端计算（S1）
+     * @type {number}
+     * @memberof OrderDto
+     */
+    totalAmountCents: number;
+    /**
+     * 收货人姓名快照
+     * @type {string}
+     * @memberof OrderDto
+     */
+    receiverName: string;
+    /**
+     * 收货手机号快照
+     * @type {string}
+     * @memberof OrderDto
+     */
+    receiverPhone: string;
+    /**
+     * 收货地址快照
+     * @type {string}
+     * @memberof OrderDto
+     */
+    receiverAddress: string;
+    /**
+     * 
+     * @type {object}
+     * @memberof OrderDto
+     */
+    remark?: object;
+    /**
+     * 
+     * @type {Array<OrderItemDto>}
+     * @memberof OrderDto
+     */
+    items: Array<OrderItemDto>;
+    /**
+     * 
+     * @type {string}
+     * @memberof OrderDto
+     */
+    createdAt: string;
+    /**
+     * 
+     * @type {object}
+     * @memberof OrderDto
+     */
+    paidAt?: object;
+    /**
+     * 
+     * @type {object}
+     * @memberof OrderDto
+     */
+    shippedAt?: object;
+    /**
+     * 
+     * @type {object}
+     * @memberof OrderDto
+     */
+    completedAt?: object;
+    /**
+     * 
+     * @type {object}
+     * @memberof OrderDto
+     */
+    cancelledAt?: object;
+}
+
+
+/**
+ * @export
+ */
+export const OrderDtoStatusEnum = {
+    PendingPayment: 'pending_payment',
+    Paid: 'paid',
+    Shipped: 'shipped',
+    Completed: 'completed',
+    Cancelled: 'cancelled'
+} as const;
+export type OrderDtoStatusEnum = typeof OrderDtoStatusEnum[keyof typeof OrderDtoStatusEnum];
+
+/**
+ * 
+ * @export
+ * @interface OrderItemDto
+ */
+export interface OrderItemDto {
+    /**
+     * 
+     * @type {string}
+     * @memberof OrderItemDto
+     */
+    id: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof OrderItemDto
+     */
+    productId: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof OrderItemDto
+     */
+    skuId: string;
+    /**
+     * 下单时的商品标题快照
+     * @type {string}
+     * @memberof OrderItemDto
+     */
+    productTitle: string;
+    /**
+     * 下单时的规格快照
+     * @type {string}
+     * @memberof OrderItemDto
+     */
+    spec: string;
+    /**
+     * 下单时的单价快照（分）
+     * @type {number}
+     * @memberof OrderItemDto
+     */
+    unitPriceCents: number;
+    /**
+     * 
+     * @type {number}
+     * @memberof OrderItemDto
+     */
+    quantity: number;
+    /**
+     * 
+     * @type {number}
+     * @memberof OrderItemDto
+     */
+    subtotalCents: number;
+    /**
+     * 
+     * @type {object}
+     * @memberof OrderItemDto
+     */
+    imageKey?: object;
+}
+/**
+ * 
+ * @export
+ * @interface OrderListDto
+ */
+export interface OrderListDto {
+    /**
+     * 
+     * @type {Array<OrderDto>}
+     * @memberof OrderListDto
+     */
+    items: Array<OrderDto>;
+    /**
+     * 
+     * @type {number}
+     * @memberof OrderListDto
+     */
+    total: number;
+}
+/**
+ * 
+ * @export
+ * @interface OrderPreviewDto
+ */
+export interface OrderPreviewDto {
+    /**
+     * 单商户自营，销售方恒为平台主体
+     * @type {string}
+     * @memberof OrderPreviewDto
+     */
+    seller: string;
+    /**
+     * 
+     * @type {Array<OrderPreviewItemDto>}
+     * @memberof OrderPreviewDto
+     */
+    items: Array<OrderPreviewItemDto>;
+    /**
+     * 合计金额（分），服务端计算（S1）
+     * @type {number}
+     * @memberof OrderPreviewDto
+     */
+    totalAmountCents: number;
+}
+/**
+ * 
+ * @export
+ * @interface OrderPreviewItemDto
+ */
+export interface OrderPreviewItemDto {
+    /**
+     * 
+     * @type {string}
+     * @memberof OrderPreviewItemDto
+     */
+    skuId: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof OrderPreviewItemDto
+     */
+    productId: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof OrderPreviewItemDto
+     */
+    productTitle: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof OrderPreviewItemDto
+     */
+    spec: string;
+    /**
+     * 服务端单价（分）
+     * @type {number}
+     * @memberof OrderPreviewItemDto
+     */
+    unitPriceCents: number;
+    /**
+     * 
+     * @type {number}
+     * @memberof OrderPreviewItemDto
+     */
+    quantity: number;
+    /**
+     * 
+     * @type {number}
+     * @memberof OrderPreviewItemDto
+     */
+    subtotalCents: number;
+    /**
+     * 
+     * @type {object}
+     * @memberof OrderPreviewItemDto
+     */
+    imageKey?: object;
+}
+/**
+ * 
+ * @export
  * @interface ProductCategoryDto
  */
 export interface ProductCategoryDto {

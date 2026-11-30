@@ -40,6 +40,7 @@ import org.openapitools.client.models.ComplianceStatsDto
 import org.openapitools.client.models.LabelGroupsDto
 import org.openapitools.client.models.LabelPhraseListDto
 import org.openapitools.client.models.LabelUpdateResponseDto
+import org.openapitools.client.models.OrderDto
 import org.openapitools.client.models.ProductCategoryDto
 import org.openapitools.client.models.ProductCategoryListDto
 import org.openapitools.client.models.ProductDto
@@ -2100,6 +2101,77 @@ class AdminApi(basePath: kotlin.String = defaultBasePath, client: Call.Factory =
         return RequestConfig(
             method = RequestMethod.GET,
             path = "/v1/admin/users",
+            query = localVariableQuery,
+            headers = localVariableHeaders,
+            requiresAuthentication = false,
+            body = localVariableBody
+        )
+    }
+
+    /**
+     * 订单状态流转（白名单校验；非法跳转 409）
+     * 
+     * @param id 
+     * @return OrderDto
+     * @throws IllegalStateException If the request is not correctly configured
+     * @throws IOException Rethrows the OkHttp execute method exception
+     * @throws UnsupportedOperationException If the API returns an informational or redirection response
+     * @throws ClientException If the API returns a client error response
+     * @throws ServerException If the API returns a server error response
+     */
+    @Suppress("UNCHECKED_CAST")
+    @Throws(IllegalStateException::class, IOException::class, UnsupportedOperationException::class, ClientException::class, ServerException::class)
+    fun adminOrderControllerTransition(id: kotlin.String) : OrderDto {
+        val localVarResponse = adminOrderControllerTransitionWithHttpInfo(id = id)
+
+        return when (localVarResponse.responseType) {
+            ResponseType.Success -> (localVarResponse as Success<*>).data as OrderDto
+            ResponseType.Informational -> throw UnsupportedOperationException("Client does not support Informational responses.")
+            ResponseType.Redirection -> throw UnsupportedOperationException("Client does not support Redirection responses.")
+            ResponseType.ClientError -> {
+                val localVarError = localVarResponse as ClientError<*>
+                throw ClientException("Client error : ${localVarError.statusCode} ${localVarError.message.orEmpty()}", localVarError.statusCode, localVarResponse)
+            }
+            ResponseType.ServerError -> {
+                val localVarError = localVarResponse as ServerError<*>
+                throw ServerException("Server error : ${localVarError.statusCode} ${localVarError.message.orEmpty()} ${localVarError.body}", localVarError.statusCode, localVarResponse)
+            }
+        }
+    }
+
+    /**
+     * 订单状态流转（白名单校验；非法跳转 409）
+     * 
+     * @param id 
+     * @return ApiResponse<OrderDto?>
+     * @throws IllegalStateException If the request is not correctly configured
+     * @throws IOException Rethrows the OkHttp execute method exception
+     */
+    @Suppress("UNCHECKED_CAST")
+    @Throws(IllegalStateException::class, IOException::class)
+    fun adminOrderControllerTransitionWithHttpInfo(id: kotlin.String) : ApiResponse<OrderDto?> {
+        val localVariableConfig = adminOrderControllerTransitionRequestConfig(id = id)
+
+        return request<Unit, OrderDto>(
+            localVariableConfig
+        )
+    }
+
+    /**
+     * To obtain the request config of the operation adminOrderControllerTransition
+     *
+     * @param id 
+     * @return RequestConfig
+     */
+    fun adminOrderControllerTransitionRequestConfig(id: kotlin.String) : RequestConfig<Unit> {
+        val localVariableBody = null
+        val localVariableQuery: MultiValueMap = mutableMapOf()
+        val localVariableHeaders: MutableMap<String, String> = mutableMapOf()
+        localVariableHeaders["Accept"] = "application/json"
+
+        return RequestConfig(
+            method = RequestMethod.POST,
+            path = "/v1/admin/orders/{id}/status".replace("{"+"id"+"}", encodeURIComponent(id.toString())),
             query = localVariableQuery,
             headers = localVariableHeaders,
             requiresAuthentication = false,

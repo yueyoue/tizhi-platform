@@ -78,6 +78,7 @@ All URIs are relative to *http://localhost*
 | *AdminApi* | [**adminControllerUpdateAdviceEntry**](docs/AdminApi.md#admincontrollerupdateadviceentry) | **PUT** /v1/admin/advice/entries/{id} | 修改建议条目（仅 draft 版本；写审计含前后值） |
 | *AdminApi* | [**adminControllerUpdateScaleLabel**](docs/AdminApi.md#admincontrollerupdatescalelabel) | **PUT** /v1/admin/scale/questions/{seq}/label | 更新单题标签映射（部位/短语限定枚举，写审计含前后值） |
 | *AdminApi* | [**adminControllerUsers**](docs/AdminApi.md#admincontrollerusers) | **GET** /v1/admin/users | 用户列表（手机号服务端脱敏，不含健康内容） |
+| *AdminApi* | [**adminOrderControllerTransition**](docs/AdminApi.md#adminordercontrollertransition) | **POST** /v1/admin/orders/{id}/status | 订单状态流转（白名单校验；非法跳转 409） |
 | *AdminApi* | [**catalogControllerCreateCategory**](docs/AdminApi.md#catalogcontrollercreatecategory) | **POST** /v1/admin/product-categories | 新建分类（名称写入过合规引擎，S5） |
 | *AdminApi* | [**catalogControllerCreateTag**](docs/AdminApi.md#catalogcontrollercreatetag) | **POST** /v1/admin/product-tags | 新建标签（7 类客观属性；名称命中功效词即拒，S5） |
 | *AdminApi* | [**catalogControllerListCategories**](docs/AdminApi.md#catalogcontrollerlistcategories) | **GET** /v1/admin/product-categories | 分类列表（扁平返回，含 parentId，由前端组树） |
@@ -123,6 +124,12 @@ All URIs are relative to *http://localhost*
 | *ConsentApi* | [**consentControllerGrant**](docs/ConsentApi.md#consentcontrollergrant) | **POST** /v1/consents/grant | 授予同意（健康数据必须单独提交，不得与其他协议打包） |
 | *ConsentApi* | [**consentControllerRevoke**](docs/ConsentApi.md#consentcontrollerrevoke) | **POST** /v1/consents/revoke | 撤回同意（只置撤回时间，历史留痕不删除） |
 | *ConsentApi* | [**consentControllerStatus**](docs/ConsentApi.md#consentcontrollerstatus) | **GET** /v1/consents/status | 当前用户各协议的同意状态 |
+| *OrdersApi* | [**orderControllerCancel**](docs/OrdersApi.md#ordercontrollercancel) | **POST** /v1/orders/{id}/cancel | 取消订单（仅待支付；取消回补库存） |
+| *OrdersApi* | [**orderControllerConfirm**](docs/OrdersApi.md#ordercontrollerconfirm) | **POST** /v1/orders/{id}/confirm | 确认收货（仅已发货 → 已完成） |
+| *OrdersApi* | [**orderControllerCreate**](docs/OrdersApi.md#ordercontrollercreate) | **POST** /v1/orders | 下单（服务端重算金额、事务扣库存、幂等键防重复下单） |
+| *OrdersApi* | [**orderControllerDetail**](docs/OrdersApi.md#ordercontrollerdetail) | **GET** /v1/orders/{id} | 订单详情（仅本人；他人订单 403 且写审计） |
+| *OrdersApi* | [**orderControllerList**](docs/OrdersApi.md#ordercontrollerlist) | **GET** /v1/orders | 本人订单列表（按状态过滤、分页） |
+| *OrdersApi* | [**orderControllerPreview**](docs/OrdersApi.md#ordercontrollerpreview) | **POST** /v1/orders/preview | 结算预览（items 省略则取购物车；金额服务端计算，S1） |
 | *ReportApi* | [**reportControllerCreate**](docs/ReportApi.md#reportcontrollercreate) | **POST** /v1/assessments/{id}/report | 渲染并落报告快照（会话须已提交；同模板重复请求幂等） |
 | *ReportApi* | [**reportControllerDetail**](docs/ReportApi.md#reportcontrollerdetail) | **GET** /v1/reports/{snapshotId} | 单条报告快照（本人；历史快照只读） |
 | *ReportApi* | [**reportControllerLatest**](docs/ReportApi.md#reportcontrollerlatest) | **GET** /v1/assessments/{id}/report | 会话最新报告（默认 JSON；format=html 直接给 WebView） |
@@ -195,6 +202,11 @@ All URIs are relative to *http://localhost*
  - [org.openapitools.client.models.LabelUpdateResponseDto](docs/LabelUpdateResponseDto.md)
  - [org.openapitools.client.models.LogoutResponseDto](docs/LogoutResponseDto.md)
  - [org.openapitools.client.models.MeResponseDto](docs/MeResponseDto.md)
+ - [org.openapitools.client.models.OrderDto](docs/OrderDto.md)
+ - [org.openapitools.client.models.OrderItemDto](docs/OrderItemDto.md)
+ - [org.openapitools.client.models.OrderListDto](docs/OrderListDto.md)
+ - [org.openapitools.client.models.OrderPreviewDto](docs/OrderPreviewDto.md)
+ - [org.openapitools.client.models.OrderPreviewItemDto](docs/OrderPreviewItemDto.md)
  - [org.openapitools.client.models.ProductCategoryDto](docs/ProductCategoryDto.md)
  - [org.openapitools.client.models.ProductCategoryListDto](docs/ProductCategoryListDto.md)
  - [org.openapitools.client.models.ProductDto](docs/ProductDto.md)
