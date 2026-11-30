@@ -54,50 +54,24 @@ fun OrderDetailScreen(
     var busy by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
-    suspend fun loadLogistics(loaded: Order) {
-        if (loaded.status != "shipped" && loaded.status != "completed") {
-            logisticsHint = if (loaded.status == "paid") "商家还未发货" else null
-            return
-        }
-        runCatching { logisticsApi.logistics(loaded.id) }
-            .onSuccess { view ->
-                logistics = view
-                logisticsHint = null
-            }
-            .onFailure { failure ->
-                logisticsHint = if (failure is ApiException && failure.status == 404) {
-                    "暂无物流信息"
-                } else {
-                    failure.message ?: "物流加载失败"
-                }
-            }
-    }
-
     suspend fun loadOrder() {
         error = null
         runCatching { orderApi.order(orderId) }
             .onSuccess { loaded ->
                 order = loaded
-                loadLogistics(loaded)
+                val fetched = fetchLogistics(logisticsApi, loaded)
+                logistics = fetched.first
+                logisticsHint = fetched.second
             }
             .onFailure { failure -> error = failure.message ?: "订单加载失败" }
     }
 
-    suspend fun cancelOrder() {
+    suspend fun mutate(operation: suspend () -> Order, failureText: String) {
         busy = true
         error = null
-        runCatching { orderApi.cancel(orderId) }
+        runCatching { operation() }
             .onSuccess { loaded -> order = loaded }
-            .onFailure { failure -> error = failure.message ?: "取消失败" }
-        busy = false
-    }
-
-    suspend fun confirmOrder() {
-        busy = true
-        error = null
-        runCatching { orderApi.confirm(orderId) }
-            .onSuccess { loaded -> order = loaded }
-            .onFailure { failure -> error = failure.message ?: "确认收货失败" }
+            .onFailure { failure -> error = failure.message ?: failureText }
         busy = false
     }
 
@@ -131,8 +105,8 @@ fun OrderDetailScreen(
                 logisticsHint = logisticsHint,
                 busy = busy,
                 onPay = { scope.launch { payNow() } },
-                onCancel = { scope.launch { cancelOrder() } },
-                onConfirm = { scope.launch { confirmOrder() } },
+                onCancel = { scope.launch { mutate({ orderApi.cancel(orderId) }, "取消失败") } },
+                onConfirm = { scope.launch { mutate({ orderApi.confirm(orderId) }, "确认收货失败") } },
             )
         }
 
@@ -255,4 +229,22 @@ private fun LogisticsBlock(shipment: Shipment?, events: List<LogisticsEvent>, hi
             }
         }
     }
+}
+
+/** 拉物流：未发货/未完成不请求（404 也不当错误），返回「数据或提示」二元组 */
+private suspend fun fetchLogistics(api: LogisticsApi, order: Order): Pair<Logistics?, String?> {
+    if (order.status != "shipped" && order.status != "completed") {
+        return null to if (order.status == "paid") "商家还未发货" else null
+    }
+    return runCatching { api.logistics(order.id) }.fold(
+        onSuccess = { view -> view to null },
+        onFailure = { failure ->
+            val hint = if (failure is ApiException && failure.status == 404) {
+                "暂无物流信息"
+            } else {
+                failure.message ?: "物流加载失败"
+            }
+            null to hint
+        },
+    )
 }
