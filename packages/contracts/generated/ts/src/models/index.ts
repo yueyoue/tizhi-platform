@@ -2220,6 +2220,74 @@ export interface MeResponseDto {
 /**
  * 
  * @export
+ * @interface ProductCategoryDto
+ */
+export interface ProductCategoryDto {
+    /**
+     * 
+     * @type {string}
+     * @memberof ProductCategoryDto
+     */
+    id: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof ProductCategoryDto
+     */
+    code: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof ProductCategoryDto
+     */
+    name: string;
+    /**
+     * 
+     * @type {object}
+     * @memberof ProductCategoryDto
+     */
+    parentId?: object;
+    /**
+     * 
+     * @type {number}
+     * @memberof ProductCategoryDto
+     */
+    sortOrder: number;
+    /**
+     * 
+     * @type {boolean}
+     * @memberof ProductCategoryDto
+     */
+    enabled: boolean;
+    /**
+     * 
+     * @type {string}
+     * @memberof ProductCategoryDto
+     */
+    createdAt: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof ProductCategoryDto
+     */
+    updatedAt: string;
+}
+/**
+ * 
+ * @export
+ * @interface ProductCategoryListDto
+ */
+export interface ProductCategoryListDto {
+    /**
+     * 
+     * @type {Array<ProductCategoryDto>}
+     * @memberof ProductCategoryListDto
+     */
+    items: Array<ProductCategoryDto>;
+}
+/**
+ * 
+ * @export
  * @interface ProductDto
  */
 export interface ProductDto {
@@ -2271,6 +2339,24 @@ export interface ProductDto {
      * @memberof ProductDto
      */
     attributes: { [key: string]: string; };
+    /**
+     * 归属分类 id（T3.2）
+     * @type {object}
+     * @memberof ProductDto
+     */
+    categoryId?: object;
+    /**
+     * 归属分类名称（展示用）
+     * @type {object}
+     * @memberof ProductDto
+     */
+    categoryName?: object;
+    /**
+     * 客观属性标签（T3.2）
+     * @type {Array<ProductTagRefDto>}
+     * @memberof ProductDto
+     */
+    tags: Array<ProductTagRefDto>;
     /**
      * 
      * @type {Array<SkuDto>}
@@ -2371,6 +2457,143 @@ export interface ProductListDto {
      */
     total: number;
 }
+/**
+ * 
+ * @export
+ * @interface ProductTagDto
+ */
+export interface ProductTagDto {
+    /**
+     * 
+     * @type {string}
+     * @memberof ProductTagDto
+     */
+    id: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof ProductTagDto
+     */
+    code: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof ProductTagDto
+     */
+    name: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof ProductTagDto
+     */
+    type: ProductTagDtoTypeEnum;
+    /**
+     * 
+     * @type {number}
+     * @memberof ProductTagDto
+     */
+    sortOrder: number;
+    /**
+     * 
+     * @type {boolean}
+     * @memberof ProductTagDto
+     */
+    enabled: boolean;
+    /**
+     * 
+     * @type {string}
+     * @memberof ProductTagDto
+     */
+    createdAt: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof ProductTagDto
+     */
+    updatedAt: string;
+}
+
+
+/**
+ * @export
+ */
+export const ProductTagDtoTypeEnum = {
+    Category: 'category',
+    Ingredient: 'ingredient',
+    Spec: 'spec',
+    Process: 'process',
+    Taste: 'taste',
+    Scene: 'scene',
+    Age: 'age'
+} as const;
+export type ProductTagDtoTypeEnum = typeof ProductTagDtoTypeEnum[keyof typeof ProductTagDtoTypeEnum];
+
+/**
+ * 
+ * @export
+ * @interface ProductTagListDto
+ */
+export interface ProductTagListDto {
+    /**
+     * 
+     * @type {Array<ProductTagDto>}
+     * @memberof ProductTagListDto
+     */
+    items: Array<ProductTagDto>;
+    /**
+     * 
+     * @type {number}
+     * @memberof ProductTagListDto
+     */
+    total: number;
+}
+/**
+ * 
+ * @export
+ * @interface ProductTagRefDto
+ */
+export interface ProductTagRefDto {
+    /**
+     * 
+     * @type {string}
+     * @memberof ProductTagRefDto
+     */
+    id: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof ProductTagRefDto
+     */
+    code: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof ProductTagRefDto
+     */
+    name: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof ProductTagRefDto
+     */
+    type: ProductTagRefDtoTypeEnum;
+}
+
+
+/**
+ * @export
+ */
+export const ProductTagRefDtoTypeEnum = {
+    Category: 'category',
+    Ingredient: 'ingredient',
+    Spec: 'spec',
+    Process: 'process',
+    Taste: 'taste',
+    Scene: 'scene',
+    Age: 'age'
+} as const;
+export type ProductTagRefDtoTypeEnum = typeof ProductTagRefDtoTypeEnum[keyof typeof ProductTagRefDtoTypeEnum];
+
 /**
  * 
  * @export

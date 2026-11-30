@@ -16,6 +16,7 @@
 package org.openapitools.client.models
 
 import org.openapitools.client.models.ProductImageDto
+import org.openapitools.client.models.ProductTagRefDto
 import org.openapitools.client.models.SkuDto
 
 import com.squareup.moshi.Json
@@ -31,10 +32,13 @@ import com.squareup.moshi.JsonClass
  * @param status 
  * @param images 
  * @param attributes 
+ * @param tags 客观属性标签（T3.2）
  * @param skus 
  * @param createdAt 
  * @param updatedAt 
  * @param sellingPoint 
+ * @param categoryId 归属分类 id（T3.2）
+ * @param categoryName 归属分类名称（展示用）
  */
 
 
@@ -61,6 +65,10 @@ data class ProductDto (
     @Json(name = "attributes")
     val attributes: kotlin.collections.Map<kotlin.String, kotlin.String>,
 
+    /* 客观属性标签（T3.2） */
+    @Json(name = "tags")
+    val tags: kotlin.collections.List<ProductTagRefDto>,
+
     @Json(name = "skus")
     val skus: kotlin.collections.List<SkuDto>,
 
@@ -71,7 +79,15 @@ data class ProductDto (
     val updatedAt: kotlin.String,
 
     @Json(name = "sellingPoint")
-    val sellingPoint: kotlin.Any? = null
+    val sellingPoint: kotlin.Any? = null,
+
+    /* 归属分类 id（T3.2） */
+    @Json(name = "categoryId")
+    val categoryId: kotlin.Any? = null,
+
+    /* 归属分类名称（展示用） */
+    @Json(name = "categoryName")
+    val categoryName: kotlin.Any? = null
 
 ) {
 

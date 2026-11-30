@@ -150,7 +150,7 @@ describe('分类与客观属性标签（T3.2 验收）', () => {
       .send({ code: `${TAG_PREFIX}-BAD`, name: '祛湿', type: 'ingredient' })
       .expect(400);
     expect(String(blocked.body.message)).toContain('祛湿');
-    expect(String(blocked.body.message)).toContain('C3');
+    expect(String(blocked.body.message)).toContain('脏腑功能/养生功效');
 
     const hit = await prisma.complianceHitLog.findFirst({
       where: { scene: 'product_tag', textDigest: complianceTextDigest('祛湿') },
