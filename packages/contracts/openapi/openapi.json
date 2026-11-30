@@ -1902,6 +1902,250 @@
         ]
       }
     },
+    "/v1/admin/product-categories": {
+      "get": {
+        "operationId": "CatalogController_listCategories",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductCategoryListDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "分类列表（扁平返回，含 parentId，由前端组树）",
+        "tags": [
+          "admin"
+        ]
+      },
+      "post": {
+        "operationId": "CatalogController_createCategory",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductCategoryDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "新建分类（名称写入过合规引擎，S5）",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/product-categories/{id}": {
+      "put": {
+        "operationId": "CatalogController_updateCategory",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductCategoryDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "更新分类（改名重新过合规；不允许挂到自己的子分类下）",
+        "tags": [
+          "admin"
+        ]
+      },
+      "delete": {
+        "operationId": "CatalogController_removeCategory",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductCategoryDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "删除分类（有子分类或商品占用时报 409）",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/product-tags": {
+      "get": {
+        "operationId": "CatalogController_listTags",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductTagListDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "标签库列表（按类型/关键字过滤）",
+        "tags": [
+          "admin"
+        ]
+      },
+      "post": {
+        "operationId": "CatalogController_createTag",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductTagDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "新建标签（7 类客观属性；名称命中功效词即拒，S5）",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/product-tags/{id}": {
+      "put": {
+        "operationId": "CatalogController_updateTag",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductTagDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "更新标签（改名重新过合规）",
+        "tags": [
+          "admin"
+        ]
+      },
+      "delete": {
+        "operationId": "CatalogController_removeTag",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductTagDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "删除标签（已挂在商品上时报 409）",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
     "/v1/admin/products": {
       "get": {
         "operationId": "ProductController_list",
@@ -2253,6 +2497,42 @@
           }
         ],
         "summary": "删除商品图片（key 走 query；对象存储尽力清理）",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/products/{id}/taxonomy": {
+      "put": {
+        "operationId": "ProductController_setTaxonomy",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "设置商品分类与客观属性标签（T3.2；标签整体替换）",
         "tags": [
           "admin"
         ]
@@ -4827,6 +5107,124 @@
           "byScene"
         ]
       },
+      "ProductCategoryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "parentId": {
+            "type": "object"
+          },
+          "sortOrder": {
+            "type": "number"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "sortOrder",
+          "enabled",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "ProductCategoryListDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductCategoryDto"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "ProductTagDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "category",
+              "ingredient",
+              "spec",
+              "process",
+              "taste",
+              "scene",
+              "age"
+            ]
+          },
+          "sortOrder": {
+            "type": "number"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "type",
+          "sortOrder",
+          "enabled",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "ProductTagListDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductTagDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ]
+      },
       "ProductImageDto": {
         "type": "object",
         "properties": {
@@ -4842,6 +5240,38 @@
         "required": [
           "key",
           "url"
+        ]
+      },
+      "ProductTagRefDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "category",
+              "ingredient",
+              "spec",
+              "process",
+              "taste",
+              "scene",
+              "age"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "type"
         ]
       },
       "SkuDto": {
@@ -4916,6 +5346,21 @@
               "type": "string"
             }
           },
+          "categoryId": {
+            "type": "object",
+            "description": "归属分类 id（T3.2）"
+          },
+          "categoryName": {
+            "type": "object",
+            "description": "归属分类名称（展示用）"
+          },
+          "tags": {
+            "description": "客观属性标签（T3.2）",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductTagRefDto"
+            }
+          },
           "skus": {
             "type": "array",
             "items": {
@@ -4937,6 +5382,7 @@
           "status",
           "images",
           "attributes",
+          "tags",
           "skus",
           "createdAt",
           "updatedAt"

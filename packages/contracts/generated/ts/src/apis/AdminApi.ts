@@ -36,9 +36,13 @@ import type {
   LabelGroupsDto,
   LabelPhraseListDto,
   LabelUpdateResponseDto,
+  ProductCategoryDto,
+  ProductCategoryListDto,
   ProductDto,
   ProductImageUploadResultDto,
   ProductListDto,
+  ProductTagDto,
+  ProductTagListDto,
   ReportTemplateDto,
   ReportTemplateListDto,
   RoleAssignmentResponseDto,
@@ -102,6 +106,22 @@ export interface AdminControllerUpdateScaleLabelRequest {
     seq: string;
 }
 
+export interface CatalogControllerRemoveCategoryRequest {
+    id: string;
+}
+
+export interface CatalogControllerRemoveTagRequest {
+    id: string;
+}
+
+export interface CatalogControllerUpdateCategoryRequest {
+    id: string;
+}
+
+export interface CatalogControllerUpdateTagRequest {
+    id: string;
+}
+
 export interface ProductControllerAddImageRequest {
     id: string;
 }
@@ -126,6 +146,10 @@ export interface ProductControllerRemoveImageRequest {
 export interface ProductControllerRemoveSkuRequest {
     id: string;
     skuId: string;
+}
+
+export interface ProductControllerSetTaxonomyRequest {
+    id: string;
 }
 
 export interface ProductControllerUpdateRequest {
@@ -1029,6 +1053,242 @@ export class AdminApi extends runtime.BaseAPI {
     }
 
     /**
+     * 新建分类（名称写入过合规引擎，S5）
+     */
+    async catalogControllerCreateCategoryRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ProductCategoryDto>> {
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/admin/product-categories`,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 新建分类（名称写入过合规引擎，S5）
+     */
+    async catalogControllerCreateCategory(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ProductCategoryDto> {
+        const response = await this.catalogControllerCreateCategoryRaw(initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * 新建标签（7 类客观属性；名称命中功效词即拒，S5）
+     */
+    async catalogControllerCreateTagRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ProductTagDto>> {
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/admin/product-tags`,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 新建标签（7 类客观属性；名称命中功效词即拒，S5）
+     */
+    async catalogControllerCreateTag(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ProductTagDto> {
+        const response = await this.catalogControllerCreateTagRaw(initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * 分类列表（扁平返回，含 parentId，由前端组树）
+     */
+    async catalogControllerListCategoriesRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ProductCategoryListDto>> {
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/admin/product-categories`,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 分类列表（扁平返回，含 parentId，由前端组树）
+     */
+    async catalogControllerListCategories(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ProductCategoryListDto> {
+        const response = await this.catalogControllerListCategoriesRaw(initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * 标签库列表（按类型/关键字过滤）
+     */
+    async catalogControllerListTagsRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ProductTagListDto>> {
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/admin/product-tags`,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 标签库列表（按类型/关键字过滤）
+     */
+    async catalogControllerListTags(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ProductTagListDto> {
+        const response = await this.catalogControllerListTagsRaw(initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * 删除分类（有子分类或商品占用时报 409）
+     */
+    async catalogControllerRemoveCategoryRaw(requestParameters: CatalogControllerRemoveCategoryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ProductCategoryDto>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling catalogControllerRemoveCategory().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/admin/product-categories/{id}`.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id']))),
+            method: 'DELETE',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 删除分类（有子分类或商品占用时报 409）
+     */
+    async catalogControllerRemoveCategory(requestParameters: CatalogControllerRemoveCategoryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ProductCategoryDto> {
+        const response = await this.catalogControllerRemoveCategoryRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * 删除标签（已挂在商品上时报 409）
+     */
+    async catalogControllerRemoveTagRaw(requestParameters: CatalogControllerRemoveTagRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ProductTagDto>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling catalogControllerRemoveTag().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/admin/product-tags/{id}`.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id']))),
+            method: 'DELETE',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 删除标签（已挂在商品上时报 409）
+     */
+    async catalogControllerRemoveTag(requestParameters: CatalogControllerRemoveTagRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ProductTagDto> {
+        const response = await this.catalogControllerRemoveTagRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * 更新分类（改名重新过合规；不允许挂到自己的子分类下）
+     */
+    async catalogControllerUpdateCategoryRaw(requestParameters: CatalogControllerUpdateCategoryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ProductCategoryDto>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling catalogControllerUpdateCategory().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/admin/product-categories/{id}`.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id']))),
+            method: 'PUT',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 更新分类（改名重新过合规；不允许挂到自己的子分类下）
+     */
+    async catalogControllerUpdateCategory(requestParameters: CatalogControllerUpdateCategoryRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ProductCategoryDto> {
+        const response = await this.catalogControllerUpdateCategoryRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * 更新标签（改名重新过合规）
+     */
+    async catalogControllerUpdateTagRaw(requestParameters: CatalogControllerUpdateTagRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ProductTagDto>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling catalogControllerUpdateTag().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/admin/product-tags/{id}`.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id']))),
+            method: 'PUT',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 更新标签（改名重新过合规）
+     */
+    async catalogControllerUpdateTag(requestParameters: CatalogControllerUpdateTagRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ProductTagDto> {
+        const response = await this.catalogControllerUpdateTagRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
      * 命中日志（按场景/规则/业务对象过滤，只读、不存原文）
      */
     async complianceAdminControllerHitsRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ComplianceHitLogListDto>> {
@@ -1371,6 +1631,39 @@ export class AdminApi extends runtime.BaseAPI {
      */
     async productControllerRemoveSku(requestParameters: ProductControllerRemoveSkuRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ProductDto> {
         const response = await this.productControllerRemoveSkuRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * 设置商品分类与客观属性标签（T3.2；标签整体替换）
+     */
+    async productControllerSetTaxonomyRaw(requestParameters: ProductControllerSetTaxonomyRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ProductDto>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling productControllerSetTaxonomy().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/admin/products/{id}/taxonomy`.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id']))),
+            method: 'PUT',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 设置商品分类与客观属性标签（T3.2；标签整体替换）
+     */
+    async productControllerSetTaxonomy(requestParameters: ProductControllerSetTaxonomyRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ProductDto> {
+        const response = await this.productControllerSetTaxonomyRaw(requestParameters, initOverrides);
         return await response.value();
     }
 

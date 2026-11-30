@@ -78,6 +78,14 @@ All URIs are relative to *http://localhost*
 | *AdminApi* | [**adminControllerUpdateAdviceEntry**](docs/AdminApi.md#admincontrollerupdateadviceentry) | **PUT** /v1/admin/advice/entries/{id} | 修改建议条目（仅 draft 版本；写审计含前后值） |
 | *AdminApi* | [**adminControllerUpdateScaleLabel**](docs/AdminApi.md#admincontrollerupdatescalelabel) | **PUT** /v1/admin/scale/questions/{seq}/label | 更新单题标签映射（部位/短语限定枚举，写审计含前后值） |
 | *AdminApi* | [**adminControllerUsers**](docs/AdminApi.md#admincontrollerusers) | **GET** /v1/admin/users | 用户列表（手机号服务端脱敏，不含健康内容） |
+| *AdminApi* | [**catalogControllerCreateCategory**](docs/AdminApi.md#catalogcontrollercreatecategory) | **POST** /v1/admin/product-categories | 新建分类（名称写入过合规引擎，S5） |
+| *AdminApi* | [**catalogControllerCreateTag**](docs/AdminApi.md#catalogcontrollercreatetag) | **POST** /v1/admin/product-tags | 新建标签（7 类客观属性；名称命中功效词即拒，S5） |
+| *AdminApi* | [**catalogControllerListCategories**](docs/AdminApi.md#catalogcontrollerlistcategories) | **GET** /v1/admin/product-categories | 分类列表（扁平返回，含 parentId，由前端组树） |
+| *AdminApi* | [**catalogControllerListTags**](docs/AdminApi.md#catalogcontrollerlisttags) | **GET** /v1/admin/product-tags | 标签库列表（按类型/关键字过滤） |
+| *AdminApi* | [**catalogControllerRemoveCategory**](docs/AdminApi.md#catalogcontrollerremovecategory) | **DELETE** /v1/admin/product-categories/{id} | 删除分类（有子分类或商品占用时报 409） |
+| *AdminApi* | [**catalogControllerRemoveTag**](docs/AdminApi.md#catalogcontrollerremovetag) | **DELETE** /v1/admin/product-tags/{id} | 删除标签（已挂在商品上时报 409） |
+| *AdminApi* | [**catalogControllerUpdateCategory**](docs/AdminApi.md#catalogcontrollerupdatecategory) | **PUT** /v1/admin/product-categories/{id} | 更新分类（改名重新过合规；不允许挂到自己的子分类下） |
+| *AdminApi* | [**catalogControllerUpdateTag**](docs/AdminApi.md#catalogcontrollerupdatetag) | **PUT** /v1/admin/product-tags/{id} | 更新标签（改名重新过合规） |
 | *AdminApi* | [**complianceAdminControllerHits**](docs/AdminApi.md#complianceadmincontrollerhits) | **GET** /v1/admin/compliance/hits | 命中日志（按场景/规则/业务对象过滤，只读、不存原文） |
 | *AdminApi* | [**complianceAdminControllerRules**](docs/AdminApi.md#complianceadmincontrollerrules) | **GET** /v1/admin/compliance/rules | 合规规则目录（规则 ID / 适用场景 / 规则集版本与指纹，只读） |
 | *AdminApi* | [**complianceAdminControllerStats**](docs/AdminApi.md#complianceadmincontrollerstats) | **GET** /v1/admin/compliance/stats | 拦截统计（窗口内按规则/按场景的命中数） |
@@ -89,6 +97,7 @@ All URIs are relative to *http://localhost*
 | *AdminApi* | [**productControllerRemove**](docs/AdminApi.md#productcontrollerremove) | **DELETE** /v1/admin/products/{id} | 删除商品（在售商品需先下架；级联删除 SKU，尽力清理图片） |
 | *AdminApi* | [**productControllerRemoveImage**](docs/AdminApi.md#productcontrollerremoveimage) | **DELETE** /v1/admin/products/{id}/images | 删除商品图片（key 走 query；对象存储尽力清理） |
 | *AdminApi* | [**productControllerRemoveSku**](docs/AdminApi.md#productcontrollerremovesku) | **DELETE** /v1/admin/products/{id}/skus/{skuId} | 删除 SKU |
+| *AdminApi* | [**productControllerSetTaxonomy**](docs/AdminApi.md#productcontrollersettaxonomy) | **PUT** /v1/admin/products/{id}/taxonomy | 设置商品分类与客观属性标签（T3.2；标签整体替换） |
 | *AdminApi* | [**productControllerUpdate**](docs/AdminApi.md#productcontrollerupdate) | **PUT** /v1/admin/products/{id} | 更新商品（上架需至少一个启用 SKU；文案过合规引擎） |
 | *AdminApi* | [**productControllerUpdateSku**](docs/AdminApi.md#productcontrollerupdatesku) | **PUT** /v1/admin/products/{id}/skus/{skuId} | 更新 SKU（价格为整数分，服务端唯一写入口，S1） |
 | *AdviceApi* | [**adviceControllerCurrent**](docs/AdviceApi.md#advicecontrollercurrent) | **GET** /v1/advice/current | 当前建议库（四分区固定顺序） |
@@ -178,10 +187,15 @@ All URIs are relative to *http://localhost*
  - [org.openapitools.client.models.LabelUpdateResponseDto](docs/LabelUpdateResponseDto.md)
  - [org.openapitools.client.models.LogoutResponseDto](docs/LogoutResponseDto.md)
  - [org.openapitools.client.models.MeResponseDto](docs/MeResponseDto.md)
+ - [org.openapitools.client.models.ProductCategoryDto](docs/ProductCategoryDto.md)
+ - [org.openapitools.client.models.ProductCategoryListDto](docs/ProductCategoryListDto.md)
  - [org.openapitools.client.models.ProductDto](docs/ProductDto.md)
  - [org.openapitools.client.models.ProductImageDto](docs/ProductImageDto.md)
  - [org.openapitools.client.models.ProductImageUploadResultDto](docs/ProductImageUploadResultDto.md)
  - [org.openapitools.client.models.ProductListDto](docs/ProductListDto.md)
+ - [org.openapitools.client.models.ProductTagDto](docs/ProductTagDto.md)
+ - [org.openapitools.client.models.ProductTagListDto](docs/ProductTagListDto.md)
+ - [org.openapitools.client.models.ProductTagRefDto](docs/ProductTagRefDto.md)
  - [org.openapitools.client.models.ReportListDto](docs/ReportListDto.md)
  - [org.openapitools.client.models.ReportSnapshotDetailDto](docs/ReportSnapshotDetailDto.md)
  - [org.openapitools.client.models.ReportSnapshotDto](docs/ReportSnapshotDto.md)

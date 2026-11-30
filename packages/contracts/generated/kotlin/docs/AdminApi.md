@@ -33,6 +33,14 @@ All URIs are relative to *http://localhost*
 | [**adminControllerUpdateAdviceEntry**](AdminApi.md#adminControllerUpdateAdviceEntry) | **PUT** /v1/admin/advice/entries/{id} | 修改建议条目（仅 draft 版本；写审计含前后值） |
 | [**adminControllerUpdateScaleLabel**](AdminApi.md#adminControllerUpdateScaleLabel) | **PUT** /v1/admin/scale/questions/{seq}/label | 更新单题标签映射（部位/短语限定枚举，写审计含前后值） |
 | [**adminControllerUsers**](AdminApi.md#adminControllerUsers) | **GET** /v1/admin/users | 用户列表（手机号服务端脱敏，不含健康内容） |
+| [**catalogControllerCreateCategory**](AdminApi.md#catalogControllerCreateCategory) | **POST** /v1/admin/product-categories | 新建分类（名称写入过合规引擎，S5） |
+| [**catalogControllerCreateTag**](AdminApi.md#catalogControllerCreateTag) | **POST** /v1/admin/product-tags | 新建标签（7 类客观属性；名称命中功效词即拒，S5） |
+| [**catalogControllerListCategories**](AdminApi.md#catalogControllerListCategories) | **GET** /v1/admin/product-categories | 分类列表（扁平返回，含 parentId，由前端组树） |
+| [**catalogControllerListTags**](AdminApi.md#catalogControllerListTags) | **GET** /v1/admin/product-tags | 标签库列表（按类型/关键字过滤） |
+| [**catalogControllerRemoveCategory**](AdminApi.md#catalogControllerRemoveCategory) | **DELETE** /v1/admin/product-categories/{id} | 删除分类（有子分类或商品占用时报 409） |
+| [**catalogControllerRemoveTag**](AdminApi.md#catalogControllerRemoveTag) | **DELETE** /v1/admin/product-tags/{id} | 删除标签（已挂在商品上时报 409） |
+| [**catalogControllerUpdateCategory**](AdminApi.md#catalogControllerUpdateCategory) | **PUT** /v1/admin/product-categories/{id} | 更新分类（改名重新过合规；不允许挂到自己的子分类下） |
+| [**catalogControllerUpdateTag**](AdminApi.md#catalogControllerUpdateTag) | **PUT** /v1/admin/product-tags/{id} | 更新标签（改名重新过合规） |
 | [**complianceAdminControllerHits**](AdminApi.md#complianceAdminControllerHits) | **GET** /v1/admin/compliance/hits | 命中日志（按场景/规则/业务对象过滤，只读、不存原文） |
 | [**complianceAdminControllerRules**](AdminApi.md#complianceAdminControllerRules) | **GET** /v1/admin/compliance/rules | 合规规则目录（规则 ID / 适用场景 / 规则集版本与指纹，只读） |
 | [**complianceAdminControllerStats**](AdminApi.md#complianceAdminControllerStats) | **GET** /v1/admin/compliance/stats | 拦截统计（窗口内按规则/按场景的命中数） |
@@ -44,6 +52,7 @@ All URIs are relative to *http://localhost*
 | [**productControllerRemove**](AdminApi.md#productControllerRemove) | **DELETE** /v1/admin/products/{id} | 删除商品（在售商品需先下架；级联删除 SKU，尽力清理图片） |
 | [**productControllerRemoveImage**](AdminApi.md#productControllerRemoveImage) | **DELETE** /v1/admin/products/{id}/images | 删除商品图片（key 走 query；对象存储尽力清理） |
 | [**productControllerRemoveSku**](AdminApi.md#productControllerRemoveSku) | **DELETE** /v1/admin/products/{id}/skus/{skuId} | 删除 SKU |
+| [**productControllerSetTaxonomy**](AdminApi.md#productControllerSetTaxonomy) | **PUT** /v1/admin/products/{id}/taxonomy | 设置商品分类与客观属性标签（T3.2；标签整体替换） |
 | [**productControllerUpdate**](AdminApi.md#productControllerUpdate) | **PUT** /v1/admin/products/{id} | 更新商品（上架需至少一个启用 SKU；文案过合规引擎） |
 | [**productControllerUpdateSku**](AdminApi.md#productControllerUpdateSku) | **PUT** /v1/admin/products/{id}/skus/{skuId} | 更新 SKU（价格为整数分，服务端唯一写入口，S1） |
 
@@ -1282,6 +1291,346 @@ No authorization required
  - **Content-Type**: Not defined
  - **Accept**: application/json
 
+<a id="catalogControllerCreateCategory"></a>
+# **catalogControllerCreateCategory**
+> ProductCategoryDto catalogControllerCreateCategory()
+
+新建分类（名称写入过合规引擎，S5）
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = AdminApi()
+try {
+    val result : ProductCategoryDto = apiInstance.catalogControllerCreateCategory()
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling AdminApi#catalogControllerCreateCategory")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling AdminApi#catalogControllerCreateCategory")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+This endpoint does not need any parameter.
+
+### Return type
+
+[**ProductCategoryDto**](ProductCategoryDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a id="catalogControllerCreateTag"></a>
+# **catalogControllerCreateTag**
+> ProductTagDto catalogControllerCreateTag()
+
+新建标签（7 类客观属性；名称命中功效词即拒，S5）
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = AdminApi()
+try {
+    val result : ProductTagDto = apiInstance.catalogControllerCreateTag()
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling AdminApi#catalogControllerCreateTag")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling AdminApi#catalogControllerCreateTag")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+This endpoint does not need any parameter.
+
+### Return type
+
+[**ProductTagDto**](ProductTagDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a id="catalogControllerListCategories"></a>
+# **catalogControllerListCategories**
+> ProductCategoryListDto catalogControllerListCategories()
+
+分类列表（扁平返回，含 parentId，由前端组树）
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = AdminApi()
+try {
+    val result : ProductCategoryListDto = apiInstance.catalogControllerListCategories()
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling AdminApi#catalogControllerListCategories")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling AdminApi#catalogControllerListCategories")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+This endpoint does not need any parameter.
+
+### Return type
+
+[**ProductCategoryListDto**](ProductCategoryListDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a id="catalogControllerListTags"></a>
+# **catalogControllerListTags**
+> ProductTagListDto catalogControllerListTags()
+
+标签库列表（按类型/关键字过滤）
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = AdminApi()
+try {
+    val result : ProductTagListDto = apiInstance.catalogControllerListTags()
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling AdminApi#catalogControllerListTags")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling AdminApi#catalogControllerListTags")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+This endpoint does not need any parameter.
+
+### Return type
+
+[**ProductTagListDto**](ProductTagListDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a id="catalogControllerRemoveCategory"></a>
+# **catalogControllerRemoveCategory**
+> ProductCategoryDto catalogControllerRemoveCategory(id)
+
+删除分类（有子分类或商品占用时报 409）
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = AdminApi()
+val id : kotlin.String = id_example // kotlin.String | 
+try {
+    val result : ProductCategoryDto = apiInstance.catalogControllerRemoveCategory(id)
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling AdminApi#catalogControllerRemoveCategory")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling AdminApi#catalogControllerRemoveCategory")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **id** | **kotlin.String**|  | |
+
+### Return type
+
+[**ProductCategoryDto**](ProductCategoryDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a id="catalogControllerRemoveTag"></a>
+# **catalogControllerRemoveTag**
+> ProductTagDto catalogControllerRemoveTag(id)
+
+删除标签（已挂在商品上时报 409）
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = AdminApi()
+val id : kotlin.String = id_example // kotlin.String | 
+try {
+    val result : ProductTagDto = apiInstance.catalogControllerRemoveTag(id)
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling AdminApi#catalogControllerRemoveTag")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling AdminApi#catalogControllerRemoveTag")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **id** | **kotlin.String**|  | |
+
+### Return type
+
+[**ProductTagDto**](ProductTagDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a id="catalogControllerUpdateCategory"></a>
+# **catalogControllerUpdateCategory**
+> ProductCategoryDto catalogControllerUpdateCategory(id)
+
+更新分类（改名重新过合规；不允许挂到自己的子分类下）
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = AdminApi()
+val id : kotlin.String = id_example // kotlin.String | 
+try {
+    val result : ProductCategoryDto = apiInstance.catalogControllerUpdateCategory(id)
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling AdminApi#catalogControllerUpdateCategory")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling AdminApi#catalogControllerUpdateCategory")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **id** | **kotlin.String**|  | |
+
+### Return type
+
+[**ProductCategoryDto**](ProductCategoryDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a id="catalogControllerUpdateTag"></a>
+# **catalogControllerUpdateTag**
+> ProductTagDto catalogControllerUpdateTag(id)
+
+更新标签（改名重新过合规）
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = AdminApi()
+val id : kotlin.String = id_example // kotlin.String | 
+try {
+    val result : ProductTagDto = apiInstance.catalogControllerUpdateTag(id)
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling AdminApi#catalogControllerUpdateTag")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling AdminApi#catalogControllerUpdateTag")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **id** | **kotlin.String**|  | |
+
+### Return type
+
+[**ProductTagDto**](ProductTagDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
 <a id="complianceAdminControllerHits"></a>
 # **complianceAdminControllerHits**
 > ComplianceHitLogListDto complianceAdminControllerHits()
@@ -1741,6 +2090,50 @@ try {
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
 | **skuId** | **kotlin.String**|  | |
+
+### Return type
+
+[**ProductDto**](ProductDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a id="productControllerSetTaxonomy"></a>
+# **productControllerSetTaxonomy**
+> ProductDto productControllerSetTaxonomy(id)
+
+设置商品分类与客观属性标签（T3.2；标签整体替换）
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = AdminApi()
+val id : kotlin.String = id_example // kotlin.String | 
+try {
+    val result : ProductDto = apiInstance.productControllerSetTaxonomy(id)
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling AdminApi#productControllerSetTaxonomy")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling AdminApi#productControllerSetTaxonomy")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **id** | **kotlin.String**|  | |
 
 ### Return type
 

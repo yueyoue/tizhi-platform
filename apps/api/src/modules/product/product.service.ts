@@ -8,6 +8,7 @@ import {
 import { Prisma } from '@prisma/client';
 
 import { PrismaService } from '../../common/prisma.service';
+import { productTaxonomySchema } from '../catalog/dto/catalog.dto';
 import { ComplianceService } from '../compliance/compliance.service';
 import {
   PRODUCT_ATTRIBUTE_KEYS,
@@ -27,7 +28,9 @@ import {
   validateImageUpload,
 } from './storage.service';
 
-type ProductWithSkus = Prisma.ProductGetPayload<{ include: { skus: true } }>;
+type ProductWithRelations = Prisma.ProductGetPayload<{
+  include: { skus: true; category: true; tagLinks: { include: { tag: true } } };
+}>;
 
 export interface ActorInfo {
   actorId: string | null;
@@ -50,7 +53,7 @@ export class ProductService {
     @Inject(OBJECT_STORAGE) private readonly storage: ObjectStorage,
   ) {}
 
-  async list(query: unknown): Promise<{ items: ProductWithSkus[]; total: number }> {
+  async list(query: unknown): Promise<{ items: ProductWithRelations[]; total: number }> {
     const parsed = parseProductBody(productListQuerySchema, query);
     const where: Prisma.ProductWhereInput = {
       ...(parsed.status ? { status: parsed.status } : {}),
@@ -69,17 +72,25 @@ export class ProductService {
         orderBy: { createdAt: 'desc' },
         take: parsed.limit,
         skip: parsed.offset,
-        include: { skus: { orderBy: { createdAt: 'asc' } } },
+        include: {
+          skus: { orderBy: { createdAt: 'asc' } },
+          category: true,
+          tagLinks: { include: { tag: true } },
+        },
       }),
       this.prisma.product.count({ where }),
     ]);
     return { items, total };
   }
 
-  async get(id: string): Promise<ProductWithSkus> {
+  async get(id: string): Promise<ProductWithRelations> {
     const product = await this.prisma.product.findUnique({
       where: { id },
-      include: { skus: { orderBy: { createdAt: 'asc' } } },
+      include: {
+        skus: { orderBy: { createdAt: 'asc' } },
+        category: true,
+        tagLinks: { include: { tag: true } },
+      },
     });
     if (!product) {
       throw new NotFoundException('商品不存在');
@@ -87,7 +98,7 @@ export class ProductService {
     return product;
   }
 
-  async create(body: unknown, actor: ActorInfo): Promise<ProductWithSkus> {
+  async create(body: unknown, actor: ActorInfo): Promise<ProductWithRelations> {
     const parsed = parseProductBody(productCreateSchema, body);
     await this.checkCompliance(
       parsed.title,
@@ -109,11 +120,15 @@ export class ProductService {
         detail: parsed.detail,
         attributes: parsed.attributes,
       },
-      include: { skus: true },
+      include: {
+        skus: true,
+        category: true,
+        tagLinks: { include: { tag: true } },
+      },
     });
   }
 
-  async update(id: string, body: unknown, actor: ActorInfo): Promise<ProductWithSkus> {
+  async update(id: string, body: unknown, actor: ActorInfo): Promise<ProductWithRelations> {
     const parsed = parseProductBody(productUpdateSchema, body);
     const before = await this.get(id);
 
@@ -139,18 +154,26 @@ export class ProductService {
         ...(parsed.status !== undefined ? { status: parsed.status } : {}),
         ...(parsed.attributes !== undefined ? { attributes: parsed.attributes } : {}),
       },
-      include: { skus: { orderBy: { createdAt: 'asc' } } },
+      include: {
+        skus: { orderBy: { createdAt: 'asc' } },
+        category: true,
+        tagLinks: { include: { tag: true } },
+      },
     });
   }
 
-  async remove(id: string): Promise<ProductWithSkus> {
+  async remove(id: string): Promise<ProductWithRelations> {
     const before = await this.get(id);
     if (before.status === 'on_sale') {
       throw new ConflictException('在售商品需先下架再删除');
     }
     const deleted = await this.prisma.product.delete({
       where: { id },
-      include: { skus: true },
+      include: {
+        skus: true,
+        category: true,
+        tagLinks: { include: { tag: true } },
+      },
     });
     // 尽力清理对象存储（失败不影响主流程；key 留存可人工清理）
     for (const key of deleted.imageKeys) {
@@ -159,7 +182,56 @@ export class ProductService {
     return deleted;
   }
 
-  async createSku(productId: string, body: unknown): Promise<ProductWithSkus> {
+  /**
+   * 商品挂分类与标签（T3.2）：分类传 null 表示取消，标签整体替换（先清后建，事务内完成）。
+   * 标签名称的合规在标签库写入时已校验，这里只校验存在性与去重。
+   */
+  async setTaxonomy(productId: string, body: unknown): Promise<ProductWithRelations> {
+    const parsed = parseProductBody(productTaxonomySchema, body);
+    await this.get(productId);
+
+    if (parsed.categoryId) {
+      const category = await this.prisma.productCategory.findUnique({
+        where: { id: parsed.categoryId },
+      });
+      if (!category) {
+        throw new BadRequestException('分类不存在');
+      }
+    }
+
+    const tagIds = parsed.tagIds === undefined ? null : [...new Set(parsed.tagIds)];
+    if (tagIds && tagIds.length > 0) {
+      const found = await this.prisma.productTag.findMany({
+        where: { id: { in: tagIds } },
+        select: { id: true },
+      });
+      if (found.length !== tagIds.length) {
+        const missing = tagIds.filter((id) => !found.some((row) => row.id === id));
+        throw new BadRequestException(`标签不存在：${missing.join('、')}`);
+      }
+    }
+
+    await this.prisma.$transaction(async (tx) => {
+      if (parsed.categoryId !== undefined) {
+        await tx.product.update({
+          where: { id: productId },
+          data: { categoryId: parsed.categoryId },
+        });
+      }
+      if (tagIds) {
+        await tx.productTagLink.deleteMany({ where: { productId } });
+        if (tagIds.length > 0) {
+          await tx.productTagLink.createMany({
+            data: tagIds.map((tagId) => ({ productId, tagId })),
+            skipDuplicates: true,
+          });
+        }
+      }
+    });
+    return this.get(productId);
+  }
+
+  async createSku(productId: string, body: unknown): Promise<ProductWithRelations> {
     await this.get(productId);
     const parsed = parseProductBody(skuCreateSchema, body);
     await this.checkText(parsed.spec, 'product_tag', 'spec', productId);
@@ -180,7 +252,7 @@ export class ProductService {
     return this.get(productId);
   }
 
-  async updateSku(productId: string, skuId: string, body: unknown): Promise<ProductWithSkus> {
+  async updateSku(productId: string, skuId: string, body: unknown): Promise<ProductWithRelations> {
     await this.get(productId);
     const sku = await this.prisma.productSku.findFirst({ where: { id: skuId, productId } });
     if (!sku) {
@@ -207,7 +279,7 @@ export class ProductService {
     return this.get(productId);
   }
 
-  async removeSku(productId: string, skuId: string): Promise<ProductWithSkus> {
+  async removeSku(productId: string, skuId: string): Promise<ProductWithRelations> {
     await this.get(productId);
     const sku = await this.prisma.productSku.findFirst({ where: { id: skuId, productId } });
     if (!sku) {
@@ -217,7 +289,7 @@ export class ProductService {
     return this.get(productId);
   }
 
-  async addImage(productId: string, body: unknown): Promise<ProductWithSkus> {
+  async addImage(productId: string, body: unknown): Promise<ProductWithRelations> {
     const product = await this.get(productId);
     const parsed = parseProductBody(productImageUploadSchema, body);
 
@@ -241,7 +313,7 @@ export class ProductService {
     return this.get(productId);
   }
 
-  async removeImage(productId: string, key: string): Promise<ProductWithSkus> {
+  async removeImage(productId: string, key: string): Promise<ProductWithRelations> {
     const product = await this.get(productId);
     if (!product.imageKeys.includes(key)) {
       throw new NotFoundException('图片不存在');

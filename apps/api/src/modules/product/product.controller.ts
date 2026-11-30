@@ -29,6 +29,9 @@ type ProductView = {
   status: string;
   attributes: unknown;
   imageKeys: string[];
+  categoryId: string | null;
+  category: { name: string } | null;
+  tagLinks: { tag: { id: string; code: string; name: string; type: string } }[];
   skus: {
     id: string;
     spec: string;
@@ -216,6 +219,23 @@ export class ProductController {
     return this.toDto(updated);
   }
 
+  @Put(':id/taxonomy')
+  @RequirePermission('product', 'write')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: '设置商品分类与客观属性标签（T3.2；标签整体替换）' })
+  @ApiOkResponse({ type: ProductDto })
+  async setTaxonomy(
+    @AuthUser() user: { userId: string },
+    @Param('id') id: string,
+    @Body() body: unknown,
+    @Req() req: AdminRequest,
+  ): Promise<ProductDto> {
+    const before = await this.products.get(id);
+    const updated = await this.products.setTaxonomy(id, body ?? {});
+    await this.record(req, user.userId, 'product.taxonomy.update', id, before, updated);
+    return this.toDto(updated);
+  }
+
   private async record(
     req: AdminRequest,
     actorId: string,
@@ -251,6 +271,14 @@ export class ProductController {
       status: product.status,
       images: await this.products.signedImages(product.imageKeys),
       attributes: (product.attributes as Record<string, string>) ?? {},
+      categoryId: product.categoryId,
+      categoryName: product.category?.name ?? null,
+      tags: product.tagLinks.map((link) => ({
+        id: link.tag.id,
+        code: link.tag.code,
+        name: link.tag.name,
+        type: link.tag.type,
+      })),
       skus: product.skus.map((sku): SkuDto => ({
         id: sku.id,
         spec: sku.spec,
