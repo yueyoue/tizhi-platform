@@ -3,68 +3,248 @@ package com.tizhi.app
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.tizhi.core.design.TizhiTheme
+import com.tizhi.core.network.AccessTokenProvider
+import com.tizhi.core.network.ApiHttp
+import com.tizhi.core.network.AuthApi
+import com.tizhi.core.network.HttpAuthApi
+import com.tizhi.core.network.HttpStorefrontApi
+import com.tizhi.core.network.StorefrontApi
 import com.tizhi.feature.advice.AdviceScreen
 import com.tizhi.feature.advice.FoodListScreen
 import com.tizhi.feature.assessment.AssessmentScreen
 import com.tizhi.feature.result.ResultScreen
+import com.tizhi.feature.store.ProductDetailScreen
+import com.tizhi.feature.store.StoreListScreen
+import kotlinx.coroutines.launch
+
+/** 演示账号（服务端 `DEMO_LOGIN_ENABLED=true` 时才可用） */
+const val DEMO_PHONE = "13900000000"
+
+private val TOP_LEVEL_ROUTES = listOf("store", "assessment", "mine")
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val session = SessionStore(this)
+        val http = ApiHttp(
+            baseUrl = BuildConfig.API_BASE_URL,
+            tokenProvider = AccessTokenProvider { session.accessToken() },
+        )
+        val authApi = HttpAuthApi(http)
+        val storefrontApi = HttpStorefrontApi(http)
         setContent {
             TizhiTheme {
                 Surface(modifier = Modifier.fillMaxSize()) {
-                    TizhiNavHost()
+                    DemoRoot(session = session, authApi = authApi, storefrontApi = storefrontApi)
                 }
             }
         }
     }
 }
 
+private sealed interface SessionState {
+    data object Loading : SessionState
+
+    data object Ready : SessionState
+
+    data class Failed(val message: String) : SessionState
+}
+
+/**
+ * 演示登录门禁（D3，按 D2 决策：不做短信 UI，进入即用演示账号）。
+ *
+ * 本地已有令牌则直接进页面；没有则调 `POST /v1/auth/demo-login` 换取令牌并落盘。
+ * 失败时给出可读原因与重试，不静默进入「看起来能用但没有身份」的状态。
+ */
 @Composable
-fun TizhiNavHost() {
-    val navController = rememberNavController()
-    NavHost(navController = navController, startDestination = "assessment") {
-        composable("assessment") {
-            AssessmentScreen(
-                onSubmitted = { sessionId -> navController.navigate("result/$sessionId") },
-            )
-        }
-        composable(
-            route = "result/{sessionId}",
-            arguments = listOf(navArgument("sessionId") { type = NavType.StringType }),
-        ) { entry ->
-            ResultScreen(
-                baseUrl = BuildConfig.API_BASE_URL,
-                sessionId = entry.arguments?.getString("sessionId").orEmpty(),
-                onOpenAdvice = { navController.navigate("advice") },
-            )
-        }
-        composable("advice") {
-            AdviceScreen(onOpenFoods = { navController.navigate("advice/foods") })
-        }
-        composable("advice/foods") { FoodListScreen() }
-        composable("mine") { MinePlaceholderScreen() }
+private fun DemoRoot(session: SessionStore, authApi: AuthApi, storefrontApi: StorefrontApi) {
+    var state by remember { mutableStateOf<SessionState>(SessionState.Loading) }
+    val scope = rememberCoroutineScope()
+
+    suspend fun login() {
+        state = SessionState.Loading
+        runCatching { authApi.demoLogin(DEMO_PHONE, session.deviceId()) }
+            .onSuccess { tokens ->
+                session.save(tokens)
+                state = SessionState.Ready
+            }
+            .onFailure { failure ->
+                state = SessionState.Failed(failure.message ?: "演示登录失败")
+            }
+    }
+
+    LaunchedEffect(Unit) {
+        if (session.accessToken().isNullOrBlank()) login() else state = SessionState.Ready
+    }
+
+    when (val current = state) {
+        is SessionState.Loading -> Text(
+            text = "正在进入演示账号…",
+            modifier = Modifier.padding(16.dp),
+            style = MaterialTheme.typography.bodyMedium,
+        )
+
+        is SessionState.Failed -> LoginFailure(
+            message = current.message,
+            onRetry = { scope.launch { login() } },
+        )
+
+        is SessionState.Ready -> TizhiNavHost(
+            storefrontApi = storefrontApi,
+            accessToken = session.accessToken(),
+        )
     }
 }
 
 @Composable
-fun MinePlaceholderScreen() {
-    Column(modifier = Modifier.padding(16.dp)) {
-        Text(text = "我的（占位）")
+private fun LoginFailure(message: String, onRetry: () -> Unit) {
+    Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
+        Text(
+            text = "演示登录失败",
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.error,
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        Text(text = message, style = MaterialTheme.typography.bodyMedium)
+        Spacer(modifier = Modifier.height(8.dp))
+        Text(
+            text = "请确认服务端已设置 DEMO_LOGIN_ENABLED=true，且设备可访问 ${BuildConfig.API_BASE_URL}",
+            style = MaterialTheme.typography.bodySmall,
+        )
+        Spacer(modifier = Modifier.height(16.dp))
+        Button(onClick = onRetry) { Text(text = "重试") }
+    }
+}
+
+@Composable
+fun TizhiNavHost(storefrontApi: StorefrontApi, accessToken: String?) {
+    val navController = rememberNavController()
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    val route = backStackEntry?.destination?.route
+    val showTabs = route != null && route in TOP_LEVEL_ROUTES
+
+    Scaffold(
+        bottomBar = {
+            if (showTabs) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
+                    horizontalArrangement = Arrangement.SpaceEvenly,
+                ) {
+                    TOP_LEVEL_ROUTES.forEach { target ->
+                        TextButton(
+                            onClick = {
+                                navController.navigate(target) {
+                                    popUpTo(navController.graph.startDestinationId) { saveState = true }
+                                    launchSingleTop = true
+                                    restoreState = true
+                                }
+                            },
+                        ) {
+                            Text(
+                                text = tabLabel(target),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = if (route == target) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                },
+                            )
+                        }
+                    }
+                }
+            }
+        },
+    ) { padding ->
+        NavHost(
+            navController = navController,
+            startDestination = "store",
+            modifier = Modifier.padding(padding),
+        ) {
+            composable("store") {
+                StoreListScreen(
+                    api = storefrontApi,
+                    onOpenProduct = { productId -> navController.navigate("store/$productId") },
+                )
+            }
+            composable(
+                route = "store/{productId}",
+                arguments = listOf(navArgument("productId") { type = NavType.StringType }),
+            ) { entry ->
+                ProductDetailScreen(
+                    api = storefrontApi,
+                    productId = entry.arguments?.getString("productId").orEmpty(),
+                    onBack = { navController.popBackStack() },
+                )
+            }
+            composable("assessment") {
+                AssessmentScreen(
+                    onSubmitted = { sessionId -> navController.navigate("result/$sessionId") },
+                )
+            }
+            composable(
+                route = "result/{sessionId}",
+                arguments = listOf(navArgument("sessionId") { type = NavType.StringType }),
+            ) { entry ->
+                ResultScreen(
+                    baseUrl = BuildConfig.API_BASE_URL,
+                    sessionId = entry.arguments?.getString("sessionId").orEmpty(),
+                    token = accessToken,
+                    onOpenAdvice = { navController.navigate("advice") },
+                )
+            }
+            composable("advice") {
+                AdviceScreen(onOpenFoods = { navController.navigate("advice/foods") })
+            }
+            composable("advice/foods") { FoodListScreen() }
+            composable("mine") { MineScreen() }
+        }
+    }
+}
+
+private fun tabLabel(route: String): String = when (route) {
+    "store" -> "商城"
+    "assessment" -> "评测"
+    else -> "我的"
+}
+
+@Composable
+fun MineScreen() {
+    Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
+        Text(text = "我的", style = MaterialTheme.typography.headlineSmall)
+        Text(text = "演示账号 $DEMO_PHONE", style = MaterialTheme.typography.bodyMedium)
+        Text(
+            text = "订单、物流、售后、地址簿在 D5 接入",
+            style = MaterialTheme.typography.bodySmall,
+        )
     }
 }
