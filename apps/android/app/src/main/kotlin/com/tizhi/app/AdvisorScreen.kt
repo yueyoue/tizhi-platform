@@ -77,7 +77,12 @@ fun AdvisorScreen(onFinished: () -> Unit, onBackHome: () -> Unit) {
 
     Column(modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         when (phase) {
-            AdvisorPhase.INTRO -> AdvisorIntro(onStart = { index = 0; phase = AdvisorPhase.QUIZ })
+            AdvisorPhase.INTRO -> AdvisorIntro(
+                onStart = {
+                    index = 0
+                    phase = AdvisorPhase.QUIZ
+                },
+            )
 
             AdvisorPhase.QUIZ -> AdvisorQuiz(
                 index = index,
