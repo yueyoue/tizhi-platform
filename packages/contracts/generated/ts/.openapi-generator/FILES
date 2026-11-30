@@ -12,6 +12,7 @@ src/apis/ClientApi.ts
 src/apis/ComplianceApi.ts
 src/apis/ConsentApi.ts
 src/apis/OrdersApi.ts
+src/apis/PaymentsApi.ts
 src/apis/ReportApi.ts
 src/apis/ScaleApi.ts
 src/apis/SystemApi.ts

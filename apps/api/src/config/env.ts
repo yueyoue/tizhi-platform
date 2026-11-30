@@ -41,6 +41,12 @@ const baseEnvSchema = z.object({
   S3_BUCKET: z.string().min(1).default('tizhi-media'),
   S3_ACCESS_KEY: z.string().min(1).default('minioadmin'),
   S3_SECRET_KEY: z.string().min(1).default('minioadmin'),
+  // 支付（T3.5）：默认 mock（CI 与无商户号环境）；真实联调切 wechat 并注入商户号密钥（S8）
+  PAYMENT_PROVIDER: z.enum(['mock', 'wechat']).default('mock'),
+  WECHAT_APPID: z.string().min(1).optional(),
+  WECHAT_MCHID: z.string().min(1).optional(),
+  WECHAT_API_V3_KEY: z.string().min(1).optional(),
+  WECHAT_CERT_PEM: z.string().min(1).optional(),
 });
 
 export const envSchema = baseEnvSchema.superRefine((env, ctx) => {
@@ -50,6 +56,25 @@ export const envSchema = baseEnvSchema.superRefine((env, ctx) => {
       path: ['LLM_PROVIDER'],
       message:
         '生产环境禁止使用 mock 模型提供方（LLM_PROVIDER=openai-compatible 并配置 LLM_BASE_URL/LLM_API_KEY）',
+    });
+  }
+  if (env.NODE_ENV === 'production' && env.PAYMENT_PROVIDER === 'mock') {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['PAYMENT_PROVIDER'],
+      message:
+        '生产环境禁止使用 mock 支付通道（PAYMENT_PROVIDER=wechat 并配置 WECHAT_APPID/WECHAT_MCHID/WECHAT_API_V3_KEY）',
+    });
+  }
+  if (
+    env.PAYMENT_PROVIDER === 'wechat' &&
+    (!env.WECHAT_APPID || !env.WECHAT_MCHID || !env.WECHAT_API_V3_KEY)
+  ) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['WECHAT_MCHID'],
+      message:
+        '选择 wechat 支付需配置 WECHAT_APPID / WECHAT_MCHID / WECHAT_API_V3_KEY（WECHAT_CERT_PEM 联调时补）',
     });
   }
   if (

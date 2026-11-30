@@ -130,6 +130,9 @@ All URIs are relative to *http://localhost*
 | *OrdersApi* | [**orderControllerDetail**](docs/OrdersApi.md#ordercontrollerdetail) | **GET** /v1/orders/{id} | 订单详情（仅本人；他人订单 403 且写审计） |
 | *OrdersApi* | [**orderControllerList**](docs/OrdersApi.md#ordercontrollerlist) | **GET** /v1/orders | 本人订单列表（按状态过滤、分页） |
 | *OrdersApi* | [**orderControllerPreview**](docs/OrdersApi.md#ordercontrollerpreview) | **POST** /v1/orders/preview | 结算预览（items 省略则取购物车；金额服务端计算，S1） |
+| *PaymentsApi* | [**paymentControllerCreate**](docs/PaymentsApi.md#paymentcontrollercreate) | **POST** /v1/payments | 发起支付（同一订单 pending 支付单幂等返回；JSAPI 必须带 openId） |
+| *PaymentsApi* | [**paymentControllerDetail**](docs/PaymentsApi.md#paymentcontrollerdetail) | **GET** /v1/payments/{id} | 支付单详情（仅本人；他人支付单 403 且写审计） |
+| *PaymentsApi* | [**paymentControllerMockResult**](docs/PaymentsApi.md#paymentcontrollermockresult) | **POST** /v1/payments/{id}/mock-result | Mock 支付结果注入（仅 mock 通道）：success 推进订单已支付，fail 保留待支付 |
 | *ReportApi* | [**reportControllerCreate**](docs/ReportApi.md#reportcontrollercreate) | **POST** /v1/assessments/{id}/report | 渲染并落报告快照（会话须已提交；同模板重复请求幂等） |
 | *ReportApi* | [**reportControllerDetail**](docs/ReportApi.md#reportcontrollerdetail) | **GET** /v1/reports/{snapshotId} | 单条报告快照（本人；历史快照只读） |
 | *ReportApi* | [**reportControllerLatest**](docs/ReportApi.md#reportcontrollerlatest) | **GET** /v1/assessments/{id}/report | 会话最新报告（默认 JSON；format=html 直接给 WebView） |
@@ -207,6 +210,7 @@ All URIs are relative to *http://localhost*
  - [org.openapitools.client.models.OrderListDto](docs/OrderListDto.md)
  - [org.openapitools.client.models.OrderPreviewDto](docs/OrderPreviewDto.md)
  - [org.openapitools.client.models.OrderPreviewItemDto](docs/OrderPreviewItemDto.md)
+ - [org.openapitools.client.models.PaymentDto](docs/PaymentDto.md)
  - [org.openapitools.client.models.ProductCategoryDto](docs/ProductCategoryDto.md)
  - [org.openapitools.client.models.ProductCategoryListDto](docs/ProductCategoryListDto.md)
  - [org.openapitools.client.models.ProductDto](docs/ProductDto.md)

@@ -798,3 +798,52 @@ model OrderItem {
   @@index([orderId])
   @@map("order_items")
 }
+
+/// 支付渠道（T3.5）：一期只做微信 APP 支付 + Mock；alipay 作为需求中的扩展位保留
+enum PaymentChannel {
+  wechat
+  alipay
+  mock
+}
+
+/// 支付类型（T3.5，DEV_PROGRESS 修复分支 §2）：APP 应用支付 / JSAPI 微信内支付（必须带 openId）
+enum PaymentTradeType {
+  APP
+  JSAPI
+}
+
+/// 支付单状态（T3.5）：待支付 → 成功 / 失败（失败后可重新发起新支付单）；closed 留给超时关单
+enum PaymentStatus {
+  pending
+  succeeded
+  failed
+  closed
+}
+
+/// 支付单（T3.5）：金额取自订单（S1）；同一订单允许多次尝试，成功一次即推进订单已支付
+model Payment {
+  id              String           @id @default(cuid())
+  /// 对外支付单号（唯一）
+  paymentNo       String           @unique @map("payment_no")
+  orderId         String           @map("order_id")
+  userId          String           @map("user_id")
+  channel         PaymentChannel
+  tradeType       PaymentTradeType @default(APP) @map("trade_type")
+  /// JSAPI 支付必填（用户 openid），仅用于调起支付
+  openId          String?          @map("open_id")
+  amountCents     Int              @map("amount_cents")
+  status          PaymentStatus    @default(pending)
+  /// 第三方交易号（Mock 为 MOCK-<paymentNo>）
+  providerTradeNo String?          @map("provider_trade_no")
+  /// 调起支付参数（Mock 为 prepayId 占位；真实通道为签名参数）
+  payParams       Json?            @map("pay_params")
+  failReason      String?          @map("fail_reason")
+  createdAt       DateTime         @default(now()) @map("created_at")
+  updatedAt       DateTime         @updatedAt @map("updated_at")
+  paidAt          DateTime?        @map("paid_at")
+  closedAt        DateTime?        @map("closed_at")
+
+  @@index([orderId, status])
+  @@index([userId, createdAt])
+  @@map("payments")
+}

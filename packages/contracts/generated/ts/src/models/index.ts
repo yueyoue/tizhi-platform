@@ -2615,6 +2615,129 @@ export interface OrderPreviewItemDto {
 /**
  * 
  * @export
+ * @interface PaymentDto
+ */
+export interface PaymentDto {
+    /**
+     * 
+     * @type {string}
+     * @memberof PaymentDto
+     */
+    id: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof PaymentDto
+     */
+    paymentNo: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof PaymentDto
+     */
+    orderId: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof PaymentDto
+     */
+    orderNo: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof PaymentDto
+     */
+    channel: PaymentDtoChannelEnum;
+    /**
+     * 
+     * @type {string}
+     * @memberof PaymentDto
+     */
+    tradeType: PaymentDtoTradeTypeEnum;
+    /**
+     * 金额（分）：取自订单，客户端不可指定（S1）
+     * @type {number}
+     * @memberof PaymentDto
+     */
+    amountCents: number;
+    /**
+     * 
+     * @type {string}
+     * @memberof PaymentDto
+     */
+    status: PaymentDtoStatusEnum;
+    /**
+     * 第三方交易号（Mock 为 MOCK-<paymentNo>）
+     * @type {object}
+     * @memberof PaymentDto
+     */
+    providerTradeNo?: object;
+    /**
+     * 调起支付参数（Mock 为占位参数）
+     * @type {object}
+     * @memberof PaymentDto
+     */
+    payParams?: object;
+    /**
+     * 
+     * @type {object}
+     * @memberof PaymentDto
+     */
+    failReason?: object;
+    /**
+     * 
+     * @type {string}
+     * @memberof PaymentDto
+     */
+    createdAt: string;
+    /**
+     * 
+     * @type {object}
+     * @memberof PaymentDto
+     */
+    paidAt?: object;
+    /**
+     * 
+     * @type {object}
+     * @memberof PaymentDto
+     */
+    closedAt?: object;
+}
+
+
+/**
+ * @export
+ */
+export const PaymentDtoChannelEnum = {
+    Wechat: 'wechat',
+    Alipay: 'alipay',
+    Mock: 'mock'
+} as const;
+export type PaymentDtoChannelEnum = typeof PaymentDtoChannelEnum[keyof typeof PaymentDtoChannelEnum];
+
+/**
+ * @export
+ */
+export const PaymentDtoTradeTypeEnum = {
+    App: 'APP',
+    Jsapi: 'JSAPI'
+} as const;
+export type PaymentDtoTradeTypeEnum = typeof PaymentDtoTradeTypeEnum[keyof typeof PaymentDtoTradeTypeEnum];
+
+/**
+ * @export
+ */
+export const PaymentDtoStatusEnum = {
+    Pending: 'pending',
+    Succeeded: 'succeeded',
+    Failed: 'failed',
+    Closed: 'closed'
+} as const;
+export type PaymentDtoStatusEnum = typeof PaymentDtoStatusEnum[keyof typeof PaymentDtoStatusEnum];
+
+/**
+ * 
+ * @export
  * @interface ProductCategoryDto
  */
 export interface ProductCategoryDto {
