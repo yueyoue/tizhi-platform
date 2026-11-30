@@ -51,6 +51,8 @@ import type {
   RolesResponseDto,
   ScaleVersionDetailDto,
   ScaleVersionListDto,
+  ShipmentDto,
+  ShipmentListDto,
 } from '../models/index';
 
 export interface AdminControllerAdminReportRequest {
@@ -109,6 +111,14 @@ export interface AdminControllerUpdateScaleLabelRequest {
 }
 
 export interface AdminOrderControllerTransitionRequest {
+    id: string;
+}
+
+export interface AdminShipmentControllerListRequest {
+    id: string;
+}
+
+export interface AdminShipmentControllerShipRequest {
     id: string;
 }
 
@@ -1114,6 +1124,72 @@ export class AdminApi extends runtime.BaseAPI {
      */
     async adminPaymentControllerReconcile(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<PaymentReconcileResultDto> {
         const response = await this.adminPaymentControllerReconcileRaw(initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * 按订单查发货单（单商户整单发货，通常 1 条）
+     */
+    async adminShipmentControllerListRaw(requestParameters: AdminShipmentControllerListRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ShipmentListDto>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling adminShipmentControllerList().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/admin/orders/{id}/shipments`.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id']))),
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 按订单查发货单（单商户整单发货，通常 1 条）
+     */
+    async adminShipmentControllerList(requestParameters: AdminShipmentControllerListRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ShipmentListDto> {
+        const response = await this.adminShipmentControllerListRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * 发货（仅已支付订单；创建发货单并推进订单已发货）
+     */
+    async adminShipmentControllerShipRaw(requestParameters: AdminShipmentControllerShipRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ShipmentDto>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling adminShipmentControllerShip().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/admin/orders/{id}/ship`.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id']))),
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 发货（仅已支付订单；创建发货单并推进订单已发货）
+     */
+    async adminShipmentControllerShip(requestParameters: AdminShipmentControllerShipRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ShipmentDto> {
+        const response = await this.adminShipmentControllerShipRaw(requestParameters, initOverrides);
         return await response.value();
     }
 

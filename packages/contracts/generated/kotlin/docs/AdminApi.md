@@ -35,6 +35,8 @@ All URIs are relative to *http://localhost*
 | [**adminControllerUsers**](AdminApi.md#adminControllerUsers) | **GET** /v1/admin/users | 用户列表（手机号服务端脱敏，不含健康内容） |
 | [**adminOrderControllerTransition**](AdminApi.md#adminOrderControllerTransition) | **POST** /v1/admin/orders/{id}/status | 订单状态流转（白名单校验；非法跳转 409） |
 | [**adminPaymentControllerReconcile**](AdminApi.md#adminPaymentControllerReconcile) | **POST** /v1/admin/payments/reconcile | 支付日对账（不传日期默认今天，Asia/Shanghai） |
+| [**adminShipmentControllerList**](AdminApi.md#adminShipmentControllerList) | **GET** /v1/admin/orders/{id}/shipments | 按订单查发货单（单商户整单发货，通常 1 条） |
+| [**adminShipmentControllerShip**](AdminApi.md#adminShipmentControllerShip) | **POST** /v1/admin/orders/{id}/ship | 发货（仅已支付订单；创建发货单并推进订单已发货） |
 | [**catalogControllerCreateCategory**](AdminApi.md#catalogControllerCreateCategory) | **POST** /v1/admin/product-categories | 新建分类（名称写入过合规引擎，S5） |
 | [**catalogControllerCreateTag**](AdminApi.md#catalogControllerCreateTag) | **POST** /v1/admin/product-tags | 新建标签（7 类客观属性；名称命中功效词即拒，S5） |
 | [**catalogControllerListCategories**](AdminApi.md#catalogControllerListCategories) | **GET** /v1/admin/product-categories | 分类列表（扁平返回，含 parentId，由前端组树） |
@@ -1368,6 +1370,94 @@ This endpoint does not need any parameter.
 ### Return type
 
 [**PaymentReconcileResultDto**](PaymentReconcileResultDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a id="adminShipmentControllerList"></a>
+# **adminShipmentControllerList**
+> ShipmentListDto adminShipmentControllerList(id)
+
+按订单查发货单（单商户整单发货，通常 1 条）
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = AdminApi()
+val id : kotlin.String = id_example // kotlin.String | 
+try {
+    val result : ShipmentListDto = apiInstance.adminShipmentControllerList(id)
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling AdminApi#adminShipmentControllerList")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling AdminApi#adminShipmentControllerList")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **id** | **kotlin.String**|  | |
+
+### Return type
+
+[**ShipmentListDto**](ShipmentListDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a id="adminShipmentControllerShip"></a>
+# **adminShipmentControllerShip**
+> ShipmentDto adminShipmentControllerShip(id)
+
+发货（仅已支付订单；创建发货单并推进订单已发货）
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = AdminApi()
+val id : kotlin.String = id_example // kotlin.String | 
+try {
+    val result : ShipmentDto = apiInstance.adminShipmentControllerShip(id)
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling AdminApi#adminShipmentControllerShip")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling AdminApi#adminShipmentControllerShip")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **id** | **kotlin.String**|  | |
+
+### Return type
+
+[**ShipmentDto**](ShipmentDto.md)
 
 ### Authorization
 

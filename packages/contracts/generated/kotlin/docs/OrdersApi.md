@@ -10,6 +10,7 @@ All URIs are relative to *http://localhost*
 | [**orderControllerDetail**](OrdersApi.md#orderControllerDetail) | **GET** /v1/orders/{id} | 订单详情（仅本人；他人订单 403 且写审计） |
 | [**orderControllerList**](OrdersApi.md#orderControllerList) | **GET** /v1/orders | 本人订单列表（按状态过滤、分页） |
 | [**orderControllerPreview**](OrdersApi.md#orderControllerPreview) | **POST** /v1/orders/preview | 结算预览（items 省略则取购物车；金额服务端计算，S1） |
+| [**shipmentControllerLogistics**](OrdersApi.md#shipmentControllerLogistics) | **GET** /v1/orders/{id}/logistics | 查物流（本人订单；未发货 404；物流状态与事件来自 LogisticsProvider） |
 
 
 <a id="orderControllerCancel"></a>
@@ -257,6 +258,50 @@ This endpoint does not need any parameter.
 ### Return type
 
 [**OrderPreviewDto**](OrderPreviewDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a id="shipmentControllerLogistics"></a>
+# **shipmentControllerLogistics**
+> LogisticsDto shipmentControllerLogistics(id)
+
+查物流（本人订单；未发货 404；物流状态与事件来自 LogisticsProvider）
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = OrdersApi()
+val id : kotlin.String = id_example // kotlin.String | 
+try {
+    val result : LogisticsDto = apiInstance.shipmentControllerLogistics(id)
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling OrdersApi#shipmentControllerLogistics")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling OrdersApi#shipmentControllerLogistics")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **id** | **kotlin.String**|  | |
+
+### Return type
+
+[**LogisticsDto**](LogisticsDto.md)
 
 ### Authorization
 

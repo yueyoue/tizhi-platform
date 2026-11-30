@@ -15,6 +15,7 @@
 
 import * as runtime from '../runtime';
 import type {
+  LogisticsDto,
   OrderDto,
   OrderListDto,
   OrderPreviewDto,
@@ -29,6 +30,10 @@ export interface OrderControllerConfirmRequest {
 }
 
 export interface OrderControllerDetailRequest {
+    id: string;
+}
+
+export interface ShipmentControllerLogisticsRequest {
     id: string;
 }
 
@@ -211,6 +216,39 @@ export class OrdersApi extends runtime.BaseAPI {
      */
     async orderControllerPreview(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<OrderPreviewDto> {
         const response = await this.orderControllerPreviewRaw(initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * 查物流（本人订单；未发货 404；物流状态与事件来自 LogisticsProvider）
+     */
+    async shipmentControllerLogisticsRaw(requestParameters: ShipmentControllerLogisticsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<LogisticsDto>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling shipmentControllerLogistics().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/orders/{id}/logistics`.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id']))),
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 查物流（本人订单；未发货 404；物流状态与事件来自 LogisticsProvider）
+     */
+    async shipmentControllerLogistics(requestParameters: ShipmentControllerLogisticsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<LogisticsDto> {
+        const response = await this.shipmentControllerLogisticsRaw(requestParameters, initOverrides);
         return await response.value();
     }
 
