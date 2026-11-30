@@ -277,7 +277,7 @@ export class ProductService {
   private async checkCompliance(
     title: string,
     sellingPoint: string | null | undefined,
-    detail: string,
+    detail: string | null | undefined,
     attributes: Record<string, string>,
     actor: ActorInfo,
     productId?: string,
@@ -286,7 +286,7 @@ export class ProductService {
     if (sellingPoint) {
       await this.checkText(sellingPoint, 'product_selling_point', 'sellingPoint', productId, actor);
     }
-    if (detail.trim().length > 0) {
+    if (detail && detail.trim().length > 0) {
       await this.checkText(detail, 'product_detail', 'detail', productId, actor);
     }
     for (const key of PRODUCT_ATTRIBUTE_KEYS) {

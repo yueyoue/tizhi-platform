@@ -19,7 +19,6 @@ import { AccessTokenGuard } from '../auth/access-token.guard';
 import { AuthUser } from '../auth/current-user.decorator';
 import { ProductDto, ProductImageUploadResultDto, ProductListDto, SkuDto } from './dto/product.dto';
 import { ProductService } from './product.service';
-import { IMAGE_URL_EXPIRY_SECONDS } from './storage.service';
 
 type ProductView = {
   id: string;
@@ -211,7 +210,7 @@ export class ProductController {
     @Query('key') key: string,
     @Req() req: AdminRequest,
   ): Promise<ProductDto> {
-    const before = await this.products.get(id);
+    await this.products.get(id); // 存在性校验（不存在抛 404）
     const updated = await this.products.removeImage(id, key);
     await this.record(req, user.userId, 'product.image.delete', id, { key }, null);
     return this.toDto(updated);
