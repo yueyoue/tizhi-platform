@@ -15,11 +15,21 @@
 
 import * as runtime from '../runtime';
 import type {
+  AfterSaleDto,
+  AfterSaleListDto,
   LogisticsDto,
   OrderDto,
   OrderListDto,
   OrderPreviewDto,
 } from '../models/index';
+
+export interface AfterSaleControllerApplyRequest {
+    id: string;
+}
+
+export interface AfterSaleControllerListRequest {
+    id: string;
+}
 
 export interface OrderControllerCancelRequest {
     id: string;
@@ -41,6 +51,72 @@ export interface ShipmentControllerLogisticsRequest {
  * 
  */
 export class OrdersApi extends runtime.BaseAPI {
+
+    /**
+     * 申请售后（按订单项数量；completed 需在 7 天内；金额服务端计算）
+     */
+    async afterSaleControllerApplyRaw(requestParameters: AfterSaleControllerApplyRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<AfterSaleDto>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling afterSaleControllerApply().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/orders/{id}/after-sales`.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id']))),
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 申请售后（按订单项数量；completed 需在 7 天内；金额服务端计算）
+     */
+    async afterSaleControllerApply(requestParameters: AfterSaleControllerApplyRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AfterSaleDto> {
+        const response = await this.afterSaleControllerApplyRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * 本人订单的售后记录（他人订单 403 + denied 审计）
+     */
+    async afterSaleControllerListRaw(requestParameters: AfterSaleControllerListRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<AfterSaleListDto>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling afterSaleControllerList().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/orders/{id}/after-sales`.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id']))),
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 本人订单的售后记录（他人订单 403 + denied 审计）
+     */
+    async afterSaleControllerList(requestParameters: AfterSaleControllerListRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AfterSaleListDto> {
+        const response = await this.afterSaleControllerListRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
 
     /**
      * 取消订单（仅待支付；取消回补库存）

@@ -17,6 +17,9 @@ docs/AdvicePartitionDto.md
 docs/AdviceVersionDetailDto.md
 docs/AdviceVersionDto.md
 docs/AdviceVersionListDto.md
+docs/AfterSaleDto.md
+docs/AfterSaleItemDto.md
+docs/AfterSaleListDto.md
 docs/AgreementDto.md
 docs/AgreementsResponseDto.md
 docs/AiCachePurgeDto.md
@@ -163,6 +166,9 @@ src/main/kotlin/org/openapitools/client/models/AdvicePartitionDto.kt
 src/main/kotlin/org/openapitools/client/models/AdviceVersionDetailDto.kt
 src/main/kotlin/org/openapitools/client/models/AdviceVersionDto.kt
 src/main/kotlin/org/openapitools/client/models/AdviceVersionListDto.kt
+src/main/kotlin/org/openapitools/client/models/AfterSaleDto.kt
+src/main/kotlin/org/openapitools/client/models/AfterSaleItemDto.kt
+src/main/kotlin/org/openapitools/client/models/AfterSaleListDto.kt
 src/main/kotlin/org/openapitools/client/models/AgreementDto.kt
 src/main/kotlin/org/openapitools/client/models/AgreementsResponseDto.kt
 src/main/kotlin/org/openapitools/client/models/AiCachePurgeDto.kt

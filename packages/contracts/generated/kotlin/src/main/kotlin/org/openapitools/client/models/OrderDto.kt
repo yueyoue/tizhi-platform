@@ -27,6 +27,7 @@ import com.squareup.moshi.JsonClass
  * @param orderNo 
  * @param status 
  * @param totalAmountCents 商品金额合计（分），服务端计算（S1）
+ * @param refundedAmountCents 累计已退款金额（分）
  * @param receiverName 收货人姓名快照
  * @param receiverPhone 收货手机号快照
  * @param receiverAddress 收货地址快照
@@ -54,6 +55,10 @@ data class OrderDto (
     /* 商品金额合计（分），服务端计算（S1） */
     @Json(name = "totalAmountCents")
     val totalAmountCents: java.math.BigDecimal,
+
+    /* 累计已退款金额（分） */
+    @Json(name = "refundedAmountCents")
+    val refundedAmountCents: java.math.BigDecimal,
 
     /* 收货人姓名快照 */
     @Json(name = "receiverName")
@@ -93,7 +98,7 @@ data class OrderDto (
     /**
      * 
      *
-     * Values: pending_payment,paid,shipped,completed,cancelled
+     * Values: pending_payment,paid,shipped,completed,cancelled,refunding,refunded
      */
     @JsonClass(generateAdapter = false)
     enum class Status(val value: kotlin.String) {
@@ -101,7 +106,9 @@ data class OrderDto (
         @Json(name = "paid") paid("paid"),
         @Json(name = "shipped") shipped("shipped"),
         @Json(name = "completed") completed("completed"),
-        @Json(name = "cancelled") cancelled("cancelled");
+        @Json(name = "cancelled") cancelled("cancelled"),
+        @Json(name = "refunding") refunding("refunding"),
+        @Json(name = "refunded") refunded("refunded");
     }
 
 }

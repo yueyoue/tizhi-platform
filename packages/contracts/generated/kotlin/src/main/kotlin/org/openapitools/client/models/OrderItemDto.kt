@@ -30,6 +30,7 @@ import com.squareup.moshi.JsonClass
  * @param unitPriceCents 下单时的单价快照（分）
  * @param quantity 
  * @param subtotalCents 
+ * @param refundedQuantity 累计已退数量（≤ quantity）
  * @param imageKey 
  */
 
@@ -62,6 +63,10 @@ data class OrderItemDto (
 
     @Json(name = "subtotalCents")
     val subtotalCents: java.math.BigDecimal,
+
+    /* 累计已退数量（≤ quantity） */
+    @Json(name = "refundedQuantity")
+    val refundedQuantity: java.math.BigDecimal,
 
     @Json(name = "imageKey")
     val imageKey: kotlin.Any? = null

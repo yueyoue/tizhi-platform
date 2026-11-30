@@ -24,6 +24,7 @@ import type {
   AdviceVersionDetailDto,
   AdviceVersionDto,
   AdviceVersionListDto,
+  AfterSaleDto,
   AiCachePurgeDto,
   AiHealthDto,
   AiInvocationListDto,
@@ -54,6 +55,10 @@ import type {
   ShipmentDto,
   ShipmentListDto,
 } from '../models/index';
+
+export interface AdminAfterSaleControllerReviewRequest {
+    id: string;
+}
 
 export interface AdminControllerAdminReportRequest {
     id: string;
@@ -181,6 +186,39 @@ export interface ProductControllerUpdateSkuRequest {
  * 
  */
 export class AdminApi extends runtime.BaseAPI {
+
+    /**
+     * 审核售后（approve 触发退款；reject 需填原因并回退订单状态）
+     */
+    async adminAfterSaleControllerReviewRaw(requestParameters: AdminAfterSaleControllerReviewRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<AfterSaleDto>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling adminAfterSaleControllerReview().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/admin/after-sales/{id}/review`.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id']))),
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 审核售后（approve 触发退款；reject 需填原因并回退订单状态）
+     */
+    async adminAfterSaleControllerReview(requestParameters: AdminAfterSaleControllerReviewRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AfterSaleDto> {
+        const response = await this.adminAfterSaleControllerReviewRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
 
     /**
      * 后台快照明细（含 HTML 与作答明细；写读审计）

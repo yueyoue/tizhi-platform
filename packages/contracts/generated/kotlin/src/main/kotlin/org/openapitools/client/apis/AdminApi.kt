@@ -28,6 +28,7 @@ import org.openapitools.client.models.AdviceEntryUpdateResponseDto
 import org.openapitools.client.models.AdviceVersionDetailDto
 import org.openapitools.client.models.AdviceVersionDto
 import org.openapitools.client.models.AdviceVersionListDto
+import org.openapitools.client.models.AfterSaleDto
 import org.openapitools.client.models.AiCachePurgeDto
 import org.openapitools.client.models.AiHealthDto
 import org.openapitools.client.models.AiInvocationListDto
@@ -80,6 +81,77 @@ class AdminApi(basePath: kotlin.String = defaultBasePath, client: Call.Factory =
         val defaultBasePath: String by lazy {
             System.getProperties().getProperty(ApiClient.baseUrlKey, "http://localhost")
         }
+    }
+
+    /**
+     * 审核售后（approve 触发退款；reject 需填原因并回退订单状态）
+     * 
+     * @param id 
+     * @return AfterSaleDto
+     * @throws IllegalStateException If the request is not correctly configured
+     * @throws IOException Rethrows the OkHttp execute method exception
+     * @throws UnsupportedOperationException If the API returns an informational or redirection response
+     * @throws ClientException If the API returns a client error response
+     * @throws ServerException If the API returns a server error response
+     */
+    @Suppress("UNCHECKED_CAST")
+    @Throws(IllegalStateException::class, IOException::class, UnsupportedOperationException::class, ClientException::class, ServerException::class)
+    fun adminAfterSaleControllerReview(id: kotlin.String) : AfterSaleDto {
+        val localVarResponse = adminAfterSaleControllerReviewWithHttpInfo(id = id)
+
+        return when (localVarResponse.responseType) {
+            ResponseType.Success -> (localVarResponse as Success<*>).data as AfterSaleDto
+            ResponseType.Informational -> throw UnsupportedOperationException("Client does not support Informational responses.")
+            ResponseType.Redirection -> throw UnsupportedOperationException("Client does not support Redirection responses.")
+            ResponseType.ClientError -> {
+                val localVarError = localVarResponse as ClientError<*>
+                throw ClientException("Client error : ${localVarError.statusCode} ${localVarError.message.orEmpty()}", localVarError.statusCode, localVarResponse)
+            }
+            ResponseType.ServerError -> {
+                val localVarError = localVarResponse as ServerError<*>
+                throw ServerException("Server error : ${localVarError.statusCode} ${localVarError.message.orEmpty()} ${localVarError.body}", localVarError.statusCode, localVarResponse)
+            }
+        }
+    }
+
+    /**
+     * 审核售后（approve 触发退款；reject 需填原因并回退订单状态）
+     * 
+     * @param id 
+     * @return ApiResponse<AfterSaleDto?>
+     * @throws IllegalStateException If the request is not correctly configured
+     * @throws IOException Rethrows the OkHttp execute method exception
+     */
+    @Suppress("UNCHECKED_CAST")
+    @Throws(IllegalStateException::class, IOException::class)
+    fun adminAfterSaleControllerReviewWithHttpInfo(id: kotlin.String) : ApiResponse<AfterSaleDto?> {
+        val localVariableConfig = adminAfterSaleControllerReviewRequestConfig(id = id)
+
+        return request<Unit, AfterSaleDto>(
+            localVariableConfig
+        )
+    }
+
+    /**
+     * To obtain the request config of the operation adminAfterSaleControllerReview
+     *
+     * @param id 
+     * @return RequestConfig
+     */
+    fun adminAfterSaleControllerReviewRequestConfig(id: kotlin.String) : RequestConfig<Unit> {
+        val localVariableBody = null
+        val localVariableQuery: MultiValueMap = mutableMapOf()
+        val localVariableHeaders: MutableMap<String, String> = mutableMapOf()
+        localVariableHeaders["Accept"] = "application/json"
+
+        return RequestConfig(
+            method = RequestMethod.POST,
+            path = "/v1/admin/after-sales/{id}/review".replace("{"+"id"+"}", encodeURIComponent(id.toString())),
+            query = localVariableQuery,
+            headers = localVariableHeaders,
+            requiresAuthentication = false,
+            body = localVariableBody
+        )
     }
 
     /**

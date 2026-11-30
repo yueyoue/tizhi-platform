@@ -8,6 +8,7 @@
 | **orderNo** | **kotlin.String** |  |  |
 | **status** | [**inline**](#Status) |  |  |
 | **totalAmountCents** | [**java.math.BigDecimal**](java.math.BigDecimal.md) | 商品金额合计（分），服务端计算（S1） |  |
+| **refundedAmountCents** | [**java.math.BigDecimal**](java.math.BigDecimal.md) | 累计已退款金额（分） |  |
 | **receiverName** | **kotlin.String** | 收货人姓名快照 |  |
 | **receiverPhone** | **kotlin.String** | 收货手机号快照 |  |
 | **receiverAddress** | **kotlin.String** | 收货地址快照 |  |
@@ -24,7 +25,7 @@
 ## Enum: status
 | Name | Value |
 | ---- | ----- |
-| status | pending_payment, paid, shipped, completed, cancelled |
+| status | pending_payment, paid, shipped, completed, cancelled, refunding, refunded |
 
 
 

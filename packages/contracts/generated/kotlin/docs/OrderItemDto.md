@@ -12,6 +12,7 @@
 | **unitPriceCents** | [**java.math.BigDecimal**](java.math.BigDecimal.md) | 下单时的单价快照（分） |  |
 | **quantity** | [**java.math.BigDecimal**](java.math.BigDecimal.md) |  |  |
 | **subtotalCents** | [**java.math.BigDecimal**](java.math.BigDecimal.md) |  |  |
+| **refundedQuantity** | [**java.math.BigDecimal**](java.math.BigDecimal.md) | 累计已退数量（≤ quantity） |  |
 | **imageKey** | [**kotlin.Any**](.md) |  |  [optional] |
 
 
