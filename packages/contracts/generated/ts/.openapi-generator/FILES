@@ -15,6 +15,7 @@ src/apis/OrdersApi.ts
 src/apis/PaymentsApi.ts
 src/apis/ReportApi.ts
 src/apis/ScaleApi.ts
+src/apis/StorefrontApi.ts
 src/apis/SystemApi.ts
 src/apis/index.ts
 src/index.ts

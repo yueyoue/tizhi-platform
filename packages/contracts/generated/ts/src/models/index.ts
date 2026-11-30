@@ -4260,6 +4260,289 @@ export interface SmsLoginResponseDto {
 /**
  * 
  * @export
+ * @interface StorefrontCategoryDto
+ */
+export interface StorefrontCategoryDto {
+    /**
+     * 
+     * @type {string}
+     * @memberof StorefrontCategoryDto
+     */
+    id: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof StorefrontCategoryDto
+     */
+    name: string;
+    /**
+     * 
+     * @type {object}
+     * @memberof StorefrontCategoryDto
+     */
+    parentId?: object;
+}
+/**
+ * 
+ * @export
+ * @interface StorefrontCategoryListDto
+ */
+export interface StorefrontCategoryListDto {
+    /**
+     * 
+     * @type {Array<StorefrontCategoryDto>}
+     * @memberof StorefrontCategoryListDto
+     */
+    items: Array<StorefrontCategoryDto>;
+}
+/**
+ * 
+ * @export
+ * @interface StorefrontImageDto
+ */
+export interface StorefrontImageDto {
+    /**
+     * 私有桶签名 URL（24h）
+     * @type {string}
+     * @memberof StorefrontImageDto
+     */
+    url: string;
+}
+/**
+ * 
+ * @export
+ * @interface StorefrontProductDto
+ */
+export interface StorefrontProductDto {
+    /**
+     * 
+     * @type {string}
+     * @memberof StorefrontProductDto
+     */
+    id: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof StorefrontProductDto
+     */
+    title: string;
+    /**
+     * 
+     * @type {object}
+     * @memberof StorefrontProductDto
+     */
+    sellingPoint?: object;
+    /**
+     * 
+     * @type {string}
+     * @memberof StorefrontProductDto
+     */
+    detail: string;
+    /**
+     * 
+     * @type {{ [key: string]: string; }}
+     * @memberof StorefrontProductDto
+     */
+    attributes: { [key: string]: string; };
+    /**
+     * 
+     * @type {Array<StorefrontImageDto>}
+     * @memberof StorefrontProductDto
+     */
+    images: Array<StorefrontImageDto>;
+    /**
+     * 
+     * @type {Array<StorefrontSkuDto>}
+     * @memberof StorefrontProductDto
+     */
+    skus: Array<StorefrontSkuDto>;
+    /**
+     * 
+     * @type {Array<StorefrontTagDto>}
+     * @memberof StorefrontProductDto
+     */
+    tags: Array<StorefrontTagDto>;
+    /**
+     * 
+     * @type {object}
+     * @memberof StorefrontProductDto
+     */
+    categoryId?: object;
+    /**
+     * 
+     * @type {object}
+     * @memberof StorefrontProductDto
+     */
+    categoryName?: object;
+}
+/**
+ * 
+ * @export
+ * @interface StorefrontProductListDto
+ */
+export interface StorefrontProductListDto {
+    /**
+     * 
+     * @type {Array<StorefrontProductListItemDto>}
+     * @memberof StorefrontProductListDto
+     */
+    items: Array<StorefrontProductListItemDto>;
+    /**
+     * 
+     * @type {number}
+     * @memberof StorefrontProductListDto
+     */
+    total: number;
+}
+/**
+ * 
+ * @export
+ * @interface StorefrontProductListItemDto
+ */
+export interface StorefrontProductListItemDto {
+    /**
+     * 
+     * @type {string}
+     * @memberof StorefrontProductListItemDto
+     */
+    id: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof StorefrontProductListItemDto
+     */
+    title: string;
+    /**
+     * 
+     * @type {object}
+     * @memberof StorefrontProductListItemDto
+     */
+    sellingPoint?: object;
+    /**
+     * 可售 SKU 最低价（分）
+     * @type {number}
+     * @memberof StorefrontProductListItemDto
+     */
+    minPriceCents: number;
+    /**
+     * 可售 SKU 最高价（分）
+     * @type {number}
+     * @memberof StorefrontProductListItemDto
+     */
+    maxPriceCents: number;
+    /**
+     * 主图签名 URL（无图为 null）
+     * @type {object}
+     * @memberof StorefrontProductListItemDto
+     */
+    imageUrl?: object;
+    /**
+     * 
+     * @type {Array<StorefrontTagDto>}
+     * @memberof StorefrontProductListItemDto
+     */
+    tags: Array<StorefrontTagDto>;
+    /**
+     * 
+     * @type {object}
+     * @memberof StorefrontProductListItemDto
+     */
+    categoryId?: object;
+    /**
+     * 
+     * @type {object}
+     * @memberof StorefrontProductListItemDto
+     */
+    categoryName?: object;
+}
+/**
+ * 
+ * @export
+ * @interface StorefrontSkuDto
+ */
+export interface StorefrontSkuDto {
+    /**
+     * 
+     * @type {string}
+     * @memberof StorefrontSkuDto
+     */
+    id: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof StorefrontSkuDto
+     */
+    spec: string;
+    /**
+     * 售价（分）
+     * @type {number}
+     * @memberof StorefrontSkuDto
+     */
+    priceCents: number;
+    /**
+     * 
+     * @type {number}
+     * @memberof StorefrontSkuDto
+     */
+    stock: number;
+}
+/**
+ * 
+ * @export
+ * @interface StorefrontTagDto
+ */
+export interface StorefrontTagDto {
+    /**
+     * 
+     * @type {string}
+     * @memberof StorefrontTagDto
+     */
+    id: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof StorefrontTagDto
+     */
+    name: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof StorefrontTagDto
+     */
+    type: StorefrontTagDtoTypeEnum;
+}
+
+
+/**
+ * @export
+ */
+export const StorefrontTagDtoTypeEnum = {
+    Category: 'category',
+    Ingredient: 'ingredient',
+    Spec: 'spec',
+    Process: 'process',
+    Taste: 'taste',
+    Scene: 'scene',
+    Age: 'age'
+} as const;
+export type StorefrontTagDtoTypeEnum = typeof StorefrontTagDtoTypeEnum[keyof typeof StorefrontTagDtoTypeEnum];
+
+/**
+ * 
+ * @export
+ * @interface StorefrontTagListDto
+ */
+export interface StorefrontTagListDto {
+    /**
+     * 
+     * @type {Array<StorefrontTagDto>}
+     * @memberof StorefrontTagListDto
+     */
+    items: Array<StorefrontTagDto>;
+}
+/**
+ * 
+ * @export
  * @interface TokenPairDto
  */
 export interface TokenPairDto {

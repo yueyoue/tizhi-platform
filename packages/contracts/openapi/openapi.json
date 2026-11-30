@@ -3295,6 +3295,103 @@
           "orders"
         ]
       }
+    },
+    "/v1/products": {
+      "get": {
+        "operationId": "StorefrontController_listProducts",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorefrontProductListDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "商品列表（仅在售；可按分类/标签/关键字筛选，分页）",
+        "tags": [
+          "storefront"
+        ]
+      }
+    },
+    "/v1/products/{id}": {
+      "get": {
+        "operationId": "StorefrontController_detail",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorefrontProductDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "商品详情（仅在售；草稿/下架/无可售 SKU 一律 404）",
+        "tags": [
+          "storefront"
+        ]
+      }
+    },
+    "/v1/categories": {
+      "get": {
+        "operationId": "StorefrontController_categories",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorefrontCategoryListDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "启用中的商品分类（扁平，含 parentId）",
+        "tags": [
+          "storefront"
+        ]
+      }
+    },
+    "/v1/tags": {
+      "get": {
+        "operationId": "StorefrontController_tags",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorefrontTagListDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "启用中的客观属性标签（可按 type 过滤）",
+        "tags": [
+          "storefront"
+        ]
+      }
     }
   },
   "info": {
@@ -6926,6 +7023,235 @@
           "shipment",
           "status",
           "events"
+        ]
+      },
+      "StorefrontTagDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "category",
+              "ingredient",
+              "spec",
+              "process",
+              "taste",
+              "scene",
+              "age"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "type"
+        ]
+      },
+      "StorefrontProductListItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "sellingPoint": {
+            "type": "object"
+          },
+          "minPriceCents": {
+            "type": "number",
+            "description": "可售 SKU 最低价（分）"
+          },
+          "maxPriceCents": {
+            "type": "number",
+            "description": "可售 SKU 最高价（分）"
+          },
+          "imageUrl": {
+            "type": "object",
+            "description": "主图签名 URL（无图为 null）"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StorefrontTagDto"
+            }
+          },
+          "categoryId": {
+            "type": "object"
+          },
+          "categoryName": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "minPriceCents",
+          "maxPriceCents",
+          "tags"
+        ]
+      },
+      "StorefrontProductListDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StorefrontProductListItemDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ]
+      },
+      "StorefrontImageDto": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "私有桶签名 URL（24h）"
+          }
+        },
+        "required": [
+          "url"
+        ]
+      },
+      "StorefrontSkuDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "spec": {
+            "type": "string"
+          },
+          "priceCents": {
+            "type": "number",
+            "description": "售价（分）"
+          },
+          "stock": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "spec",
+          "priceCents",
+          "stock"
+        ]
+      },
+      "StorefrontProductDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "sellingPoint": {
+            "type": "object"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "attributes": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StorefrontImageDto"
+            }
+          },
+          "skus": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StorefrontSkuDto"
+            }
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StorefrontTagDto"
+            }
+          },
+          "categoryId": {
+            "type": "object"
+          },
+          "categoryName": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "detail",
+          "attributes",
+          "images",
+          "skus",
+          "tags"
+        ]
+      },
+      "StorefrontCategoryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "parentId": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "StorefrontCategoryListDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StorefrontCategoryDto"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "StorefrontTagListDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StorefrontTagDto"
+            }
+          }
+        },
+        "required": [
+          "items"
         ]
       }
     }

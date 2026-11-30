@@ -150,6 +150,10 @@ All URIs are relative to *http://localhost*
 | *ScaleApi* | [**scaleControllerLabelGroups**](docs/ScaleApi.md#scalecontrollerlabelgroups) | **GET** /v1/scale/labels | 标签映射（按部位分组，每部位最多 3 个，超出折叠） |
 | *ScaleApi* | [**scaleControllerVersion**](docs/ScaleApi.md#scalecontrollerversion) | **GET** /v1/scale/versions/{version} | 指定版本量表详情（题目按 seq 升序） |
 | *ScaleApi* | [**scaleControllerVersions**](docs/ScaleApi.md#scalecontrollerversions) | **GET** /v1/scale/versions | 量表版本列表 |
+| *StorefrontApi* | [**storefrontControllerCategories**](docs/StorefrontApi.md#storefrontcontrollercategories) | **GET** /v1/categories | 启用中的商品分类（扁平，含 parentId） |
+| *StorefrontApi* | [**storefrontControllerDetail**](docs/StorefrontApi.md#storefrontcontrollerdetail) | **GET** /v1/products/{id} | 商品详情（仅在售；草稿/下架/无可售 SKU 一律 404） |
+| *StorefrontApi* | [**storefrontControllerListProducts**](docs/StorefrontApi.md#storefrontcontrollerlistproducts) | **GET** /v1/products | 商品列表（仅在售；可按分类/标签/关键字筛选，分页） |
+| *StorefrontApi* | [**storefrontControllerTags**](docs/StorefrontApi.md#storefrontcontrollertags) | **GET** /v1/tags | 启用中的客观属性标签（可按 type 过滤） |
 | *SystemApi* | [**healthControllerCheck**](docs/SystemApi.md#healthcontrollercheck) | **GET** /v1/health | 健康检查 |
 
 
@@ -257,6 +261,15 @@ All URIs are relative to *http://localhost*
  - [org.openapitools.client.models.ShipmentListDto](docs/ShipmentListDto.md)
  - [org.openapitools.client.models.SkuDto](docs/SkuDto.md)
  - [org.openapitools.client.models.SmsLoginResponseDto](docs/SmsLoginResponseDto.md)
+ - [org.openapitools.client.models.StorefrontCategoryDto](docs/StorefrontCategoryDto.md)
+ - [org.openapitools.client.models.StorefrontCategoryListDto](docs/StorefrontCategoryListDto.md)
+ - [org.openapitools.client.models.StorefrontImageDto](docs/StorefrontImageDto.md)
+ - [org.openapitools.client.models.StorefrontProductDto](docs/StorefrontProductDto.md)
+ - [org.openapitools.client.models.StorefrontProductListDto](docs/StorefrontProductListDto.md)
+ - [org.openapitools.client.models.StorefrontProductListItemDto](docs/StorefrontProductListItemDto.md)
+ - [org.openapitools.client.models.StorefrontSkuDto](docs/StorefrontSkuDto.md)
+ - [org.openapitools.client.models.StorefrontTagDto](docs/StorefrontTagDto.md)
+ - [org.openapitools.client.models.StorefrontTagListDto](docs/StorefrontTagListDto.md)
  - [org.openapitools.client.models.TokenPairDto](docs/TokenPairDto.md)
 
 
