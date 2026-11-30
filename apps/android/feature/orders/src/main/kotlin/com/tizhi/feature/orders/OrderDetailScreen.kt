@@ -90,9 +90,10 @@ fun OrderDetailScreen(
         TextButton(onClick = onBack) { Text(text = "← 返回订单列表") }
 
         val snapshot = order
+        val failure = error
         when {
-            snapshot == null && error != null -> Text(
-                text = error,
+            snapshot == null && failure != null -> Text(
+                text = failure,
                 color = MaterialTheme.colorScheme.error,
                 style = MaterialTheme.typography.bodyMedium,
             )
@@ -110,7 +111,7 @@ fun OrderDetailScreen(
             )
         }
 
-        error?.let { message ->
+        failure?.let { message ->
             if (snapshot != null) {
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
