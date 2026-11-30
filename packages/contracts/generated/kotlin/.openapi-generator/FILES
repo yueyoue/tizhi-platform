@@ -198,8 +198,3 @@ src/main/kotlin/org/openapitools/client/models/SendSmsResponseDto.kt
 src/main/kotlin/org/openapitools/client/models/SkuDto.kt
 src/main/kotlin/org/openapitools/client/models/SmsLoginResponseDto.kt
 src/main/kotlin/org/openapitools/client/models/TokenPairDto.kt
-src/test/kotlin/org/openapitools/client/models/ProductDtoTest.kt
-src/test/kotlin/org/openapitools/client/models/ProductImageDtoTest.kt
-src/test/kotlin/org/openapitools/client/models/ProductImageUploadResultDtoTest.kt
-src/test/kotlin/org/openapitools/client/models/ProductListDtoTest.kt
-src/test/kotlin/org/openapitools/client/models/SkuDtoTest.kt
