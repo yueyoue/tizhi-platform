@@ -619,16 +619,11 @@ model Product {
   imageKeys    String[]      @default([]) @map("image_keys")
   /// §4.3.2 客观属性（键限定白名单：ingredients/ingredients_list/net_weight/spec/process/taste/usage/suitable_for/storage/shelf_life/origin/test_report_no），值过合规引擎
   attributes   Json          @default("{}")
-  /// 归属分类（T3.2）：可空，分类只做导航，不阻塞商品创建；删除分类时置空
-  categoryId   String?       @map("category_id")
   createdAt    DateTime      @default(now()) @map("created_at")
   updatedAt    DateTime      @updatedAt @map("updated_at")
   skus         ProductSku[]
-  category     ProductCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
-  tagLinks     ProductTagLink[]
 
   @@index([status])
-  @@index([categoryId])
   @@map("products")
 }
 
@@ -651,72 +646,4 @@ model ProductSku {
   @@unique([productId, spec])
   @@index([productId, status])
   @@map("product_skus")
-}
-
-/// 客观属性标签类型（T3.2，需求 §4.5）：只允许这 7 类，功效类词不得入库
-enum ProductTagType {
-  /// 品类（谷物/菌菇/坚果/茶饮/膏方等）
-  category
-  /// 成分
-  ingredient
-  /// 规格
-  spec
-  /// 工艺（低温烘焙等）
-  process
-  /// 口味
-  taste
-  /// 食用场景（早餐/代餐/办公室）
-  scene
-  /// 适用年龄段
-  age
-}
-
-/// 商品分类（T3.2，需求 §5.1）：树形导航，非多商户店铺分类；名称写入过合规引擎
-model ProductCategory {
-  id        String   @id @default(cuid())
-  /// 分类编码（业务可见，唯一）
-  code      String   @unique
-  name      String
-  parentId  String?  @map("parent_id")
-  sortOrder Int      @default(0) @map("sort_order")
-  enabled   Boolean  @default(true)
-  createdAt DateTime @default(now()) @map("created_at")
-  updatedAt DateTime @updatedAt @map("updated_at")
-  parent    ProductCategory?  @relation("ProductCategoryTree", fields: [parentId], references: [id], onDelete: SetNull)
-  children  ProductCategory[] @relation("ProductCategoryTree")
-  products  Product[]
-
-  @@index([parentId, sortOrder])
-  @@map("product_categories")
-}
-
-/// 客观属性标签库（T3.2，需求 §4.5）：运营统一维护、供货商无写入口；名称写入过合规引擎
-model ProductTag {
-  id        String         @id @default(cuid())
-  /// 标签编码（业务可见，唯一）
-  code      String         @unique
-  name      String
-  type      ProductTagType
-  sortOrder Int            @default(0) @map("sort_order")
-  enabled   Boolean        @default(true)
-  createdAt DateTime       @default(now()) @map("created_at")
-  updatedAt DateTime       @updatedAt @map("updated_at")
-  products  ProductTagLink[]
-
-  @@unique([type, name])
-  @@index([type, sortOrder])
-  @@map("product_tags")
-}
-
-/// 商品—标签关联（T3.2）：同一商品同一标签只挂一次
-model ProductTagLink {
-  productId String     @map("product_id")
-  tagId     String     @map("tag_id")
-  createdAt DateTime   @default(now()) @map("created_at")
-  product   Product    @relation(fields: [productId], references: [id], onDelete: Cascade)
-  tag       ProductTag @relation(fields: [tagId], references: [id], onDelete: Cascade)
-
-  @@id([productId, tagId])
-  @@index([tagId])
-  @@map("product_tag_links")
 }

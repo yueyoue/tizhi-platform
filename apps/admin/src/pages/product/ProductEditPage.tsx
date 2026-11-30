@@ -35,8 +35,6 @@ import {
   uploadProductImage,
 } from '../../api/product';
 import type { Product, ProductStatus, Sku, SkuInput, SkuStatus } from '../../api/product';
-import { TAG_TYPE_LABELS, fetchCategories, fetchTags, setProductTaxonomy } from '../../api/catalog';
-import type { ProductCategory, ProductTag } from '../../api/catalog';
 import {
   ALLOWED_IMAGE_TYPES,
   PRODUCT_ATTRIBUTE_FIELDS,
@@ -112,11 +110,6 @@ export function ProductEditPage() {
   const [error, setError] = useState<string | null>(null);
   const [skuModal, setSkuModal] = useState<SkuModalState | null>(null);
   const [skuSaving, setSkuSaving] = useState(false);
-  const [categories, setCategories] = useState<ProductCategory[]>([]);
-  const [tags, setTags] = useState<ProductTag[]>([]);
-  const [categoryId, setCategoryId] = useState<string | null>(null);
-  const [tagIds, setTagIds] = useState<string[]>([]);
-  const [taxonomySaving, setTaxonomySaving] = useState(false);
 
   const reload = () => {
     if (!id) {
@@ -126,8 +119,6 @@ export function ProductEditPage() {
     fetchProduct(id)
       .then((res) => {
         setProduct(res);
-        setCategoryId(res.categoryId ?? null);
-        setTagIds(res.tags.map((tag) => tag.id));
         form.resetFields();
         form.setFieldsValue(toFormValues(res));
       })
@@ -148,8 +139,6 @@ export function ProductEditPage() {
           return;
         }
         setProduct(res);
-        setCategoryId(res.categoryId ?? null);
-        setTagIds(res.tags.map((tag) => tag.id));
         form.resetFields();
         form.setFieldsValue(toFormValues(res));
       })
@@ -167,37 +156,6 @@ export function ProductEditPage() {
       alive = false;
     };
   }, [id, form]);
-
-  useEffect(() => {
-    fetchCategories()
-      .then((res) => setCategories(res.items))
-      .catch((e: Error) => setError(e.message));
-    fetchTags()
-      .then((res) => setTags(res.items))
-      .catch((e: Error) => setError(e.message));
-  }, []);
-
-  /** 分类与标签单独保存：标签整体替换，分类传 null 表示取消（T3.2 接口语义） */
-  const saveTaxonomy = async () => {
-    if (!product) {
-      return;
-    }
-    setTaxonomySaving(true);
-    try {
-      const updated = (await setProductTaxonomy(product.id, {
-        categoryId,
-        tagIds,
-      })) as Product;
-      setProduct(updated);
-      setCategoryId(updated.categoryId ?? null);
-      setTagIds(updated.tags.map((tag) => tag.id));
-      message.success('分类与标签已保存');
-    } catch (e) {
-      message.error(e instanceof Error ? e.message : '保存失败');
-    } finally {
-      setTaxonomySaving(false);
-    }
-  };
 
   const save = async (values: ProductFormValues) => {
     setSaving(true);
@@ -467,41 +425,6 @@ export function ProductEditPage() {
           ))}
         </Row>
       </Form>
-
-      {!isNew && product && (
-        <>
-          <Divider orientation="left">分类与客观属性标签</Divider>
-          <Space direction="vertical" style={{ width: '100%', maxWidth: 640 }} size={12}>
-            <Select
-              allowClear
-              placeholder="选择商品分类"
-              value={categoryId ?? undefined}
-              onChange={(value: string | undefined) => setCategoryId(value ?? null)}
-              options={categories.map((item) => ({
-                value: item.id,
-                label: `${item.name}（${item.code}）`,
-              }))}
-              style={{ width: '100%' }}
-            />
-            <Select
-              mode="multiple"
-              allowClear
-              placeholder="选择客观属性标签（品类/成分/规格/工艺/口味/场景/年龄段）"
-              value={tagIds}
-              onChange={(value: string[]) => setTagIds(value)}
-              optionFilterProp="label"
-              options={tags.map((tag) => ({
-                value: tag.id,
-                label: `${tag.name}（${TAG_TYPE_LABELS[tag.type]}）`,
-              }))}
-              style={{ width: '100%' }}
-            />
-            <Button loading={taxonomySaving} onClick={() => void saveTaxonomy()}>
-              保存分类与标签
-            </Button>
-          </Space>
-        </>
-      )}
 
       {isNew && (
         <Alert

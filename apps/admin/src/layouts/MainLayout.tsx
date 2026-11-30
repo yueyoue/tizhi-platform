@@ -13,15 +13,7 @@ const { Header, Sider, Content } = Layout;
 
 const MENU = [
   { key: '/', icon: <HomeOutlined />, label: <Link to="/">工作台</Link> },
-  {
-    key: '/products',
-    icon: <AppstoreOutlined />,
-    label: '商品',
-    children: [
-      { key: '/products', label: <Link to="/products">商品列表</Link> },
-      { key: '/products/catalog', label: <Link to="/products/catalog">分类与标签</Link> },
-    ],
-  },
+  { key: '/products', icon: <AppstoreOutlined />, label: <Link to="/products">商品</Link> },
   { key: '/orders', icon: <ShoppingOutlined />, label: <Link to="/orders">订单</Link> },
   { key: '/content', icon: <FileTextOutlined />, label: <Link to="/content">内容</Link> },
   {
@@ -50,7 +42,7 @@ export function MainLayout() {
           theme="dark"
           mode="inline"
           selectedKeys={[selected]}
-          defaultOpenKeys={['/products', '/assessment']}
+          defaultOpenKeys={['/assessment']}
           items={MENU}
         />
       </Sider>

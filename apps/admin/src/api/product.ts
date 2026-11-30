@@ -22,14 +22,6 @@ export interface ProductImage {
   url: string;
 }
 
-/** 客观属性标签引用（T3.2）：类型见 api/catalog 的 ProductTagType */
-export interface ProductTagRef {
-  id: string;
-  code: string;
-  name: string;
-  type: string;
-}
-
 export interface Product {
   id: string;
   code: string;
@@ -39,11 +31,6 @@ export interface Product {
   status: ProductStatus;
   images: ProductImage[];
   attributes: Record<string, string>;
-  /** 归属分类（T3.2，可空） */
-  categoryId: string | null;
-  categoryName: string | null;
-  /** 客观属性标签（T3.2） */
-  tags: ProductTagRef[];
   skus: Sku[];
   createdAt: string;
   updatedAt: string;

@@ -2,8 +2,6 @@ import { BadRequestException } from '@nestjs/common';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { z } from 'zod';
 
-import { ProductTagRefDto } from '../../catalog/dto/catalog.dto';
-
 /** §4.3.2 客观属性键白名单：只允许这 12 个键，杜绝自由字段塞功效表述 */
 export const PRODUCT_ATTRIBUTE_KEYS = [
   'ingredients',
@@ -122,10 +120,6 @@ export class ProductDto {
   @ApiProperty({ type: [ProductImageDto] }) images!: ProductImageDto[];
   @ApiProperty({ type: 'object', additionalProperties: { type: 'string' } })
   attributes!: Record<string, string>;
-  @ApiPropertyOptional({ description: '归属分类 id（T3.2）' }) categoryId?: string | null;
-  @ApiPropertyOptional({ description: '归属分类名称（展示用）' }) categoryName?: string | null;
-  @ApiProperty({ type: [ProductTagRefDto], description: '客观属性标签（T3.2）' })
-  tags!: ProductTagRefDto[];
   @ApiProperty({ type: [SkuDto] }) skus!: SkuDto[];
   @ApiProperty() createdAt!: string;
   @ApiProperty() updatedAt!: string;
