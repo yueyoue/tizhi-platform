@@ -36,12 +36,21 @@ import com.tizhi.core.design.TizhiTheme
 import com.tizhi.core.network.AccessTokenProvider
 import com.tizhi.core.network.ApiHttp
 import com.tizhi.core.network.AuthApi
+import com.tizhi.core.network.CartApi
 import com.tizhi.core.network.HttpAuthApi
+import com.tizhi.core.network.HttpCartApi
+import com.tizhi.core.network.HttpOrderApi
+import com.tizhi.core.network.HttpPaymentApi
 import com.tizhi.core.network.HttpStorefrontApi
+import com.tizhi.core.network.OrderApi
+import com.tizhi.core.network.PaymentApi
 import com.tizhi.core.network.StorefrontApi
 import com.tizhi.feature.advice.AdviceScreen
 import com.tizhi.feature.advice.FoodListScreen
 import com.tizhi.feature.assessment.AssessmentScreen
+import com.tizhi.feature.checkout.CartScreen
+import com.tizhi.feature.checkout.CheckoutScreen
+import com.tizhi.feature.checkout.PaymentScreen
 import com.tizhi.feature.result.ResultScreen
 import com.tizhi.feature.store.ProductDetailScreen
 import com.tizhi.feature.store.StoreListScreen
@@ -50,7 +59,7 @@ import kotlinx.coroutines.launch
 /** 演示账号（服务端 `DEMO_LOGIN_ENABLED=true` 时才可用） */
 const val DEMO_PHONE = "13900000000"
 
-private val TOP_LEVEL_ROUTES = listOf("store", "assessment", "mine")
+private val TOP_LEVEL_ROUTES = listOf("store", "cart", "assessment", "mine")
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -62,10 +71,20 @@ class MainActivity : ComponentActivity() {
         )
         val authApi = HttpAuthApi(http)
         val storefrontApi = HttpStorefrontApi(http)
+        val cartApi = HttpCartApi(http)
+        val orderApi = HttpOrderApi(http)
+        val paymentApi = HttpPaymentApi(http)
         setContent {
             TizhiTheme {
                 Surface(modifier = Modifier.fillMaxSize()) {
-                    DemoRoot(session = session, authApi = authApi, storefrontApi = storefrontApi)
+                    DemoRoot(
+                        session = session,
+                        authApi = authApi,
+                        storefrontApi = storefrontApi,
+                        cartApi = cartApi,
+                        orderApi = orderApi,
+                        paymentApi = paymentApi,
+                    )
                 }
             }
         }
@@ -87,7 +106,14 @@ private sealed interface SessionState {
  * 失败时给出可读原因与重试，不静默进入「看起来能用但没有身份」的状态。
  */
 @Composable
-private fun DemoRoot(session: SessionStore, authApi: AuthApi, storefrontApi: StorefrontApi) {
+private fun DemoRoot(
+    session: SessionStore,
+    authApi: AuthApi,
+    storefrontApi: StorefrontApi,
+    cartApi: CartApi,
+    orderApi: OrderApi,
+    paymentApi: PaymentApi,
+) {
     var state by remember { mutableStateOf<SessionState>(SessionState.Loading) }
     val scope = rememberCoroutineScope()
 
@@ -121,6 +147,9 @@ private fun DemoRoot(session: SessionStore, authApi: AuthApi, storefrontApi: Sto
 
         is SessionState.Ready -> TizhiNavHost(
             storefrontApi = storefrontApi,
+            cartApi = cartApi,
+            orderApi = orderApi,
+            paymentApi = paymentApi,
             accessToken = session.accessToken(),
         )
     }
@@ -147,7 +176,13 @@ private fun LoginFailure(message: String, onRetry: () -> Unit) {
 }
 
 @Composable
-fun TizhiNavHost(storefrontApi: StorefrontApi, accessToken: String?) {
+fun TizhiNavHost(
+    storefrontApi: StorefrontApi,
+    cartApi: CartApi,
+    orderApi: OrderApi,
+    paymentApi: PaymentApi,
+    accessToken: String?,
+) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val route = backStackEntry?.destination?.route
@@ -202,8 +237,47 @@ fun TizhiNavHost(storefrontApi: StorefrontApi, accessToken: String?) {
             ) { entry ->
                 ProductDetailScreen(
                     api = storefrontApi,
+                    cartApi = cartApi,
                     productId = entry.arguments?.getString("productId").orEmpty(),
                     onBack = { navController.popBackStack() },
+                    onOpenCart = { navController.navigate("cart") },
+                )
+            }
+            composable("cart") {
+                CartScreen(
+                    api = cartApi,
+                    onCheckout = { navController.navigate("checkout") },
+                )
+            }
+            composable("checkout") {
+                CheckoutScreen(
+                    orderApi = orderApi,
+                    paymentApi = paymentApi,
+                    onPaid = { orderId, paymentId, amount ->
+                        navController.navigate("pay/$orderId/$paymentId/$amount")
+                    },
+                    onBack = { navController.popBackStack() },
+                )
+            }
+            composable(
+                route = "pay/{orderId}/{paymentId}/{amountCents}",
+                arguments = listOf(
+                    navArgument("orderId") { type = NavType.StringType },
+                    navArgument("paymentId") { type = NavType.StringType },
+                    navArgument("amountCents") { type = NavType.IntType },
+                ),
+            ) { entry ->
+                PaymentScreen(
+                    paymentApi = paymentApi,
+                    orderId = entry.arguments?.getString("orderId").orEmpty(),
+                    initialPaymentId = entry.arguments?.getString("paymentId").orEmpty(),
+                    amountCents = entry.arguments?.getInt("amountCents") ?: 0,
+                    onFinish = {
+                        navController.navigate("store") {
+                            popUpTo("store") { inclusive = false }
+                            launchSingleTop = true
+                        }
+                    },
                 )
             }
             composable("assessment") {
@@ -233,6 +307,7 @@ fun TizhiNavHost(storefrontApi: StorefrontApi, accessToken: String?) {
 
 private fun tabLabel(route: String): String = when (route) {
     "store" -> "商城"
+    "cart" -> "购物车"
     "assessment" -> "评测"
     else -> "我的"
 }
