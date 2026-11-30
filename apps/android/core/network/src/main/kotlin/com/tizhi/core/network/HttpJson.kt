@@ -21,6 +21,10 @@ object HttpJson {
     fun int(obj: JsonObject?, key: String): Int? =
         obj?.get(key)?.let { element -> (element as? JsonPrimitive)?.intOrNull }
 
+    fun text(obj: JsonObject?, key: String): String = string(obj, key).orEmpty()
+
+    fun number(obj: JsonObject?, key: String): Int = int(obj, key) ?: 0
+
     fun objectOrNull(obj: JsonObject?, key: String): JsonObject? = obj?.get(key) as? JsonObject
 
     fun array(obj: JsonObject?, key: String): JsonArray =

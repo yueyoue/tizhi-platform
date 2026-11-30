@@ -38,12 +38,17 @@ data class Order(
     val orderNo: String,
     val status: String,
     val totalAmountCents: Int,
+    val refundedAmountCents: Int,
     val receiverName: String,
     val receiverPhone: String,
     val receiverAddress: String,
+    val remark: String?,
     val items: List<OrderItem>,
     val createdAt: String,
     val paidAt: String?,
+    val shippedAt: String?,
+    val completedAt: String?,
+    val cancelledAt: String?,
 )
 
 data class OrderPage(val items: List<Order>, val total: Int)
@@ -186,24 +191,32 @@ object OrderJson {
     }
 
     private fun parseOrderObject(obj: JsonObject): Order = Order(
-        id = HttpJson.string(obj, "id") ?: "",
-        orderNo = HttpJson.string(obj, "orderNo") ?: "",
-        status = HttpJson.string(obj, "status") ?: "",
-        totalAmountCents = HttpJson.int(obj, "totalAmountCents") ?: 0,
-        receiverName = HttpJson.string(obj, "receiverName") ?: "",
-        receiverPhone = HttpJson.string(obj, "receiverPhone") ?: "",
-        receiverAddress = HttpJson.string(obj, "receiverAddress") ?: "",
-        items = HttpJson.array(obj, "items").map { element ->
+        id = HttpJson.text(obj, "id"),
+        orderNo = HttpJson.text(obj, "orderNo"),
+        status = HttpJson.text(obj, "status"),
+        totalAmountCents = HttpJson.number(obj, "totalAmountCents"),
+        refundedAmountCents = HttpJson.number(obj, "refundedAmountCents"),
+        receiverName = HttpJson.text(obj, "receiverName"),
+        receiverPhone = HttpJson.text(obj, "receiverPhone"),
+        receiverAddress = HttpJson.text(obj, "receiverAddress"),
+        remark = HttpJson.string(obj, "remark"),
+        items = parseItems(obj),
+        createdAt = HttpJson.text(obj, "createdAt"),
+        paidAt = HttpJson.string(obj, "paidAt"),
+        shippedAt = HttpJson.string(obj, "shippedAt"),
+        completedAt = HttpJson.string(obj, "completedAt"),
+        cancelledAt = HttpJson.string(obj, "cancelledAt"),
+    )
+
+    private fun parseItems(obj: JsonObject): List<OrderItem> =
+        HttpJson.array(obj, "items").map { element ->
             val item = element.jsonObject
             OrderItem(
-                productTitle = HttpJson.string(item, "productTitle") ?: "",
-                spec = HttpJson.string(item, "spec") ?: "",
-                unitPriceCents = HttpJson.int(item, "unitPriceCents") ?: 0,
-                quantity = HttpJson.int(item, "quantity") ?: 0,
-                subtotalCents = HttpJson.int(item, "subtotalCents") ?: 0,
+                productTitle = HttpJson.text(item, "productTitle"),
+                spec = HttpJson.text(item, "spec"),
+                unitPriceCents = HttpJson.number(item, "unitPriceCents"),
+                quantity = HttpJson.number(item, "quantity"),
+                subtotalCents = HttpJson.number(item, "subtotalCents"),
             )
-        },
-        createdAt = HttpJson.string(obj, "createdAt") ?: "",
-        paidAt = HttpJson.string(obj, "paidAt"),
-    )
+        }
 }

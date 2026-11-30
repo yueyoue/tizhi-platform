@@ -35,6 +35,7 @@ fun PaymentScreen(
     initialPaymentId: String,
     amountCents: Int,
     onFinish: () -> Unit,
+    onViewOrder: () -> Unit,
 ) {
     var paymentId by remember { mutableStateOf(initialPaymentId) }
     var status by remember { mutableStateOf("pending") }
@@ -75,7 +76,7 @@ fun PaymentScreen(
         Spacer(modifier = Modifier.height(12.dp))
 
         when (status) {
-            "succeeded" -> SucceededBlock(onFinish = onFinish)
+            "succeeded" -> SucceededBlock(onFinish = onFinish, onViewOrder = onViewOrder)
 
             "failed" -> FailedBlock(
                 failReason = failReason,
@@ -104,15 +105,16 @@ fun PaymentScreen(
 }
 
 @Composable
-private fun SucceededBlock(onFinish: () -> Unit) {
+private fun SucceededBlock(onFinish: () -> Unit, onViewOrder: () -> Unit) {
     Text(
         text = "支付成功",
         style = MaterialTheme.typography.titleMedium,
         color = MaterialTheme.colorScheme.primary,
     )
-    Text(text = "订单已支付，物流与售后入口在 D5 订单页", style = MaterialTheme.typography.bodySmall)
+    Text(text = "订单已支付，可查看物流与售后入口", style = MaterialTheme.typography.bodySmall)
     Spacer(modifier = Modifier.height(12.dp))
-    Button(onClick = onFinish, modifier = Modifier.fillMaxWidth()) { Text(text = "返回商城") }
+    Button(onClick = onViewOrder, modifier = Modifier.fillMaxWidth()) { Text(text = "查看订单") }
+    TextButton(onClick = onFinish) { Text(text = "返回商城") }
 }
 
 @Composable
