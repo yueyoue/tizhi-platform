@@ -47,6 +47,8 @@ const baseEnvSchema = z.object({
   WECHAT_MCHID: z.string().min(1).optional(),
   WECHAT_API_V3_KEY: z.string().min(1).optional(),
   WECHAT_CERT_PEM: z.string().min(1).optional(),
+  /** 微信回调时间戳容忍窗口（秒），防重放；默认 5 分钟 */
+  WECHAT_CALLBACK_TOLERANCE_SECONDS: z.coerce.number().int().min(30).max(3600).default(300),
 });
 
 export const envSchema = baseEnvSchema.superRefine((env, ctx) => {

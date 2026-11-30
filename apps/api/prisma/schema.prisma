@@ -847,3 +847,37 @@ model Payment {
   @@index([userId, createdAt])
   @@map("payments")
 }
+
+/// 支付回调来源（T3.6）：微信 V3 回调 / Mock 回调（仅 mock 通道）
+enum PaymentCallbackSource {
+  wechat
+  mock
+}
+
+/// 支付回调处理结果（T3.6）：applied 首次生效 / duplicate 重复回调 / rejected 拒绝 / error 处理异常
+enum PaymentCallbackResult {
+  applied
+  duplicate
+  rejected
+  error
+}
+
+/// 支付回调日志（T3.6，S2）：原始报文 + 验签结果 + 处理结果，只追加不可改（UPDATE 触发器）
+model PaymentCallbackLog {
+  id                String                @id @default(cuid())
+  source            PaymentCallbackSource
+  /// 支付单号（伪造回调可能解析不到，允许为空）
+  paymentNo         String?               @map("payment_no")
+  providerTradeNo   String?               @map("provider_trade_no")
+  /// 原始回调体（截断保存，便于事后复核）
+  rawBody           String                @map("raw_body")
+  signatureVerified Boolean               @default(false) @map("signature_verified")
+  result            PaymentCallbackResult
+  reason            String?
+  amountCents       Int?                  @map("amount_cents")
+  createdAt         DateTime              @default(now()) @map("created_at")
+
+  @@index([paymentNo])
+  @@index([result, createdAt])
+  @@map("payment_callback_logs")
+}

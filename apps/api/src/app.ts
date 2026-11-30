@@ -18,7 +18,18 @@ export async function createApp(): Promise<INestApplication> {
 
   // 自管 body 解析：默认 100kb 会把大图请求挡在业务校验之前（413→统一错误体 500）；
   // 提高上限后由 validateImageUpload 按 5MB 精确拦截并返回 400（安全验收 S6）
-  app.use(json({ limit: BODY_LIMIT }));
+  app.use(
+    json({
+      limit: BODY_LIMIT,
+      verify: (req, _res, buf) => {
+        // 支付回调验签必须用原始报文：只对回调路径留存，避免大图请求也复制一份内存
+        const url = (req as { url?: string }).url ?? '';
+        if (url.includes('/payments/callback/')) {
+          (req as { rawBody?: string }).rawBody = buf.toString('utf8');
+        }
+      },
+    }),
+  );
   app.use(urlencoded({ extended: true, limit: BODY_LIMIT }));
 
   app.useLogger(app.get(JsonLogger));
