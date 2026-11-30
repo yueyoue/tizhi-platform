@@ -1,4 +1,13 @@
-import { Body, Controller, Param, Post, Req, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Post,
+  Req,
+  UseGuards,
+} from '@nestjs/common';
 import { ApiBearerAuth, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 import { AdminRequest, RbacGuard } from '../admin/rbac.guard';
@@ -22,6 +31,7 @@ export class AdminOrderController {
   constructor(private readonly orders: OrderService) {}
 
   @Post(':id/status')
+  @HttpCode(HttpStatus.OK)
   @RequirePermission('order', 'write')
   @ApiBearerAuth()
   @ApiOperation({ summary: '订单状态流转（白名单校验；非法跳转 409）' })
