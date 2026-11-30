@@ -21,6 +21,7 @@ import {
   placeholderQuestions,
   SCALE_CODE,
 } from '../../src/modules/scale/scale-checksum';
+import { ensureDemoCatalog } from './demo-catalog';
 
 const prisma = new PrismaClient();
 
@@ -393,11 +394,13 @@ async function main(): Promise<void> {
   const adviceLib = await ensureAdviceLibrary();
   const templateVersion = await ensureReportTemplate();
   const promptVersion = await ensureAiPrompt();
+  const catalog = await ensureDemoCatalog(prisma);
 
   console.log(
     `seed ok: user=${user.id} agreements=${agreementSeeds.length} admin=system_admin ` +
       `scale=${scaleVersion} labels=${labelCount} advice=${adviceLib.version}(${adviceLib.entries}) ` +
-      `reportTemplate=${templateVersion} aiPrompt=${promptVersion}`,
+      `reportTemplate=${templateVersion} aiPrompt=${promptVersion} ` +
+      `catalog=${catalog.products}products/${catalog.skus}skus/${catalog.categories}categories/${catalog.tags}tags`,
   );
 }
 

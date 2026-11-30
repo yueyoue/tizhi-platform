@@ -14,8 +14,12 @@ android {
         targetSdk = 35
         versionCode = 1
         versionName = "0.1.0"
-        // 结果页 H5（T2.10）：模拟器用 10.0.2.2 访问宿主 API；真机联调时改成局域网地址
-        buildConfigField("String", "API_BASE_URL", "\"http://10.0.2.2:3000\"")
+        // 结果页 H5（T2.10）：默认模拟器用 10.0.2.2 访问宿主 API；
+        // 真机联调不改代码，传 `-PapiBaseUrl=http://<局域网IP>:3000` 覆盖
+        val apiBaseUrl = (project.findProperty("apiBaseUrl") as String?)?.trim()
+            ?.takeIf { value -> value.isNotEmpty() }
+            ?: "http://10.0.2.2:3000"
+        buildConfigField("String", "API_BASE_URL", "\"$apiBaseUrl\"")
     }
 
     buildTypes {
