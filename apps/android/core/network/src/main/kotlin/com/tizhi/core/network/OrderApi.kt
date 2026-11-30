@@ -38,12 +38,17 @@ data class Order(
     val orderNo: String,
     val status: String,
     val totalAmountCents: Int,
+    val refundedAmountCents: Int,
     val receiverName: String,
     val receiverPhone: String,
     val receiverAddress: String,
+    val remark: String?,
     val items: List<OrderItem>,
     val createdAt: String,
     val paidAt: String?,
+    val shippedAt: String?,
+    val completedAt: String?,
+    val cancelledAt: String?,
 )
 
 data class OrderPage(val items: List<Order>, val total: Int)
@@ -190,9 +195,11 @@ object OrderJson {
         orderNo = HttpJson.string(obj, "orderNo") ?: "",
         status = HttpJson.string(obj, "status") ?: "",
         totalAmountCents = HttpJson.int(obj, "totalAmountCents") ?: 0,
+        refundedAmountCents = HttpJson.int(obj, "refundedAmountCents") ?: 0,
         receiverName = HttpJson.string(obj, "receiverName") ?: "",
         receiverPhone = HttpJson.string(obj, "receiverPhone") ?: "",
         receiverAddress = HttpJson.string(obj, "receiverAddress") ?: "",
+        remark = HttpJson.string(obj, "remark"),
         items = HttpJson.array(obj, "items").map { element ->
             val item = element.jsonObject
             OrderItem(
@@ -205,5 +212,8 @@ object OrderJson {
         },
         createdAt = HttpJson.string(obj, "createdAt") ?: "",
         paidAt = HttpJson.string(obj, "paidAt"),
+        shippedAt = HttpJson.string(obj, "shippedAt"),
+        completedAt = HttpJson.string(obj, "completedAt"),
+        cancelledAt = HttpJson.string(obj, "cancelledAt"),
     )
 }

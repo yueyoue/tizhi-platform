@@ -39,9 +39,11 @@ import com.tizhi.core.network.AuthApi
 import com.tizhi.core.network.CartApi
 import com.tizhi.core.network.HttpAuthApi
 import com.tizhi.core.network.HttpCartApi
+import com.tizhi.core.network.HttpLogisticsApi
 import com.tizhi.core.network.HttpOrderApi
 import com.tizhi.core.network.HttpPaymentApi
 import com.tizhi.core.network.HttpStorefrontApi
+import com.tizhi.core.network.LogisticsApi
 import com.tizhi.core.network.OrderApi
 import com.tizhi.core.network.PaymentApi
 import com.tizhi.core.network.StorefrontApi
@@ -51,6 +53,8 @@ import com.tizhi.feature.assessment.AssessmentScreen
 import com.tizhi.feature.checkout.CartScreen
 import com.tizhi.feature.checkout.CheckoutScreen
 import com.tizhi.feature.checkout.PaymentScreen
+import com.tizhi.feature.orders.OrderDetailScreen
+import com.tizhi.feature.orders.OrderListScreen
 import com.tizhi.feature.result.ResultScreen
 import com.tizhi.feature.store.ProductDetailScreen
 import com.tizhi.feature.store.StoreListScreen
@@ -74,6 +78,7 @@ class MainActivity : ComponentActivity() {
         val cartApi = HttpCartApi(http)
         val orderApi = HttpOrderApi(http)
         val paymentApi = HttpPaymentApi(http)
+        val logisticsApi = HttpLogisticsApi(http)
         setContent {
             TizhiTheme {
                 Surface(modifier = Modifier.fillMaxSize()) {
@@ -84,6 +89,7 @@ class MainActivity : ComponentActivity() {
                         cartApi = cartApi,
                         orderApi = orderApi,
                         paymentApi = paymentApi,
+                        logisticsApi = logisticsApi,
                     )
                 }
             }
@@ -113,6 +119,7 @@ private fun DemoRoot(
     cartApi: CartApi,
     orderApi: OrderApi,
     paymentApi: PaymentApi,
+    logisticsApi: LogisticsApi,
 ) {
     var state by remember { mutableStateOf<SessionState>(SessionState.Loading) }
     val scope = rememberCoroutineScope()
@@ -150,6 +157,7 @@ private fun DemoRoot(
             cartApi = cartApi,
             orderApi = orderApi,
             paymentApi = paymentApi,
+            logisticsApi = logisticsApi,
             accessToken = session.accessToken(),
         )
     }
@@ -181,6 +189,7 @@ fun TizhiNavHost(
     cartApi: CartApi,
     orderApi: OrderApi,
     paymentApi: PaymentApi,
+    logisticsApi: LogisticsApi,
     accessToken: String?,
 ) {
     val navController = rememberNavController()
@@ -278,6 +287,33 @@ fun TizhiNavHost(
                             launchSingleTop = true
                         }
                     },
+                    onViewOrder = {
+                        navController.navigate("orders/${entry.arguments?.getString("orderId").orEmpty()}") {
+                            popUpTo("store") { inclusive = false }
+                            launchSingleTop = true
+                        }
+                    },
+                )
+            }
+            composable("orders") {
+                OrderListScreen(
+                    api = orderApi,
+                    onOpenOrder = { id -> navController.navigate("orders/$id") },
+                )
+            }
+            composable(
+                route = "orders/{orderId}",
+                arguments = listOf(navArgument("orderId") { type = NavType.StringType }),
+            ) { entry ->
+                OrderDetailScreen(
+                    orderApi = orderApi,
+                    paymentApi = paymentApi,
+                    logisticsApi = logisticsApi,
+                    orderId = entry.arguments?.getString("orderId").orEmpty(),
+                    onBack = { navController.popBackStack() },
+                    onPay = { orderId, paymentId, amount ->
+                        navController.navigate("pay/$orderId/$paymentId/$amount")
+                    },
                 )
             }
             composable("assessment") {
@@ -300,7 +336,9 @@ fun TizhiNavHost(
                 AdviceScreen(onOpenFoods = { navController.navigate("advice/foods") })
             }
             composable("advice/foods") { FoodListScreen() }
-            composable("mine") { MineScreen() }
+            composable("mine") {
+                MineScreen(onOpenOrders = { navController.navigate("orders") })
+            }
         }
     }
 }
@@ -313,13 +351,12 @@ private fun tabLabel(route: String): String = when (route) {
 }
 
 @Composable
-fun MineScreen() {
+fun MineScreen(onOpenOrders: () -> Unit) {
     Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
         Text(text = "我的", style = MaterialTheme.typography.headlineSmall)
         Text(text = "演示账号 $DEMO_PHONE", style = MaterialTheme.typography.bodyMedium)
-        Text(
-            text = "订单、物流、售后、地址簿在 D5 接入",
-            style = MaterialTheme.typography.bodySmall,
-        )
+        Spacer(modifier = Modifier.height(12.dp))
+        TextButton(onClick = onOpenOrders) { Text(text = "我的订单 →") }
+        Text(text = "售后申请与地址簿后续接入", style = MaterialTheme.typography.bodySmall)
     }
 }
