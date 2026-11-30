@@ -112,6 +112,11 @@ All URIs are relative to *http://localhost*
 | *AuthApi* | [**authControllerRefresh**](docs/AuthApi.md#authcontrollerrefresh) | **POST** /v1/auth/token/refresh | 刷新令牌（设备绑定；refresh 轮换） |
 | *AuthApi* | [**authControllerSendSms**](docs/AuthApi.md#authcontrollersendsms) | **POST** /v1/auth/sms/send | 发送登录验证码（60s 频控 + 单日上限） |
 | *AuthApi* | [**authControllerSmsLogin**](docs/AuthApi.md#authcontrollersmslogin) | **POST** /v1/auth/sms/login | 短信验证码登录（AuthProvider.verify(凭证) → userId + 会话令牌） |
+| *CartApi* | [**cartControllerAdd**](docs/CartApi.md#cartcontrolleradd) | **POST** /v1/cart/items | 加入购物车（同 SKU 合并累加；校验在售/启用/库存） |
+| *CartApi* | [**cartControllerList**](docs/CartApi.md#cartcontrollerlist) | **GET** /v1/cart | 购物车列表（失效条目实时标记，汇总只计有效项） |
+| *CartApi* | [**cartControllerRemove**](docs/CartApi.md#cartcontrollerremove) | **DELETE** /v1/cart/items/{id} | 删除购物车条目（仅本人条目，他人条目 404） |
+| *CartApi* | [**cartControllerRemoveInvalid**](docs/CartApi.md#cartcontrollerremoveinvalid) | **DELETE** /v1/cart/invalid | 一键清理失效条目（下架/停用/无货/库存不足） |
+| *CartApi* | [**cartControllerUpdateQuantity**](docs/CartApi.md#cartcontrollerupdatequantity) | **PUT** /v1/cart/items/{id} | 修改数量（1–99，仅本人条目） |
 | *ClientApi* | [**capabilitiesControllerGet**](docs/ClientApi.md#capabilitiescontrollerget) | **GET** /v1/client/capabilities | 端能力开关（按 x-client 返回） |
 | *ComplianceApi* | [**complianceControllerCheck**](docs/ComplianceApi.md#compliancecontrollercheck) | **POST** /v1/compliance/check | 内容合规预检（命中即拦截；命中写命中记录，不存原文） |
 | *ConsentApi* | [**consentControllerAgreements**](docs/ConsentApi.md#consentcontrolleragreements) | **GET** /v1/consents/agreements | 当前生效协议清单（首启弹窗用；公开接口） |
@@ -161,6 +166,9 @@ All URIs are relative to *http://localhost*
  - [org.openapitools.client.models.CancelDeletionResponseDto](docs/CancelDeletionResponseDto.md)
  - [org.openapitools.client.models.CapabilitiesResponseDto](docs/CapabilitiesResponseDto.md)
  - [org.openapitools.client.models.CapabilityFlagsDto](docs/CapabilityFlagsDto.md)
+ - [org.openapitools.client.models.CartDto](docs/CartDto.md)
+ - [org.openapitools.client.models.CartItemDto](docs/CartItemDto.md)
+ - [org.openapitools.client.models.CartSummaryDto](docs/CartSummaryDto.md)
  - [org.openapitools.client.models.ComplianceCheckRequestDto](docs/ComplianceCheckRequestDto.md)
  - [org.openapitools.client.models.ComplianceCheckResultDto](docs/ComplianceCheckResultDto.md)
  - [org.openapitools.client.models.ComplianceHitDto](docs/ComplianceHitDto.md)

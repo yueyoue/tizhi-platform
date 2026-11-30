@@ -1215,6 +1215,136 @@ export interface CapabilityFlagsDto {
 /**
  * 
  * @export
+ * @interface CartDto
+ */
+export interface CartDto {
+    /**
+     * 
+     * @type {Array<CartItemDto>}
+     * @memberof CartDto
+     */
+    items: Array<CartItemDto>;
+    /**
+     * 
+     * @type {CartSummaryDto}
+     * @memberof CartDto
+     */
+    summary: CartSummaryDto;
+}
+/**
+ * 
+ * @export
+ * @interface CartItemDto
+ */
+export interface CartItemDto {
+    /**
+     * 
+     * @type {string}
+     * @memberof CartItemDto
+     */
+    id: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof CartItemDto
+     */
+    skuId: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof CartItemDto
+     */
+    productId: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof CartItemDto
+     */
+    productTitle: string;
+    /**
+     * 规格组合
+     * @type {string}
+     * @memberof CartItemDto
+     */
+    spec: string;
+    /**
+     * 单价（分）：一律服务端价，客户端价格不参与计算（S1）
+     * @type {number}
+     * @memberof CartItemDto
+     */
+    priceCents: number;
+    /**
+     * 
+     * @type {number}
+     * @memberof CartItemDto
+     */
+    quantity: number;
+    /**
+     * 当前库存
+     * @type {number}
+     * @memberof CartItemDto
+     */
+    stock: number;
+    /**
+     * 是否可结算（下架/停用/无货/库存不足为 false）
+     * @type {boolean}
+     * @memberof CartItemDto
+     */
+    valid: boolean;
+    /**
+     * 失效原因，valid=true 时为 null
+     * @type {string}
+     * @memberof CartItemDto
+     */
+    invalidReason?: CartItemDtoInvalidReasonEnum;
+}
+
+
+/**
+ * @export
+ */
+export const CartItemDtoInvalidReasonEnum = {
+    ProductNotOnSale: 'product_not_on_sale',
+    SkuDisabled: 'sku_disabled',
+    OutOfStock: 'out_of_stock',
+    InsufficientStock: 'insufficient_stock'
+} as const;
+export type CartItemDtoInvalidReasonEnum = typeof CartItemDtoInvalidReasonEnum[keyof typeof CartItemDtoInvalidReasonEnum];
+
+/**
+ * 
+ * @export
+ * @interface CartSummaryDto
+ */
+export interface CartSummaryDto {
+    /**
+     * 条目数（含失效）
+     * @type {number}
+     * @memberof CartSummaryDto
+     */
+    itemCount: number;
+    /**
+     * 有效项数量合计
+     * @type {number}
+     * @memberof CartSummaryDto
+     */
+    totalQuantity: number;
+    /**
+     * 有效项金额合计（分），服务端计算（S1）
+     * @type {number}
+     * @memberof CartSummaryDto
+     */
+    totalAmountCents: number;
+    /**
+     * 失效条目数
+     * @type {number}
+     * @memberof CartSummaryDto
+     */
+    invalidCount: number;
+}
+/**
+ * 
+ * @export
  * @interface ComplianceCheckRequestDto
  */
 export interface ComplianceCheckRequestDto {

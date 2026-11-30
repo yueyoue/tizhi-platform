@@ -9,6 +9,7 @@ import { AdviceModule } from './modules/advice/advice.module';
 import { AssessmentModule } from './modules/assessment/assessment.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { CapabilitiesModule } from './modules/capabilities/capabilities.module';
+import { CartModule } from './modules/cart/cart.module';
 import { CatalogModule } from './modules/catalog/catalog.module';
 import { ComplianceModule } from './modules/compliance/compliance.module';
 import { ConsentModule } from './modules/consent/consent.module';
@@ -31,6 +32,7 @@ import { ScaleModule } from './modules/scale/scale.module';
     ReportModule,
     ComplianceModule,
     CatalogModule,
+    CartModule,
     ProductModule,
   ],
   providers: [JsonLogger, { provide: APP_FILTER, useClass: HttpExceptionFilter }],

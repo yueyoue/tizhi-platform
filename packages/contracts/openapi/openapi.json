@@ -2146,6 +2146,157 @@
         ]
       }
     },
+    "/v1/cart": {
+      "get": {
+        "operationId": "CartController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CartDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "购物车列表（失效条目实时标记，汇总只计有效项）",
+        "tags": [
+          "cart"
+        ]
+      }
+    },
+    "/v1/cart/items": {
+      "post": {
+        "operationId": "CartController_add",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CartDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "加入购物车（同 SKU 合并累加；校验在售/启用/库存）",
+        "tags": [
+          "cart"
+        ]
+      }
+    },
+    "/v1/cart/items/{id}": {
+      "put": {
+        "operationId": "CartController_updateQuantity",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CartDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "修改数量（1–99，仅本人条目）",
+        "tags": [
+          "cart"
+        ]
+      },
+      "delete": {
+        "operationId": "CartController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CartDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "删除购物车条目（仅本人条目，他人条目 404）",
+        "tags": [
+          "cart"
+        ]
+      }
+    },
+    "/v1/cart/invalid": {
+      "delete": {
+        "operationId": "CartController_removeInvalid",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CartDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "一键清理失效条目（下架/停用/无货/库存不足）",
+        "tags": [
+          "cart"
+        ]
+      }
+    },
     "/v1/admin/products": {
       "get": {
         "operationId": "ProductController_list",
@@ -5223,6 +5374,108 @@
         "required": [
           "items",
           "total"
+        ]
+      },
+      "CartItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "skuId": {
+            "type": "string"
+          },
+          "productId": {
+            "type": "string"
+          },
+          "productTitle": {
+            "type": "string"
+          },
+          "spec": {
+            "type": "string",
+            "description": "规格组合"
+          },
+          "priceCents": {
+            "type": "number",
+            "description": "单价（分）：一律服务端价，客户端价格不参与计算（S1）"
+          },
+          "quantity": {
+            "type": "number"
+          },
+          "stock": {
+            "type": "number",
+            "description": "当前库存"
+          },
+          "valid": {
+            "type": "boolean",
+            "description": "是否可结算（下架/停用/无货/库存不足为 false）"
+          },
+          "invalidReason": {
+            "type": "string",
+            "enum": [
+              "product_not_on_sale",
+              "sku_disabled",
+              "out_of_stock",
+              "insufficient_stock"
+            ],
+            "description": "失效原因，valid=true 时为 null"
+          }
+        },
+        "required": [
+          "id",
+          "skuId",
+          "productId",
+          "productTitle",
+          "spec",
+          "priceCents",
+          "quantity",
+          "stock",
+          "valid"
+        ]
+      },
+      "CartSummaryDto": {
+        "type": "object",
+        "properties": {
+          "itemCount": {
+            "type": "number",
+            "description": "条目数（含失效）"
+          },
+          "totalQuantity": {
+            "type": "number",
+            "description": "有效项数量合计"
+          },
+          "totalAmountCents": {
+            "type": "number",
+            "description": "有效项金额合计（分），服务端计算（S1）"
+          },
+          "invalidCount": {
+            "type": "number",
+            "description": "失效条目数"
+          }
+        },
+        "required": [
+          "itemCount",
+          "totalQuantity",
+          "totalAmountCents",
+          "invalidCount"
+        ]
+      },
+      "CartDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CartItemDto"
+            }
+          },
+          "summary": {
+            "$ref": "#/components/schemas/CartSummaryDto"
+          }
+        },
+        "required": [
+          "items",
+          "summary"
         ]
       },
       "ProductImageDto": {
