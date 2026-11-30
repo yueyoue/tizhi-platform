@@ -86,7 +86,7 @@ export const productImageDeleteSchema = z.object({
   key: z.string().min(1).max(500),
 });
 
-export function parseProductBody<T>(schema: z.ZodType<T>, body: unknown): T {
+export function parseProductBody<S extends z.ZodTypeAny>(schema: S, body: unknown): z.infer<S> {
   const parsed = schema.safeParse(body ?? {});
   if (!parsed.success) {
     const first = parsed.error.issues[0];
