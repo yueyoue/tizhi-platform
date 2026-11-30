@@ -3,28 +3,40 @@ package com.tizhi.app
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -32,6 +44,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.tizhi.core.design.TizhiIcons
 import com.tizhi.core.design.TizhiTheme
 import com.tizhi.core.network.AccessTokenProvider
 import com.tizhi.core.network.ApiHttp
@@ -49,7 +62,6 @@ import com.tizhi.core.network.PaymentApi
 import com.tizhi.core.network.StorefrontApi
 import com.tizhi.feature.advice.AdviceScreen
 import com.tizhi.feature.advice.FoodListScreen
-import com.tizhi.feature.assessment.AssessmentScreen
 import com.tizhi.feature.checkout.CartScreen
 import com.tizhi.feature.checkout.CheckoutScreen
 import com.tizhi.feature.checkout.PaymentScreen
@@ -63,7 +75,22 @@ import kotlinx.coroutines.launch
 /** 演示账号（服务端 `DEMO_LOGIN_ENABLED=true` 时才可用） */
 const val DEMO_PHONE = "13900000000"
 
-private val TOP_LEVEL_ROUTES = listOf("store", "cart", "assessment", "mine")
+private val TOP_LEVEL_ROUTES = setOf("home", "knowledge", "advisor", "store", "mine")
+
+private data class TabSpec(
+    val route: String,
+    val label: String,
+    val icon: ImageVector,
+    val center: Boolean = false,
+)
+
+private val TABS = listOf(
+    TabSpec("home", "首页", TizhiIcons.Home),
+    TabSpec("knowledge", "知识", TizhiIcons.Knowledge),
+    TabSpec("advisor", "养生顾问", TizhiIcons.Advisor, center = true),
+    TabSpec("store", "商城", TizhiIcons.Store),
+    TabSpec("mine", "我的", TizhiIcons.Mine),
+)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -81,7 +108,7 @@ class MainActivity : ComponentActivity() {
         val logisticsApi = HttpLogisticsApi(http)
         setContent {
             TizhiTheme {
-                Surface(modifier = Modifier.fillMaxSize()) {
+                Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                     DemoRoot(
                         session = session,
                         authApi = authApi,
@@ -105,12 +132,6 @@ private sealed interface SessionState {
     data class Failed(val message: String) : SessionState
 }
 
-/**
- * 演示登录门禁（D3，按 D2 决策：不做短信 UI，进入即用演示账号）。
- *
- * 本地已有令牌则直接进页面；没有则调 `POST /v1/auth/demo-login` 换取令牌并落盘。
- * 失败时给出可读原因与重试，不静默进入「看起来能用但没有身份」的状态。
- */
 @Composable
 private fun DemoRoot(
     session: SessionStore,
@@ -122,6 +143,7 @@ private fun DemoRoot(
     logisticsApi: LogisticsApi,
 ) {
     var state by remember { mutableStateOf<SessionState>(SessionState.Loading) }
+    var hasResult by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
     suspend fun login() {
@@ -159,6 +181,8 @@ private fun DemoRoot(
             paymentApi = paymentApi,
             logisticsApi = logisticsApi,
             accessToken = session.accessToken(),
+            hasResult = hasResult,
+            onAssessed = { hasResult = true },
         )
     }
 }
@@ -191,6 +215,8 @@ fun TizhiNavHost(
     paymentApi: PaymentApi,
     logisticsApi: LogisticsApi,
     accessToken: String?,
+    hasResult: Boolean,
+    onAssessed: () -> Unit,
 ) {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
@@ -198,42 +224,52 @@ fun TizhiNavHost(
     val showTabs = route != null && route in TOP_LEVEL_ROUTES
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
             if (showTabs) {
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
-                    horizontalArrangement = Arrangement.SpaceEvenly,
-                ) {
-                    TOP_LEVEL_ROUTES.forEach { target ->
-                        TextButton(
-                            onClick = {
-                                navController.navigate(target) {
-                                    popUpTo(navController.graph.startDestinationId) { saveState = true }
-                                    launchSingleTop = true
-                                    restoreState = true
-                                }
-                            },
-                        ) {
-                            Text(
-                                text = tabLabel(target),
-                                style = MaterialTheme.typography.labelLarge,
-                                color = if (route == target) {
-                                    MaterialTheme.colorScheme.primary
-                                } else {
-                                    MaterialTheme.colorScheme.onSurfaceVariant
-                                },
-                            )
-                        }
+                TizhiBottomBar(selected = route.orEmpty(), onSelect = { target ->
+                    navController.navigate(target) {
+                        popUpTo(navController.graph.startDestinationId) { saveState = true }
+                        launchSingleTop = true
+                        restoreState = true
                     }
-                }
+                })
             }
         },
     ) { padding ->
         NavHost(
             navController = navController,
-            startDestination = "store",
+            startDestination = "home",
             modifier = Modifier.padding(padding),
         ) {
+            composable("home") {
+                HomeScreen(
+                    storefrontApi = storefrontApi,
+                    hasResult = hasResult,
+                    onStartAssessment = { navController.navigate("advisor") },
+                    onOpenKnowledge = { navController.navigate("knowledge") },
+                    onOpenArticle = { id -> navController.navigate("knowledge/$id") },
+                    onOpenStore = { navController.navigate("store") },
+                )
+            }
+            composable("knowledge") {
+                KnowledgeScreen(onOpenArticle = { id -> navController.navigate("knowledge/$id") })
+            }
+            composable(
+                route = "knowledge/{articleId}",
+                arguments = listOf(navArgument("articleId") { type = NavType.StringType }),
+            ) { entry ->
+                KnowledgeDetailScreen(
+                    articleId = entry.arguments?.getString("articleId").orEmpty(),
+                    onBack = { navController.popBackStack() },
+                )
+            }
+            composable("advisor") {
+                AdvisorScreen(
+                    onFinished = onAssessed,
+                    onBackHome = { navController.navigate("home") },
+                )
+            }
             composable("store") {
                 StoreListScreen(
                     api = storefrontApi,
@@ -253,10 +289,7 @@ fun TizhiNavHost(
                 )
             }
             composable("cart") {
-                CartScreen(
-                    api = cartApi,
-                    onCheckout = { navController.navigate("checkout") },
-                )
+                CartScreen(api = cartApi, onCheckout = { navController.navigate("checkout") })
             }
             composable("checkout") {
                 CheckoutScreen(
@@ -316,10 +349,8 @@ fun TizhiNavHost(
                     },
                 )
             }
-            composable("assessment") {
-                AssessmentScreen(
-                    onSubmitted = { sessionId -> navController.navigate("result/$sessionId") },
-                )
+            composable("mine") {
+                MineScreen(onOpenOrders = { navController.navigate("orders") })
             }
             composable(
                 route = "result/{sessionId}",
@@ -336,27 +367,83 @@ fun TizhiNavHost(
                 AdviceScreen(onOpenFoods = { navController.navigate("advice/foods") })
             }
             composable("advice/foods") { FoodListScreen() }
-            composable("mine") {
-                MineScreen(onOpenOrders = { navController.navigate("orders") })
-            }
         }
     }
 }
 
-private fun tabLabel(route: String): String = when (route) {
-    "store" -> "商城"
-    "cart" -> "购物车"
-    "assessment" -> "评测"
-    else -> "我的"
+@Composable
+private fun TizhiBottomBar(selected: String, onSelect: (String) -> Unit) {
+    Box(modifier = Modifier.fillMaxWidth().height(96.dp)) {
+        Surface(
+            color = MaterialTheme.colorScheme.surface,
+            shadowElevation = 10.dp,
+            modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth(),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth().height(74.dp).padding(bottom = 4.dp),
+                verticalAlignment = Alignment.Bottom,
+            ) {
+                TABS.forEach { tab ->
+                    if (tab.center) {
+                        Spacer(modifier = Modifier.weight(1f))
+                    } else {
+                        TabItem(tab = tab, active = tab.route == selected, modifier = Modifier.weight(1f)) {
+                            onSelect(tab.route)
+                        }
+                    }
+                }
+            }
+        }
+        val centerTab = TABS.first { tab -> tab.center }
+        Column(
+            modifier = Modifier.align(Alignment.BottomCenter).offset(y = (-30).dp)
+                .clickable { onSelect(centerTab.route) },
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Box(
+                modifier = Modifier.size(56.dp).clip(RoundedCornerShape(20.dp))
+                    .background(MaterialTheme.colorScheme.primary),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = centerTab.icon,
+                    contentDescription = centerTab.label,
+                    tint = Color.White,
+                    modifier = Modifier.size(26.dp),
+                )
+            }
+            Text(
+                text = centerTab.label,
+                style = MaterialTheme.typography.labelMedium,
+                color = if (selected == centerTab.route) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                },
+                modifier = Modifier.padding(top = 2.dp),
+            )
+        }
+    }
 }
 
 @Composable
-fun MineScreen(onOpenOrders: () -> Unit) {
-    Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
-        Text(text = "我的", style = MaterialTheme.typography.headlineSmall)
-        Text(text = "演示账号 $DEMO_PHONE", style = MaterialTheme.typography.bodyMedium)
-        Spacer(modifier = Modifier.height(12.dp))
-        TextButton(onClick = onOpenOrders) { Text(text = "我的订单 →") }
-        Text(text = "售后申请与地址簿后续接入", style = MaterialTheme.typography.bodySmall)
+private fun TabItem(tab: TabSpec, active: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    Column(
+        modifier = modifier.fillMaxHeight().clickable(onClick = onClick).padding(bottom = 6.dp),
+        verticalArrangement = Arrangement.Bottom,
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Icon(
+            imageVector = tab.icon,
+            contentDescription = tab.label,
+            tint = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(22.dp),
+        )
+        Text(
+            text = tab.label,
+            style = MaterialTheme.typography.labelMedium,
+            color = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 3.dp),
+        )
     }
 }
