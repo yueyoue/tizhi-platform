@@ -2318,6 +2318,69 @@ export interface LabelUpdateResponseDto {
 /**
  * 
  * @export
+ * @interface LogisticsDto
+ */
+export interface LogisticsDto {
+    /**
+     * 
+     * @type {ShipmentDto}
+     * @memberof LogisticsDto
+     */
+    shipment: ShipmentDto;
+    /**
+     * 
+     * @type {string}
+     * @memberof LogisticsDto
+     */
+    status: LogisticsDtoStatusEnum;
+    /**
+     * 
+     * @type {Array<LogisticsEventDto>}
+     * @memberof LogisticsDto
+     */
+    events: Array<LogisticsEventDto>;
+}
+
+
+/**
+ * @export
+ */
+export const LogisticsDtoStatusEnum = {
+    Shipped: 'shipped',
+    InTransit: 'in_transit',
+    Delivered: 'delivered',
+    Returned: 'returned'
+} as const;
+export type LogisticsDtoStatusEnum = typeof LogisticsDtoStatusEnum[keyof typeof LogisticsDtoStatusEnum];
+
+/**
+ * 
+ * @export
+ * @interface LogisticsEventDto
+ */
+export interface LogisticsEventDto {
+    /**
+     * 事件时间（ISO）
+     * @type {string}
+     * @memberof LogisticsEventDto
+     */
+    at: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof LogisticsEventDto
+     */
+    description: string;
+    /**
+     * 
+     * @type {object}
+     * @memberof LogisticsEventDto
+     */
+    location?: object;
+}
+/**
+ * 
+ * @export
  * @interface LogoutResponseDto
  */
 export interface LogoutResponseDto {
@@ -3813,6 +3876,99 @@ export interface SendSmsResponseDto {
      * @memberof SendSmsResponseDto
      */
     ok: boolean;
+}
+/**
+ * 
+ * @export
+ * @interface ShipmentDto
+ */
+export interface ShipmentDto {
+    /**
+     * 
+     * @type {string}
+     * @memberof ShipmentDto
+     */
+    id: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof ShipmentDto
+     */
+    shipmentNo: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof ShipmentDto
+     */
+    orderId: string;
+    /**
+     * 承运商编码（如 SF）
+     * @type {string}
+     * @memberof ShipmentDto
+     */
+    carrier: string;
+    /**
+     * 
+     * @type {object}
+     * @memberof ShipmentDto
+     */
+    carrierName?: object;
+    /**
+     * 
+     * @type {string}
+     * @memberof ShipmentDto
+     */
+    trackingNo: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof ShipmentDto
+     */
+    status: ShipmentDtoStatusEnum;
+    /**
+     * 
+     * @type {string}
+     * @memberof ShipmentDto
+     */
+    shippedAt: string;
+    /**
+     * 
+     * @type {object}
+     * @memberof ShipmentDto
+     */
+    deliveredAt?: object;
+}
+
+
+/**
+ * @export
+ */
+export const ShipmentDtoStatusEnum = {
+    Shipped: 'shipped',
+    InTransit: 'in_transit',
+    Delivered: 'delivered',
+    Returned: 'returned'
+} as const;
+export type ShipmentDtoStatusEnum = typeof ShipmentDtoStatusEnum[keyof typeof ShipmentDtoStatusEnum];
+
+/**
+ * 
+ * @export
+ * @interface ShipmentListDto
+ */
+export interface ShipmentListDto {
+    /**
+     * 
+     * @type {Array<ShipmentDto>}
+     * @memberof ShipmentListDto
+     */
+    items: Array<ShipmentDto>;
+    /**
+     * 
+     * @type {number}
+     * @memberof ShipmentListDto
+     */
+    total: number;
 }
 /**
  * 

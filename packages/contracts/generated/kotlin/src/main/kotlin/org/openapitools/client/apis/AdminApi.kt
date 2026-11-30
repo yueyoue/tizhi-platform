@@ -55,6 +55,8 @@ import org.openapitools.client.models.RoleAssignmentResponseDto
 import org.openapitools.client.models.RolesResponseDto
 import org.openapitools.client.models.ScaleVersionDetailDto
 import org.openapitools.client.models.ScaleVersionListDto
+import org.openapitools.client.models.ShipmentDto
+import org.openapitools.client.models.ShipmentListDto
 
 import com.squareup.moshi.Json
 
@@ -2241,6 +2243,148 @@ class AdminApi(basePath: kotlin.String = defaultBasePath, client: Call.Factory =
         return RequestConfig(
             method = RequestMethod.POST,
             path = "/v1/admin/payments/reconcile",
+            query = localVariableQuery,
+            headers = localVariableHeaders,
+            requiresAuthentication = false,
+            body = localVariableBody
+        )
+    }
+
+    /**
+     * 按订单查发货单（单商户整单发货，通常 1 条）
+     * 
+     * @param id 
+     * @return ShipmentListDto
+     * @throws IllegalStateException If the request is not correctly configured
+     * @throws IOException Rethrows the OkHttp execute method exception
+     * @throws UnsupportedOperationException If the API returns an informational or redirection response
+     * @throws ClientException If the API returns a client error response
+     * @throws ServerException If the API returns a server error response
+     */
+    @Suppress("UNCHECKED_CAST")
+    @Throws(IllegalStateException::class, IOException::class, UnsupportedOperationException::class, ClientException::class, ServerException::class)
+    fun adminShipmentControllerList(id: kotlin.String) : ShipmentListDto {
+        val localVarResponse = adminShipmentControllerListWithHttpInfo(id = id)
+
+        return when (localVarResponse.responseType) {
+            ResponseType.Success -> (localVarResponse as Success<*>).data as ShipmentListDto
+            ResponseType.Informational -> throw UnsupportedOperationException("Client does not support Informational responses.")
+            ResponseType.Redirection -> throw UnsupportedOperationException("Client does not support Redirection responses.")
+            ResponseType.ClientError -> {
+                val localVarError = localVarResponse as ClientError<*>
+                throw ClientException("Client error : ${localVarError.statusCode} ${localVarError.message.orEmpty()}", localVarError.statusCode, localVarResponse)
+            }
+            ResponseType.ServerError -> {
+                val localVarError = localVarResponse as ServerError<*>
+                throw ServerException("Server error : ${localVarError.statusCode} ${localVarError.message.orEmpty()} ${localVarError.body}", localVarError.statusCode, localVarResponse)
+            }
+        }
+    }
+
+    /**
+     * 按订单查发货单（单商户整单发货，通常 1 条）
+     * 
+     * @param id 
+     * @return ApiResponse<ShipmentListDto?>
+     * @throws IllegalStateException If the request is not correctly configured
+     * @throws IOException Rethrows the OkHttp execute method exception
+     */
+    @Suppress("UNCHECKED_CAST")
+    @Throws(IllegalStateException::class, IOException::class)
+    fun adminShipmentControllerListWithHttpInfo(id: kotlin.String) : ApiResponse<ShipmentListDto?> {
+        val localVariableConfig = adminShipmentControllerListRequestConfig(id = id)
+
+        return request<Unit, ShipmentListDto>(
+            localVariableConfig
+        )
+    }
+
+    /**
+     * To obtain the request config of the operation adminShipmentControllerList
+     *
+     * @param id 
+     * @return RequestConfig
+     */
+    fun adminShipmentControllerListRequestConfig(id: kotlin.String) : RequestConfig<Unit> {
+        val localVariableBody = null
+        val localVariableQuery: MultiValueMap = mutableMapOf()
+        val localVariableHeaders: MutableMap<String, String> = mutableMapOf()
+        localVariableHeaders["Accept"] = "application/json"
+
+        return RequestConfig(
+            method = RequestMethod.GET,
+            path = "/v1/admin/orders/{id}/shipments".replace("{"+"id"+"}", encodeURIComponent(id.toString())),
+            query = localVariableQuery,
+            headers = localVariableHeaders,
+            requiresAuthentication = false,
+            body = localVariableBody
+        )
+    }
+
+    /**
+     * 发货（仅已支付订单；创建发货单并推进订单已发货）
+     * 
+     * @param id 
+     * @return ShipmentDto
+     * @throws IllegalStateException If the request is not correctly configured
+     * @throws IOException Rethrows the OkHttp execute method exception
+     * @throws UnsupportedOperationException If the API returns an informational or redirection response
+     * @throws ClientException If the API returns a client error response
+     * @throws ServerException If the API returns a server error response
+     */
+    @Suppress("UNCHECKED_CAST")
+    @Throws(IllegalStateException::class, IOException::class, UnsupportedOperationException::class, ClientException::class, ServerException::class)
+    fun adminShipmentControllerShip(id: kotlin.String) : ShipmentDto {
+        val localVarResponse = adminShipmentControllerShipWithHttpInfo(id = id)
+
+        return when (localVarResponse.responseType) {
+            ResponseType.Success -> (localVarResponse as Success<*>).data as ShipmentDto
+            ResponseType.Informational -> throw UnsupportedOperationException("Client does not support Informational responses.")
+            ResponseType.Redirection -> throw UnsupportedOperationException("Client does not support Redirection responses.")
+            ResponseType.ClientError -> {
+                val localVarError = localVarResponse as ClientError<*>
+                throw ClientException("Client error : ${localVarError.statusCode} ${localVarError.message.orEmpty()}", localVarError.statusCode, localVarResponse)
+            }
+            ResponseType.ServerError -> {
+                val localVarError = localVarResponse as ServerError<*>
+                throw ServerException("Server error : ${localVarError.statusCode} ${localVarError.message.orEmpty()} ${localVarError.body}", localVarError.statusCode, localVarResponse)
+            }
+        }
+    }
+
+    /**
+     * 发货（仅已支付订单；创建发货单并推进订单已发货）
+     * 
+     * @param id 
+     * @return ApiResponse<ShipmentDto?>
+     * @throws IllegalStateException If the request is not correctly configured
+     * @throws IOException Rethrows the OkHttp execute method exception
+     */
+    @Suppress("UNCHECKED_CAST")
+    @Throws(IllegalStateException::class, IOException::class)
+    fun adminShipmentControllerShipWithHttpInfo(id: kotlin.String) : ApiResponse<ShipmentDto?> {
+        val localVariableConfig = adminShipmentControllerShipRequestConfig(id = id)
+
+        return request<Unit, ShipmentDto>(
+            localVariableConfig
+        )
+    }
+
+    /**
+     * To obtain the request config of the operation adminShipmentControllerShip
+     *
+     * @param id 
+     * @return RequestConfig
+     */
+    fun adminShipmentControllerShipRequestConfig(id: kotlin.String) : RequestConfig<Unit> {
+        val localVariableBody = null
+        val localVariableQuery: MultiValueMap = mutableMapOf()
+        val localVariableHeaders: MutableMap<String, String> = mutableMapOf()
+        localVariableHeaders["Accept"] = "application/json"
+
+        return RequestConfig(
+            method = RequestMethod.POST,
+            path = "/v1/admin/orders/{id}/ship".replace("{"+"id"+"}", encodeURIComponent(id.toString())),
             query = localVariableQuery,
             headers = localVariableHeaders,
             requiresAuthentication = false,

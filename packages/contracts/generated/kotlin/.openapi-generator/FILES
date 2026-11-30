@@ -65,6 +65,8 @@ docs/LabelMappingDto.md
 docs/LabelPhraseDto.md
 docs/LabelPhraseListDto.md
 docs/LabelUpdateResponseDto.md
+docs/LogisticsDto.md
+docs/LogisticsEventDto.md
 docs/LogoutResponseDto.md
 docs/MeResponseDto.md
 docs/OrderDto.md
@@ -105,6 +107,8 @@ docs/ScaleVersionDetailDto.md
 docs/ScaleVersionDto.md
 docs/ScaleVersionListDto.md
 docs/SendSmsResponseDto.md
+docs/ShipmentDto.md
+docs/ShipmentListDto.md
 docs/SkuDto.md
 docs/SmsLoginResponseDto.md
 docs/SystemApi.md
@@ -201,6 +205,8 @@ src/main/kotlin/org/openapitools/client/models/LabelMappingDto.kt
 src/main/kotlin/org/openapitools/client/models/LabelPhraseDto.kt
 src/main/kotlin/org/openapitools/client/models/LabelPhraseListDto.kt
 src/main/kotlin/org/openapitools/client/models/LabelUpdateResponseDto.kt
+src/main/kotlin/org/openapitools/client/models/LogisticsDto.kt
+src/main/kotlin/org/openapitools/client/models/LogisticsEventDto.kt
 src/main/kotlin/org/openapitools/client/models/LogoutResponseDto.kt
 src/main/kotlin/org/openapitools/client/models/MeResponseDto.kt
 src/main/kotlin/org/openapitools/client/models/OrderDto.kt
@@ -237,6 +243,8 @@ src/main/kotlin/org/openapitools/client/models/ScaleVersionDetailDto.kt
 src/main/kotlin/org/openapitools/client/models/ScaleVersionDto.kt
 src/main/kotlin/org/openapitools/client/models/ScaleVersionListDto.kt
 src/main/kotlin/org/openapitools/client/models/SendSmsResponseDto.kt
+src/main/kotlin/org/openapitools/client/models/ShipmentDto.kt
+src/main/kotlin/org/openapitools/client/models/ShipmentListDto.kt
 src/main/kotlin/org/openapitools/client/models/SkuDto.kt
 src/main/kotlin/org/openapitools/client/models/SmsLoginResponseDto.kt
 src/main/kotlin/org/openapitools/client/models/TokenPairDto.kt

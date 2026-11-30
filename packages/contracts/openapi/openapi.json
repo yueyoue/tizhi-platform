@@ -3081,6 +3081,114 @@
           "admin"
         ]
       }
+    },
+    "/v1/admin/orders/{id}/ship": {
+      "post": {
+        "operationId": "AdminShipmentController_ship",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShipmentDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "发货（仅已支付订单；创建发货单并推进订单已发货）",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/orders/{id}/shipments": {
+      "get": {
+        "operationId": "AdminShipmentController_list",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShipmentListDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "按订单查发货单（单商户整单发货，通常 1 条）",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/orders/{id}/logistics": {
+      "get": {
+        "operationId": "ShipmentController_logistics",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LogisticsDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "查物流（本人订单；未发货 404；物流状态与事件来自 LogisticsProvider）",
+        "tags": [
+          "orders"
+        ]
+      }
     }
   },
   "info": {
@@ -6453,6 +6561,119 @@
           "url",
           "size",
           "contentType"
+        ]
+      },
+      "ShipmentDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "shipmentNo": {
+            "type": "string"
+          },
+          "orderId": {
+            "type": "string"
+          },
+          "carrier": {
+            "type": "string",
+            "description": "承运商编码（如 SF）"
+          },
+          "carrierName": {
+            "type": "object"
+          },
+          "trackingNo": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "shipped",
+              "in_transit",
+              "delivered",
+              "returned"
+            ]
+          },
+          "shippedAt": {
+            "type": "string"
+          },
+          "deliveredAt": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "shipmentNo",
+          "orderId",
+          "carrier",
+          "trackingNo",
+          "status",
+          "shippedAt"
+        ]
+      },
+      "ShipmentListDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ShipmentDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ]
+      },
+      "LogisticsEventDto": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "string",
+            "description": "事件时间（ISO）"
+          },
+          "description": {
+            "type": "string"
+          },
+          "location": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "at",
+          "description"
+        ]
+      },
+      "LogisticsDto": {
+        "type": "object",
+        "properties": {
+          "shipment": {
+            "$ref": "#/components/schemas/ShipmentDto"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "shipped",
+              "in_transit",
+              "delivered",
+              "returned"
+            ]
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LogisticsEventDto"
+            }
+          }
+        },
+        "required": [
+          "shipment",
+          "status",
+          "events"
         ]
       }
     }

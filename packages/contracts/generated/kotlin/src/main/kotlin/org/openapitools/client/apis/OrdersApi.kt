@@ -19,6 +19,7 @@ import java.io.IOException
 import okhttp3.Call
 import okhttp3.HttpUrl
 
+import org.openapitools.client.models.LogisticsDto
 import org.openapitools.client.models.OrderDto
 import org.openapitools.client.models.OrderListDto
 import org.openapitools.client.models.OrderPreviewDto
@@ -457,6 +458,77 @@ class OrdersApi(basePath: kotlin.String = defaultBasePath, client: Call.Factory 
         return RequestConfig(
             method = RequestMethod.POST,
             path = "/v1/orders/preview",
+            query = localVariableQuery,
+            headers = localVariableHeaders,
+            requiresAuthentication = false,
+            body = localVariableBody
+        )
+    }
+
+    /**
+     * 查物流（本人订单；未发货 404；物流状态与事件来自 LogisticsProvider）
+     * 
+     * @param id 
+     * @return LogisticsDto
+     * @throws IllegalStateException If the request is not correctly configured
+     * @throws IOException Rethrows the OkHttp execute method exception
+     * @throws UnsupportedOperationException If the API returns an informational or redirection response
+     * @throws ClientException If the API returns a client error response
+     * @throws ServerException If the API returns a server error response
+     */
+    @Suppress("UNCHECKED_CAST")
+    @Throws(IllegalStateException::class, IOException::class, UnsupportedOperationException::class, ClientException::class, ServerException::class)
+    fun shipmentControllerLogistics(id: kotlin.String) : LogisticsDto {
+        val localVarResponse = shipmentControllerLogisticsWithHttpInfo(id = id)
+
+        return when (localVarResponse.responseType) {
+            ResponseType.Success -> (localVarResponse as Success<*>).data as LogisticsDto
+            ResponseType.Informational -> throw UnsupportedOperationException("Client does not support Informational responses.")
+            ResponseType.Redirection -> throw UnsupportedOperationException("Client does not support Redirection responses.")
+            ResponseType.ClientError -> {
+                val localVarError = localVarResponse as ClientError<*>
+                throw ClientException("Client error : ${localVarError.statusCode} ${localVarError.message.orEmpty()}", localVarError.statusCode, localVarResponse)
+            }
+            ResponseType.ServerError -> {
+                val localVarError = localVarResponse as ServerError<*>
+                throw ServerException("Server error : ${localVarError.statusCode} ${localVarError.message.orEmpty()} ${localVarError.body}", localVarError.statusCode, localVarResponse)
+            }
+        }
+    }
+
+    /**
+     * 查物流（本人订单；未发货 404；物流状态与事件来自 LogisticsProvider）
+     * 
+     * @param id 
+     * @return ApiResponse<LogisticsDto?>
+     * @throws IllegalStateException If the request is not correctly configured
+     * @throws IOException Rethrows the OkHttp execute method exception
+     */
+    @Suppress("UNCHECKED_CAST")
+    @Throws(IllegalStateException::class, IOException::class)
+    fun shipmentControllerLogisticsWithHttpInfo(id: kotlin.String) : ApiResponse<LogisticsDto?> {
+        val localVariableConfig = shipmentControllerLogisticsRequestConfig(id = id)
+
+        return request<Unit, LogisticsDto>(
+            localVariableConfig
+        )
+    }
+
+    /**
+     * To obtain the request config of the operation shipmentControllerLogistics
+     *
+     * @param id 
+     * @return RequestConfig
+     */
+    fun shipmentControllerLogisticsRequestConfig(id: kotlin.String) : RequestConfig<Unit> {
+        val localVariableBody = null
+        val localVariableQuery: MultiValueMap = mutableMapOf()
+        val localVariableHeaders: MutableMap<String, String> = mutableMapOf()
+        localVariableHeaders["Accept"] = "application/json"
+
+        return RequestConfig(
+            method = RequestMethod.GET,
+            path = "/v1/orders/{id}/logistics".replace("{"+"id"+"}", encodeURIComponent(id.toString())),
             query = localVariableQuery,
             headers = localVariableHeaders,
             requiresAuthentication = false,

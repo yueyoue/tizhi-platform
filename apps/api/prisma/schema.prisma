@@ -773,6 +773,7 @@ model Order {
   completedAt      DateTime?   @map("completed_at")
   cancelledAt      DateTime?   @map("cancelled_at")
   items            OrderItem[]
+  shipments        Shipment[]
 
   @@unique([userId, idempotencyKey])
   @@index([userId, createdAt])
@@ -880,4 +881,34 @@ model PaymentCallbackLog {
   @@index([paymentNo])
   @@index([result, createdAt])
   @@map("payment_callback_logs")
+}
+
+/// 发货单状态（T3.7）：已发货 → 运输中 → 已签收；退货件单列 returned（售后 T3.8 使用）
+enum ShipmentStatus {
+  shipped
+  in_transit
+  delivered
+  returned
+}
+
+/// 发货单（T3.7，需求 §4.3.1 发货）：单商户整单发货，一单一条；物流查询走 LogisticsProvider
+model Shipment {
+  id          String         @id @default(cuid())
+  /// 对外发货单号（唯一）
+  shipmentNo  String         @unique @map("shipment_no")
+  orderId     String         @unique @map("order_id")
+  /// 承运商编码与名称（如 SF / 顺丰速运）
+  carrier     String
+  carrierName String?        @map("carrier_name")
+  trackingNo  String         @map("tracking_no")
+  status      ShipmentStatus @default(shipped)
+  shippedAt   DateTime       @default(now()) @map("shipped_at")
+  deliveredAt DateTime?      @map("delivered_at")
+  createdAt   DateTime       @default(now()) @map("created_at")
+  updatedAt   DateTime       @updatedAt @map("updated_at")
+  order       Order          @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  /// 同一承运商下物流单号不可重复录入
+  @@unique([carrier, trackingNo])
+  @@map("shipments")
 }
