@@ -8,6 +8,7 @@ import { AdvicePage } from './pages/assessment/AdvicePage';
 import { LabelMappingPage } from './pages/assessment/LabelMappingPage';
 import { ReportsPage } from './pages/assessment/ReportsPage';
 import { ScalePage } from './pages/assessment/ScalePage';
+import { CatalogPage } from './pages/product/CatalogPage';
 import { ProductEditPage } from './pages/product/ProductEditPage';
 import { ProductListPage } from './pages/product/ProductListPage';
 
@@ -18,6 +19,7 @@ export function AppRoutes() {
       <Route path="/" element={<MainLayout />}>
         <Route index element={<DashboardPage />} />
         <Route path="products" element={<ProductListPage />} />
+        <Route path="products/catalog" element={<CatalogPage />} />
         <Route path="products/new" element={<ProductEditPage />} />
         <Route path="products/:id" element={<ProductEditPage />} />
         <Route path="orders" element={<NotFoundPage />} />
