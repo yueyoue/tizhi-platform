@@ -739,3 +739,62 @@ model CartItem {
   @@index([userId])
   @@map("cart_items")
 }
+
+/// 订单状态（T3.4）：待支付 → 已支付 → 已发货 → 已完成；待支付可取消。退款相关状态随 T3.8 扩展
+enum OrderStatus {
+  pending_payment
+  paid
+  shipped
+  completed
+  cancelled
+}
+
+/// 订单（T3.4，需求 §4.3.1）：单商户自营，seller 恒为平台主体；金额服务端计算（S1）
+/// 订单需按《电子商务法》保存 ≥3 年，故 userId / 商品 id 只存字符串、不建外键级联
+model Order {
+  id               String      @id @default(cuid())
+  /// 对外订单号（业务可见，唯一）
+  orderNo          String      @unique @map("order_no")
+  userId           String      @map("user_id")
+  status           OrderStatus @default(pending_payment)
+  /// 幂等键（同一用户唯一）：重复提交返回同一订单，防重复下单（S3）
+  idempotencyKey   String?     @map("idempotency_key")
+  /// 商品金额合计（分）：下单时服务端重算，客户端价格不参与（S1）
+  totalAmountCents Int         @map("total_amount_cents")
+  /// 收货信息快照（下单冻结；后续地址簿变更不影响历史订单）
+  receiverName     String      @map("receiver_name")
+  receiverPhone    String      @map("receiver_phone")
+  receiverAddress  String      @map("receiver_address")
+  remark           String?
+  createdAt        DateTime    @default(now()) @map("created_at")
+  updatedAt        DateTime    @updatedAt @map("updated_at")
+  paidAt           DateTime?   @map("paid_at")
+  shippedAt        DateTime?   @map("shipped_at")
+  completedAt      DateTime?   @map("completed_at")
+  cancelledAt      DateTime?   @map("cancelled_at")
+  items            OrderItem[]
+
+  @@unique([userId, idempotencyKey])
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+  @@map("orders")
+}
+
+/// 订单项（T3.4）：标题/规格/单价/数量全部为下单时快照，商品改价改标题不影响历史订单
+model OrderItem {
+  id             String  @id @default(cuid())
+  orderId        String  @map("order_id")
+  /// 商品与 SKU 只存 id 快照，不建外键：商品删除不影响历史订单
+  productId      String  @map("product_id")
+  skuId          String  @map("sku_id")
+  productTitle   String  @map("product_title")
+  spec           String
+  unitPriceCents Int     @map("unit_price_cents")
+  quantity       Int
+  subtotalCents  Int     @map("subtotal_cents")
+  imageKey       String? @map("image_key")
+  order          Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+  @@map("order_items")
+}

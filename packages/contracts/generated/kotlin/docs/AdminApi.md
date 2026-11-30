@@ -33,6 +33,7 @@ All URIs are relative to *http://localhost*
 | [**adminControllerUpdateAdviceEntry**](AdminApi.md#adminControllerUpdateAdviceEntry) | **PUT** /v1/admin/advice/entries/{id} | 修改建议条目（仅 draft 版本；写审计含前后值） |
 | [**adminControllerUpdateScaleLabel**](AdminApi.md#adminControllerUpdateScaleLabel) | **PUT** /v1/admin/scale/questions/{seq}/label | 更新单题标签映射（部位/短语限定枚举，写审计含前后值） |
 | [**adminControllerUsers**](AdminApi.md#adminControllerUsers) | **GET** /v1/admin/users | 用户列表（手机号服务端脱敏，不含健康内容） |
+| [**adminOrderControllerTransition**](AdminApi.md#adminOrderControllerTransition) | **POST** /v1/admin/orders/{id}/status | 订单状态流转（白名单校验；非法跳转 409） |
 | [**catalogControllerCreateCategory**](AdminApi.md#catalogControllerCreateCategory) | **POST** /v1/admin/product-categories | 新建分类（名称写入过合规引擎，S5） |
 | [**catalogControllerCreateTag**](AdminApi.md#catalogControllerCreateTag) | **POST** /v1/admin/product-tags | 新建标签（7 类客观属性；名称命中功效词即拒，S5） |
 | [**catalogControllerListCategories**](AdminApi.md#catalogControllerListCategories) | **GET** /v1/admin/product-categories | 分类列表（扁平返回，含 parentId，由前端组树） |
@@ -1281,6 +1282,50 @@ This endpoint does not need any parameter.
 ### Return type
 
 [**AdminUserListDto**](AdminUserListDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a id="adminOrderControllerTransition"></a>
+# **adminOrderControllerTransition**
+> OrderDto adminOrderControllerTransition(id)
+
+订单状态流转（白名单校验；非法跳转 409）
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = AdminApi()
+val id : kotlin.String = id_example // kotlin.String | 
+try {
+    val result : OrderDto = apiInstance.adminOrderControllerTransition(id)
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling AdminApi#adminOrderControllerTransition")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling AdminApi#adminOrderControllerTransition")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **id** | **kotlin.String**|  | |
+
+### Return type
+
+[**OrderDto**](OrderDto.md)
 
 ### Authorization
 

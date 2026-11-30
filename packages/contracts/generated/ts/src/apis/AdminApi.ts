@@ -36,6 +36,7 @@ import type {
   LabelGroupsDto,
   LabelPhraseListDto,
   LabelUpdateResponseDto,
+  OrderDto,
   ProductCategoryDto,
   ProductCategoryListDto,
   ProductDto,
@@ -104,6 +105,10 @@ export interface AdminControllerUpdateAdviceEntryRequest {
 
 export interface AdminControllerUpdateScaleLabelRequest {
     seq: string;
+}
+
+export interface AdminOrderControllerTransitionRequest {
+    id: string;
 }
 
 export interface CatalogControllerRemoveCategoryRequest {
@@ -1049,6 +1054,39 @@ export class AdminApi extends runtime.BaseAPI {
      */
     async adminControllerUsers(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AdminUserListDto> {
         const response = await this.adminControllerUsersRaw(initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * 订单状态流转（白名单校验；非法跳转 409）
+     */
+    async adminOrderControllerTransitionRaw(requestParameters: AdminOrderControllerTransitionRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<OrderDto>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling adminOrderControllerTransition().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/admin/orders/{id}/status`.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id']))),
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 订单状态流转（白名单校验；非法跳转 409）
+     */
+    async adminOrderControllerTransition(requestParameters: AdminOrderControllerTransitionRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<OrderDto> {
+        const response = await this.adminOrderControllerTransitionRaw(requestParameters, initOverrides);
         return await response.value();
     }
 

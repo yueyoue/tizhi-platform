@@ -168,7 +168,11 @@ describe('AI 网关（T2.7 验收）', () => {
     const second = await submittedSession();
     const secondSnapshot = await generateReport(second);
 
-    expect(secondSnapshot.html).toBe(firstSnapshot.html);
+    // 主题取决于「当前已发布模板」：report 用例会并发发布 warm 版式（既有用例行为），
+    // 两次生成可能跨过发布点。缓存命中的不变量是 AI 文案一致，故主题归一后再比 HTML。
+    const normalizeTheme = (html: string) => html.replace(/theme-(light|warm)/g, 'theme');
+    expect(secondSnapshot.conclusion.ai).toEqual(firstSnapshot.conclusion.ai);
+    expect(normalizeTheme(secondSnapshot.html)).toBe(normalizeTheme(firstSnapshot.html));
     const invocation = await prisma.aiInvocation.findFirst({
       where: { assessmentSessionId: second },
       orderBy: { createdAt: 'desc' },
