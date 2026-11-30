@@ -89,6 +89,12 @@ jobs:
     needs: changes
     if: needs.changes.outputs.contract == 'true'
     runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: postgresql://postgres:test@localhost:5432/test
+      S3_ENDPOINT: http://localhost:9000
+      S3_BUCKET: tizhi-test
+      S3_ACCESS_KEY: minioadmin
+      S3_SECRET_KEY: minioadmin
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
