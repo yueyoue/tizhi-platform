@@ -74,7 +74,7 @@ class HttpStorefrontApi(private val http: ApiHttp) : StorefrontApi {
     }
 
     override suspend fun categories(): List<StoreCategory> = withContext(Dispatchers.IO) {
-        StorefrontJson.parseCategories(http.getJson(StoreQuery.categories()))
+        StorefrontJson.parseCategories(http.getJson(StoreQuery.CATEGORIES_PATH))
     }
 }
 
@@ -95,7 +95,7 @@ object StoreQuery {
 
     fun product(id: String): String = "/v1/products/${encode(id)}"
 
-    fun categories(): String = "/v1/categories"
+    const val CATEGORIES_PATH = "/v1/categories"
 
     fun encode(value: String): String = URLEncoder.encode(value, "UTF-8")
 }

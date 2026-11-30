@@ -53,17 +53,13 @@ fun StoreListScreen(api: StorefrontApi, onOpenProduct: (String) -> Unit) {
         if (loading) return
         loading = true
         error = null
-        runCatching {
-            api.products(
-                limit = PAGE_SIZE,
-                offset = if (reset) 0 else page?.items?.size ?: 0,
-            )
-        }.onSuccess { loaded ->
-            val kept = if (reset) emptyList() else page?.items.orEmpty()
-            page = StorePage(kept + loaded.items, loaded.total)
-        }.onFailure { failure ->
-            error = failure.message ?: "商品加载失败"
-        }
+        val offset = if (reset) 0 else page?.items?.size ?: 0
+        runCatching { api.products(limit = PAGE_SIZE, offset = offset) }
+            .onSuccess { loaded ->
+                val kept = if (reset) emptyList() else page?.items.orEmpty()
+                page = StorePage(kept + loaded.items, loaded.total)
+            }
+            .onFailure { failure -> error = failure.message ?: "商品加载失败" }
         loading = false
     }
 
@@ -76,24 +72,44 @@ fun StoreListScreen(api: StorefrontApi, onOpenProduct: (String) -> Unit) {
             style = MaterialTheme.typography.bodySmall,
         )
         Spacer(modifier = Modifier.height(12.dp))
+        StoreContent(
+            page = page,
+            error = error,
+            loading = loading,
+            onRetry = { scope.launch { load(true) } },
+            onLoadMore = { scope.launch { load(false) } },
+            onOpenProduct = onOpenProduct,
+            modifier = Modifier.weight(1f),
+        )
+    }
+}
 
-        val snapshot = page
-        val failure = error
-        when {
-            snapshot == null && failure != null -> RetryBlock(failure) { scope.launch { load(true) } }
+@Composable
+private fun StoreContent(
+    page: StorePage?,
+    error: String?,
+    loading: Boolean,
+    onRetry: () -> Unit,
+    onLoadMore: () -> Unit,
+    onOpenProduct: (String) -> Unit,
+    modifier: Modifier,
+) {
+    when {
+        page == null && error != null -> RetryBlock(message = error, onRetry = onRetry)
 
-            snapshot == null -> Text(text = "商品加载中…", style = MaterialTheme.typography.bodyMedium)
+        page == null -> Text(text = "商品加载中…", style = MaterialTheme.typography.bodyMedium)
 
-            snapshot.items.isEmpty() -> Text(text = "暂无在售商品", style = MaterialTheme.typography.bodyMedium)
+        page.items.isEmpty() -> Text(text = "暂无在售商品", style = MaterialTheme.typography.bodyMedium)
 
-            else -> LazyColumn(modifier = Modifier.weight(1f)) {
-                items(snapshot.items, key = { item -> item.id }) { item ->
+        else -> Column(modifier = modifier) {
+            LazyColumn(modifier = Modifier.weight(1f)) {
+                items(page.items, key = { item -> item.id }) { item ->
                     ProductCard(item = item, onClick = { onOpenProduct(item.id) })
                 }
                 item {
-                    if (snapshot.items.size < snapshot.total) {
+                    if (page.items.size < page.total) {
                         OutlinedButton(
-                            onClick = { scope.launch { load(false) } },
+                            onClick = onLoadMore,
                             enabled = !loading,
                             modifier = Modifier.fillMaxWidth(),
                         ) {
@@ -102,15 +118,14 @@ fun StoreListScreen(api: StorefrontApi, onOpenProduct: (String) -> Unit) {
                     }
                 }
             }
-        }
-
-        if (snapshot != null && failure != null) {
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = failure,
-                color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodySmall,
-            )
+            error?.let { message ->
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = message,
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
         }
     }
 }
@@ -152,10 +167,7 @@ private fun ProductCard(item: StoreProductSummary, onClick: () -> Unit) {
                     color = MaterialTheme.colorScheme.primary,
                 )
                 Spacer(modifier = Modifier.weight(1f))
-                Text(
-                    text = item.categoryName ?: "未分类",
-                    style = MaterialTheme.typography.bodySmall,
-                )
+                Text(text = item.categoryName ?: "未分类", style = MaterialTheme.typography.bodySmall)
             }
             if (item.tags.isNotEmpty()) {
                 Text(

@@ -25,6 +25,6 @@ class StoreQueryTest {
 
     @Test
     fun `categories path is stable`() {
-        assertEquals("/v1/categories", StoreQuery.categories())
+        assertEquals("/v1/categories", StoreQuery.CATEGORIES_PATH)
     }
 }

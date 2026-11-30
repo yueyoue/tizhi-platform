@@ -12,7 +12,7 @@ object HttpJson {
     private val json = Json { ignoreUnknownKeys = true }
 
     fun parseObject(text: String): JsonObject = json.parseToJsonElement(text).let { element ->
-        element as? JsonObject ?: throw IllegalStateException("响应不是 JSON 对象")
+        element as? JsonObject ?: error("响应不是 JSON 对象")
     }
 
     fun string(obj: JsonObject?, key: String): String? =

@@ -79,6 +79,20 @@ private fun ProductBody(product: StoreProduct, selectedSkuId: String?, onSelectS
         Text(text = point, style = MaterialTheme.typography.bodyMedium)
     }
     Spacer(modifier = Modifier.height(8.dp))
+    PriceRow(selected)
+    TaxonomySection(product)
+    SkuSection(product.skus, selectedSkuId, onSelectSku)
+    AttributeSection(product.attributes)
+    DetailSection(product.detail)
+
+    Spacer(modifier = Modifier.height(16.dp))
+    OutlinedButton(onClick = {}, enabled = false, modifier = Modifier.fillMaxWidth()) {
+        Text(text = "加入购物车（D4 接入）")
+    }
+}
+
+@Composable
+private fun PriceRow(selected: StoreSku?) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
             text = selected?.let { sku -> formatPrice(sku.priceCents) } ?: "暂无报价",
@@ -86,15 +100,21 @@ private fun ProductBody(product: StoreProduct, selectedSkuId: String?, onSelectS
             color = MaterialTheme.colorScheme.primary,
         )
         Spacer(modifier = Modifier.width(12.dp))
-        Text(
-            text = selected?.let { sku -> if (sku.stock > 0) "库存 ${sku.stock}" else "暂时缺货" } ?: "",
-            style = MaterialTheme.typography.bodySmall,
-        )
+        Text(text = stockLabel(selected), style = MaterialTheme.typography.bodySmall)
     }
+}
 
-    if (product.categoryName != null) {
+private fun stockLabel(sku: StoreSku?): String = when {
+    sku == null -> ""
+    sku.stock > 0 -> "库存 ${sku.stock}"
+    else -> "暂时缺货"
+}
+
+@Composable
+private fun TaxonomySection(product: StoreProduct) {
+    product.categoryName?.let { name ->
         Spacer(modifier = Modifier.height(8.dp))
-        Text(text = "分类：${product.categoryName}", style = MaterialTheme.typography.bodySmall)
+        Text(text = "分类：$name", style = MaterialTheme.typography.bodySmall)
     }
     if (product.tags.isNotEmpty()) {
         Text(
@@ -102,36 +122,34 @@ private fun ProductBody(product: StoreProduct, selectedSkuId: String?, onSelectS
             style = MaterialTheme.typography.bodySmall,
         )
     }
+}
 
-    if (product.skus.isNotEmpty()) {
-        Spacer(modifier = Modifier.height(12.dp))
-        Text(text = "规格", style = MaterialTheme.typography.titleMedium)
-        product.skus.forEach { sku ->
-            SkuRow(sku = sku, selected = sku.id == selectedSkuId, onClick = { onSelectSku(sku.id) })
-        }
+@Composable
+private fun SkuSection(skus: List<StoreSku>, selectedSkuId: String?, onSelectSku: (String) -> Unit) {
+    if (skus.isEmpty()) return
+    Spacer(modifier = Modifier.height(12.dp))
+    Text(text = "规格", style = MaterialTheme.typography.titleMedium)
+    skus.forEach { sku ->
+        SkuRow(sku = sku, selected = sku.id == selectedSkuId, onClick = { onSelectSku(sku.id) })
     }
+}
 
-    if (product.attributes.isNotEmpty()) {
-        Spacer(modifier = Modifier.height(12.dp))
-        Text(text = "参数", style = MaterialTheme.typography.titleMedium)
-        product.attributes.forEach { entry ->
-            Text(
-                text = "${entry.key}：${entry.value}",
-                style = MaterialTheme.typography.bodyMedium,
-            )
-        }
+@Composable
+private fun AttributeSection(attributes: Map<String, String>) {
+    if (attributes.isEmpty()) return
+    Spacer(modifier = Modifier.height(12.dp))
+    Text(text = "参数", style = MaterialTheme.typography.titleMedium)
+    attributes.forEach { (key, value) ->
+        Text(text = "$key：$value", style = MaterialTheme.typography.bodyMedium)
     }
+}
 
-    if (product.detail.isNotBlank()) {
-        Spacer(modifier = Modifier.height(12.dp))
-        Text(text = "商品说明", style = MaterialTheme.typography.titleMedium)
-        Text(text = product.detail, style = MaterialTheme.typography.bodyMedium)
-    }
-
-    Spacer(modifier = Modifier.height(16.dp))
-    OutlinedButton(onClick = {}, enabled = false, modifier = Modifier.fillMaxWidth()) {
-        Text(text = "加入购物车（D4 接入）")
-    }
+@Composable
+private fun DetailSection(detail: String) {
+    if (detail.isBlank()) return
+    Spacer(modifier = Modifier.height(12.dp))
+    Text(text = "商品说明", style = MaterialTheme.typography.titleMedium)
+    Text(text = detail, style = MaterialTheme.typography.bodyMedium)
 }
 
 @Composable

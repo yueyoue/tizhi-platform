@@ -48,7 +48,7 @@ class ApiHttp(
             }
             return text
         } catch (error: IOException) {
-            throw ApiException(0, "NETWORK_ERROR", "网络连接失败：${error.message ?: "请检查网络或服务地址"}")
+            throw ApiException(0, "NETWORK_ERROR", "网络连接失败：${error.message ?: "请检查网络或服务地址"}", error)
         } finally {
             connection.disconnect()
         }

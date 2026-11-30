@@ -37,9 +37,9 @@ object AuthJson {
         val obj = HttpJson.parseObject(text)
         return AuthTokens(
             userId = HttpJson.string(obj, "userId")
-                ?: throw IllegalStateException("登录响应缺少 userId"),
+                ?: error("登录响应缺少 userId"),
             accessToken = HttpJson.string(obj, "accessToken")
-                ?: throw IllegalStateException("登录响应缺少 accessToken"),
+                ?: error("登录响应缺少 accessToken"),
             refreshToken = HttpJson.string(obj, "refreshToken") ?: "",
             expiresIn = HttpJson.int(obj, "expiresIn") ?: 0,
         )
