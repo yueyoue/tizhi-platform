@@ -32,6 +32,7 @@ model User {
   adminAssignment  AdminAssignment?
   assessments      AssessmentSession[]
   reportSnapshots  ReportSnapshot[]
+  cartItems        CartItem[]
 
   @@map("users")
 }
@@ -647,6 +648,7 @@ model ProductSku {
   createdAt  DateTime  @default(now()) @map("created_at")
   updatedAt  DateTime  @updatedAt @map("updated_at")
   product    Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  cartItems  CartItem[]
 
   @@unique([productId, spec])
   @@index([productId, status])
@@ -719,4 +721,21 @@ model ProductTagLink {
   @@id([productId, tagId])
   @@index([tagId])
   @@map("product_tag_links")
+}
+
+/// 购物车条目（T3.3，需求 §4.3.1 单商户自营）：同一用户同一 SKU 唯一，数量 1–99
+model CartItem {
+  id        String     @id @default(cuid())
+  userId    String     @map("user_id")
+  skuId     String     @map("sku_id")
+  /// 数量（1–99，服务端校验；失效判定按当前库存/状态实时计算）
+  quantity  Int        @default(1)
+  createdAt DateTime   @default(now()) @map("created_at")
+  updatedAt DateTime   @updatedAt @map("updated_at")
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sku       ProductSku @relation(fields: [skuId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, skuId])
+  @@index([userId])
+  @@map("cart_items")
 }
