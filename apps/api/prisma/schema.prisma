@@ -590,3 +590,60 @@ model ComplianceHitLog {
   @@index([createdAt])
   @@map("compliance_hit_logs")
 }
+
+/// 商品状态（T3.1）：draft 编辑中 → on_sale 在售 → off_shelf 已下架（上架需至少一个启用 SKU）
+enum ProductStatus {
+  draft
+  on_sale
+  off_shelf
+}
+
+/// SKU 状态（T3.1）：enabled 可售 / disabled 停售
+enum SkuStatus {
+  enabled
+  disabled
+}
+
+/// 商品（T3.1，需求 §4.3 平台自营）：无店铺概念，销售方恒为平台主体；文案字段写入过合规引擎
+model Product {
+  id           String        @id @default(cuid())
+  /// 货号（业务可见，唯一）
+  code         String        @unique
+  title        String
+  /// 卖点（§4.3.2 六位置之一，写入过合规引擎）
+  sellingPoint String?       @map("selling_point")
+  /// 详情（§4.3.2 六位置之一，写入过合规引擎）
+  detail       String        @default("")
+  status       ProductStatus @default(draft)
+  /// 主图对象存储 key（有序）；对外只给签名 URL，不公开桶
+  imageKeys    String[]      @default([]) @map("image_keys")
+  /// §4.3.2 客观属性（键限定白名单：ingredients/ingredients_list/net_weight/spec/process/taste/usage/suitable_for/storage/shelf_life/origin/test_report_no），值过合规引擎
+  attributes   Json          @default("{}")
+  createdAt    DateTime      @default(now()) @map("created_at")
+  updatedAt    DateTime      @updatedAt @map("updated_at")
+  skus         ProductSku[]
+
+  @@index([status])
+  @@map("products")
+}
+
+/// 商品 SKU（T3.1）：规格组合在商品内唯一；价格用「分」整数避免浮点；金额以后端为准（S1）
+model ProductSku {
+  id         String    @id @default(cuid())
+  productId  String    @map("product_id")
+  /// 规格组合（如「500g/罐」）；与 productId 联合唯一（SKU 组合唯一性校验）
+  spec       String
+  /// 售价（分），服务端校验 0 ≤ price ≤ 1 亿分
+  priceCents Int       @map("price_cents")
+  /// 成本价（分，仅后台可见）
+  costCents  Int?      @map("cost_cents")
+  stock      Int       @default(0)
+  status     SkuStatus @default(enabled)
+  createdAt  DateTime  @default(now()) @map("created_at")
+  updatedAt  DateTime  @updatedAt @map("updated_at")
+  product    Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, spec])
+  @@index([productId, status])
+  @@map("product_skus")
+}
