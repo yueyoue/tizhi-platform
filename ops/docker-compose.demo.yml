@@ -1,0 +1,86 @@
+# 演示环境 Compose（飞牛 fnOS 或任意 Docker 主机）
+#
+# 用法见 docs/DEPLOY-DEMO.md：
+#   1) 仓库克隆到部署目录下的 ./src（构建上下文）
+#   2) 把 3 处 CHANGE_ME_* 换成随机值： openssl rand -hex 12
+#   3) docker compose up -d --build
+#   4) docker compose --profile tools run --rm seed   # 写演示商品
+#
+# 口径说明：
+# - NODE_ENV 必须 development：production 会被 env 校验拦下演示登录与 Mock 支付；
+# - 演示期无商品图片，不启对象存储（S3 用默认值即可，仅上传接口才会用到）；
+# - 演示登录 = 免密登录，只适合局域网演示，不要暴露公网。
+name: tizhi-demo
+
+services:
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: tizhi
+      POSTGRES_PASSWORD: CHANGE_ME_PG_PASSWORD
+      POSTGRES_DB: tizhi
+    volumes:
+      - ./data/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U tizhi -d tizhi']
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    networks: [tizhi]
+
+  api:
+    build:
+      context: ./src
+      dockerfile: apps/api/Dockerfile
+    image: tizhi-api:demo
+    restart: unless-stopped
+    environment:
+      NODE_ENV: development
+      PORT: '3000'
+      DATABASE_URL: postgresql://tizhi:CHANGE_ME_PG_PASSWORD@postgres:5432/tizhi
+      AUTH_TOKEN_SECRET: CHANGE_ME_TOKEN_SECRET
+      LOG_LEVEL: info
+      DEMO_LOGIN_ENABLED: 'true'
+      LLM_PROVIDER: mock
+      PAYMENT_PROVIDER: mock
+    ports:
+      - '3366:3000'
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:3000/v1/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 40s
+    networks: [tizhi]
+
+  # 一次性任务：写演示商品（默认 seed 不写商品，需 SEED_DEMO_CATALOG=true）
+  seed:
+    profiles: ['tools']
+    build:
+      context: ./src
+      dockerfile: apps/api/Dockerfile
+    image: tizhi-api:demo
+    environment:
+      NODE_ENV: development
+      DATABASE_URL: postgresql://tizhi:CHANGE_ME_PG_PASSWORD@postgres:5432/tizhi
+      AUTH_TOKEN_SECRET: CHANGE_ME_TOKEN_SECRET
+      DEMO_LOGIN_ENABLED: 'true'
+      SEED_DEMO_CATALOG: 'true'
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: ['pnpm', '--filter', 'api', 'db:seed']
+    networks: [tizhi]
+
+networks:
+  tizhi:
