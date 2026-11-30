@@ -15,6 +15,7 @@ import { ComplianceModule } from './modules/compliance/compliance.module';
 import { ConsentModule } from './modules/consent/consent.module';
 import { HealthModule } from './modules/health/health.module';
 import { OrderModule } from './modules/order/order.module';
+import { PaymentModule } from './modules/payment/payment.module';
 import { ProductModule } from './modules/product/product.module';
 import { ReportModule } from './modules/report/report.module';
 import { ScaleModule } from './modules/scale/scale.module';
@@ -35,6 +36,7 @@ import { ScaleModule } from './modules/scale/scale.module';
     CatalogModule,
     CartModule,
     OrderModule,
+    PaymentModule,
     ProductModule,
   ],
   providers: [JsonLogger, { provide: APP_FILTER, useClass: HttpExceptionFilter }],
