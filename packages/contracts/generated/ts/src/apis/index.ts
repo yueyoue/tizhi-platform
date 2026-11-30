@@ -13,4 +13,5 @@ export * from './OrdersApi';
 export * from './PaymentsApi';
 export * from './ReportApi';
 export * from './ScaleApi';
+export * from './StorefrontApi';
 export * from './SystemApi';
