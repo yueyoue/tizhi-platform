@@ -2615,6 +2615,29 @@ export interface OrderPreviewItemDto {
 /**
  * 
  * @export
+ * @interface PaymentCallbackAckDto
+ */
+export interface PaymentCallbackAckDto {
+    /**
+     * 回调应答码（微信要求 200 + SUCCESS）
+     * @type {string}
+     * @memberof PaymentCallbackAckDto
+     */
+    code: PaymentCallbackAckDtoCodeEnum;
+}
+
+
+/**
+ * @export
+ */
+export const PaymentCallbackAckDtoCodeEnum = {
+    Success: 'SUCCESS'
+} as const;
+export type PaymentCallbackAckDtoCodeEnum = typeof PaymentCallbackAckDtoCodeEnum[keyof typeof PaymentCallbackAckDtoCodeEnum];
+
+/**
+ * 
+ * @export
  * @interface PaymentDto
  */
 export interface PaymentDto {
@@ -2735,6 +2758,123 @@ export const PaymentDtoStatusEnum = {
 } as const;
 export type PaymentDtoStatusEnum = typeof PaymentDtoStatusEnum[keyof typeof PaymentDtoStatusEnum];
 
+/**
+ * 
+ * @export
+ * @interface PaymentReconcileErrorDto
+ */
+export interface PaymentReconcileErrorDto {
+    /**
+     * 
+     * @type {string}
+     * @memberof PaymentReconcileErrorDto
+     */
+    paymentNo: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof PaymentReconcileErrorDto
+     */
+    message: string;
+}
+/**
+ * 
+ * @export
+ * @interface PaymentReconcileMismatchDto
+ */
+export interface PaymentReconcileMismatchDto {
+    /**
+     * 
+     * @type {string}
+     * @memberof PaymentReconcileMismatchDto
+     */
+    paymentNo: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof PaymentReconcileMismatchDto
+     */
+    localStatus: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof PaymentReconcileMismatchDto
+     */
+    providerStatus: string;
+}
+/**
+ * 
+ * @export
+ * @interface PaymentReconcileResultDto
+ */
+export interface PaymentReconcileResultDto {
+    /**
+     * 
+     * @type {string}
+     * @memberof PaymentReconcileResultDto
+     */
+    date: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof PaymentReconcileResultDto
+     */
+    channel: string;
+    /**
+     * Mock 通道无对账单时明确跳过（不误报差异）
+     * @type {boolean}
+     * @memberof PaymentReconcileResultDto
+     */
+    skipped: boolean;
+    /**
+     * 
+     * @type {object}
+     * @memberof PaymentReconcileResultDto
+     */
+    reason?: object;
+    /**
+     * 
+     * @type {number}
+     * @memberof PaymentReconcileResultDto
+     */
+    localTotal: number;
+    /**
+     * 
+     * @type {number}
+     * @memberof PaymentReconcileResultDto
+     */
+    localSucceeded: number;
+    /**
+     * 
+     * @type {number}
+     * @memberof PaymentReconcileResultDto
+     */
+    localPending: number;
+    /**
+     * 
+     * @type {number}
+     * @memberof PaymentReconcileResultDto
+     */
+    checked: number;
+    /**
+     * 
+     * @type {number}
+     * @memberof PaymentReconcileResultDto
+     */
+    matched: number;
+    /**
+     * 
+     * @type {Array<PaymentReconcileMismatchDto>}
+     * @memberof PaymentReconcileResultDto
+     */
+    mismatches: Array<PaymentReconcileMismatchDto>;
+    /**
+     * 
+     * @type {Array<PaymentReconcileErrorDto>}
+     * @memberof PaymentReconcileResultDto
+     */
+    errors: Array<PaymentReconcileErrorDto>;
+}
 /**
  * 
  * @export

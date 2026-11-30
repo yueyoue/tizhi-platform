@@ -73,7 +73,11 @@ docs/OrderListDto.md
 docs/OrderPreviewDto.md
 docs/OrderPreviewItemDto.md
 docs/OrdersApi.md
+docs/PaymentCallbackAckDto.md
 docs/PaymentDto.md
+docs/PaymentReconcileErrorDto.md
+docs/PaymentReconcileMismatchDto.md
+docs/PaymentReconcileResultDto.md
 docs/PaymentsApi.md
 docs/ProductCategoryDto.md
 docs/ProductCategoryListDto.md
@@ -204,7 +208,11 @@ src/main/kotlin/org/openapitools/client/models/OrderItemDto.kt
 src/main/kotlin/org/openapitools/client/models/OrderListDto.kt
 src/main/kotlin/org/openapitools/client/models/OrderPreviewDto.kt
 src/main/kotlin/org/openapitools/client/models/OrderPreviewItemDto.kt
+src/main/kotlin/org/openapitools/client/models/PaymentCallbackAckDto.kt
 src/main/kotlin/org/openapitools/client/models/PaymentDto.kt
+src/main/kotlin/org/openapitools/client/models/PaymentReconcileErrorDto.kt
+src/main/kotlin/org/openapitools/client/models/PaymentReconcileMismatchDto.kt
+src/main/kotlin/org/openapitools/client/models/PaymentReconcileResultDto.kt
 src/main/kotlin/org/openapitools/client/models/ProductCategoryDto.kt
 src/main/kotlin/org/openapitools/client/models/ProductCategoryListDto.kt
 src/main/kotlin/org/openapitools/client/models/ProductDto.kt

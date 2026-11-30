@@ -37,6 +37,7 @@ import type {
   LabelPhraseListDto,
   LabelUpdateResponseDto,
   OrderDto,
+  PaymentReconcileResultDto,
   ProductCategoryDto,
   ProductCategoryListDto,
   ProductDto,
@@ -1087,6 +1088,32 @@ export class AdminApi extends runtime.BaseAPI {
      */
     async adminOrderControllerTransition(requestParameters: AdminOrderControllerTransitionRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<OrderDto> {
         const response = await this.adminOrderControllerTransitionRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * 支付日对账（不传日期默认今天，Asia/Shanghai）
+     */
+    async adminPaymentControllerReconcileRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<PaymentReconcileResultDto>> {
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/admin/payments/reconcile`,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 支付日对账（不传日期默认今天，Asia/Shanghai）
+     */
+    async adminPaymentControllerReconcile(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<PaymentReconcileResultDto> {
+        const response = await this.adminPaymentControllerReconcileRaw(initOverrides);
         return await response.value();
     }
 

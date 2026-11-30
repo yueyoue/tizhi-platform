@@ -15,6 +15,7 @@
 
 import * as runtime from '../runtime';
 import type {
+  PaymentCallbackAckDto,
   PaymentDto,
 } from '../models/index';
 
@@ -30,6 +31,58 @@ export interface PaymentControllerMockResultRequest {
  * 
  */
 export class PaymentsApi extends runtime.BaseAPI {
+
+    /**
+     * Mock 支付回调（仅 mock 通道；复现重复回调/失败路径）
+     */
+    async paymentCallbackControllerMockRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<PaymentCallbackAckDto>> {
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/payments/callback/mock`,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * Mock 支付回调（仅 mock 通道；复现重复回调/失败路径）
+     */
+    async paymentCallbackControllerMock(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<PaymentCallbackAckDto> {
+        const response = await this.paymentCallbackControllerMockRaw(initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * 微信支付 V3 回调（验签 + 幂等；重复回调不重复改状态）
+     */
+    async paymentCallbackControllerWechatRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<PaymentCallbackAckDto>> {
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/payments/callback/wechat`,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 微信支付 V3 回调（验签 + 幂等；重复回调不重复改状态）
+     */
+    async paymentCallbackControllerWechat(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<PaymentCallbackAckDto> {
+        const response = await this.paymentCallbackControllerWechatRaw(initOverrides);
+        return await response.value();
+    }
 
     /**
      * 发起支付（同一订单 pending 支付单幂等返回；JSAPI 必须带 openId）

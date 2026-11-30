@@ -79,6 +79,7 @@ All URIs are relative to *http://localhost*
 | *AdminApi* | [**adminControllerUpdateScaleLabel**](docs/AdminApi.md#admincontrollerupdatescalelabel) | **PUT** /v1/admin/scale/questions/{seq}/label | 更新单题标签映射（部位/短语限定枚举，写审计含前后值） |
 | *AdminApi* | [**adminControllerUsers**](docs/AdminApi.md#admincontrollerusers) | **GET** /v1/admin/users | 用户列表（手机号服务端脱敏，不含健康内容） |
 | *AdminApi* | [**adminOrderControllerTransition**](docs/AdminApi.md#adminordercontrollertransition) | **POST** /v1/admin/orders/{id}/status | 订单状态流转（白名单校验；非法跳转 409） |
+| *AdminApi* | [**adminPaymentControllerReconcile**](docs/AdminApi.md#adminpaymentcontrollerreconcile) | **POST** /v1/admin/payments/reconcile | 支付日对账（不传日期默认今天，Asia/Shanghai） |
 | *AdminApi* | [**catalogControllerCreateCategory**](docs/AdminApi.md#catalogcontrollercreatecategory) | **POST** /v1/admin/product-categories | 新建分类（名称写入过合规引擎，S5） |
 | *AdminApi* | [**catalogControllerCreateTag**](docs/AdminApi.md#catalogcontrollercreatetag) | **POST** /v1/admin/product-tags | 新建标签（7 类客观属性；名称命中功效词即拒，S5） |
 | *AdminApi* | [**catalogControllerListCategories**](docs/AdminApi.md#catalogcontrollerlistcategories) | **GET** /v1/admin/product-categories | 分类列表（扁平返回，含 parentId，由前端组树） |
@@ -130,6 +131,8 @@ All URIs are relative to *http://localhost*
 | *OrdersApi* | [**orderControllerDetail**](docs/OrdersApi.md#ordercontrollerdetail) | **GET** /v1/orders/{id} | 订单详情（仅本人；他人订单 403 且写审计） |
 | *OrdersApi* | [**orderControllerList**](docs/OrdersApi.md#ordercontrollerlist) | **GET** /v1/orders | 本人订单列表（按状态过滤、分页） |
 | *OrdersApi* | [**orderControllerPreview**](docs/OrdersApi.md#ordercontrollerpreview) | **POST** /v1/orders/preview | 结算预览（items 省略则取购物车；金额服务端计算，S1） |
+| *PaymentsApi* | [**paymentCallbackControllerMock**](docs/PaymentsApi.md#paymentcallbackcontrollermock) | **POST** /v1/payments/callback/mock | Mock 支付回调（仅 mock 通道；复现重复回调/失败路径） |
+| *PaymentsApi* | [**paymentCallbackControllerWechat**](docs/PaymentsApi.md#paymentcallbackcontrollerwechat) | **POST** /v1/payments/callback/wechat | 微信支付 V3 回调（验签 + 幂等；重复回调不重复改状态） |
 | *PaymentsApi* | [**paymentControllerCreate**](docs/PaymentsApi.md#paymentcontrollercreate) | **POST** /v1/payments | 发起支付（同一订单 pending 支付单幂等返回；JSAPI 必须带 openId） |
 | *PaymentsApi* | [**paymentControllerDetail**](docs/PaymentsApi.md#paymentcontrollerdetail) | **GET** /v1/payments/{id} | 支付单详情（仅本人；他人支付单 403 且写审计） |
 | *PaymentsApi* | [**paymentControllerMockResult**](docs/PaymentsApi.md#paymentcontrollermockresult) | **POST** /v1/payments/{id}/mock-result | Mock 支付结果注入（仅 mock 通道）：success 推进订单已支付，fail 保留待支付 |
@@ -210,7 +213,11 @@ All URIs are relative to *http://localhost*
  - [org.openapitools.client.models.OrderListDto](docs/OrderListDto.md)
  - [org.openapitools.client.models.OrderPreviewDto](docs/OrderPreviewDto.md)
  - [org.openapitools.client.models.OrderPreviewItemDto](docs/OrderPreviewItemDto.md)
+ - [org.openapitools.client.models.PaymentCallbackAckDto](docs/PaymentCallbackAckDto.md)
  - [org.openapitools.client.models.PaymentDto](docs/PaymentDto.md)
+ - [org.openapitools.client.models.PaymentReconcileErrorDto](docs/PaymentReconcileErrorDto.md)
+ - [org.openapitools.client.models.PaymentReconcileMismatchDto](docs/PaymentReconcileMismatchDto.md)
+ - [org.openapitools.client.models.PaymentReconcileResultDto](docs/PaymentReconcileResultDto.md)
  - [org.openapitools.client.models.ProductCategoryDto](docs/ProductCategoryDto.md)
  - [org.openapitools.client.models.ProductCategoryListDto](docs/ProductCategoryListDto.md)
  - [org.openapitools.client.models.ProductDto](docs/ProductDto.md)
