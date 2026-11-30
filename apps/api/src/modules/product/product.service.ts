@@ -8,6 +8,7 @@ import {
 import { Prisma } from '@prisma/client';
 
 import { PrismaService } from '../../common/prisma.service';
+import { productTaxonomySchema } from '../catalog/dto/catalog.dto';
 import { ComplianceService } from '../compliance/compliance.service';
 import {
   PRODUCT_ATTRIBUTE_KEYS,
@@ -15,7 +16,6 @@ import {
   productCreateSchema,
   productImageUploadSchema,
   productListQuerySchema,
-  productTaxonomySchema,
   productUpdateSchema,
   skuCreateSchema,
   skuUpdateSchema,

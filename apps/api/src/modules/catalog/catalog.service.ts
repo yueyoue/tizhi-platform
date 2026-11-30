@@ -215,7 +215,7 @@ export class CatalogService {
         break;
       }
       seen.add(cursor);
-      const row = await this.prisma.productCategory.findUnique({
+      const row: { parentId: string | null } | null = await this.prisma.productCategory.findUnique({
         where: { id: cursor },
         select: { parentId: true },
       });
