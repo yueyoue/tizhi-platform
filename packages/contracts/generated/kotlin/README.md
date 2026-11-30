@@ -112,6 +112,7 @@ All URIs are relative to *http://localhost*
 | *AssessmentApi* | [**assessmentControllerResult**](docs/AssessmentApi.md#assessmentcontrollerresult) | **GET** /v1/assessments/{id}/result | 读取已冻结的判定结果（未提交 404） |
 | *AssessmentApi* | [**assessmentControllerSaveAnswers**](docs/AssessmentApi.md#assessmentcontrollersaveanswers) | **PUT** /v1/assessments/{id}/answers | 分屏保存作答（按题序合并；已提交 409） |
 | *AssessmentApi* | [**assessmentControllerSubmit**](docs/AssessmentApi.md#assessmentcontrollersubmit) | **POST** /v1/assessments/{id}/submit | 提交并判定（缺项 400；重复提交返回同一结果） |
+| *AuthApi* | [**authControllerDemoLogin**](docs/AuthApi.md#authcontrollerdemologin) | **POST** /v1/auth/demo-login | 演示账号直达登录（免短信；仅 DEMO_LOGIN_ENABLED=true 时可用，生产禁用） |
 | *AuthApi* | [**authControllerLogout**](docs/AuthApi.md#authcontrollerlogout) | **POST** /v1/auth/logout | 登出：撤销会话，旧 access / refresh 一律失效 |
 | *AuthApi* | [**authControllerMe**](docs/AuthApi.md#authcontrollerme) | **GET** /v1/auth/me | 当前登录用户（演示 access 校验；撤销后旧 token 失效） |
 | *AuthApi* | [**authControllerRefresh**](docs/AuthApi.md#authcontrollerrefresh) | **POST** /v1/auth/token/refresh | 刷新令牌（设备绑定；refresh 轮换） |
