@@ -73,6 +73,8 @@ docs/OrderListDto.md
 docs/OrderPreviewDto.md
 docs/OrderPreviewItemDto.md
 docs/OrdersApi.md
+docs/PaymentDto.md
+docs/PaymentsApi.md
 docs/ProductCategoryDto.md
 docs/ProductCategoryListDto.md
 docs/ProductDto.md
@@ -118,6 +120,7 @@ src/main/kotlin/org/openapitools/client/apis/ClientApi.kt
 src/main/kotlin/org/openapitools/client/apis/ComplianceApi.kt
 src/main/kotlin/org/openapitools/client/apis/ConsentApi.kt
 src/main/kotlin/org/openapitools/client/apis/OrdersApi.kt
+src/main/kotlin/org/openapitools/client/apis/PaymentsApi.kt
 src/main/kotlin/org/openapitools/client/apis/ReportApi.kt
 src/main/kotlin/org/openapitools/client/apis/ScaleApi.kt
 src/main/kotlin/org/openapitools/client/apis/SystemApi.kt
@@ -201,6 +204,7 @@ src/main/kotlin/org/openapitools/client/models/OrderItemDto.kt
 src/main/kotlin/org/openapitools/client/models/OrderListDto.kt
 src/main/kotlin/org/openapitools/client/models/OrderPreviewDto.kt
 src/main/kotlin/org/openapitools/client/models/OrderPreviewItemDto.kt
+src/main/kotlin/org/openapitools/client/models/PaymentDto.kt
 src/main/kotlin/org/openapitools/client/models/ProductCategoryDto.kt
 src/main/kotlin/org/openapitools/client/models/ProductCategoryListDto.kt
 src/main/kotlin/org/openapitools/client/models/ProductDto.kt

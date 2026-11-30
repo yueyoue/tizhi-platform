@@ -2520,6 +2520,105 @@
         ]
       }
     },
+    "/v1/payments": {
+      "post": {
+        "operationId": "PaymentController_create",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "发起支付（同一订单 pending 支付单幂等返回；JSAPI 必须带 openId）",
+        "tags": [
+          "payments"
+        ]
+      }
+    },
+    "/v1/payments/{id}": {
+      "get": {
+        "operationId": "PaymentController_detail",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "支付单详情（仅本人；他人支付单 403 且写审计）",
+        "tags": [
+          "payments"
+        ]
+      }
+    },
+    "/v1/payments/{id}/mock-result": {
+      "post": {
+        "operationId": "PaymentController_mockResult",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Mock 支付结果注入（仅 mock 通道）：success 推进订单已支付，fail 保留待支付",
+        "tags": [
+          "payments"
+        ]
+      }
+    },
     "/v1/admin/products": {
       "get": {
         "operationId": "ProductController_list",
@@ -5897,6 +5996,82 @@
         "required": [
           "items",
           "total"
+        ]
+      },
+      "PaymentDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "paymentNo": {
+            "type": "string"
+          },
+          "orderId": {
+            "type": "string"
+          },
+          "orderNo": {
+            "type": "string"
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "wechat",
+              "alipay",
+              "mock"
+            ]
+          },
+          "tradeType": {
+            "type": "string",
+            "enum": [
+              "APP",
+              "JSAPI"
+            ]
+          },
+          "amountCents": {
+            "type": "number",
+            "description": "金额（分）：取自订单，客户端不可指定（S1）"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "succeeded",
+              "failed",
+              "closed"
+            ]
+          },
+          "providerTradeNo": {
+            "type": "object",
+            "description": "第三方交易号（Mock 为 MOCK-<paymentNo>）"
+          },
+          "payParams": {
+            "type": "object",
+            "description": "调起支付参数（Mock 为占位参数）"
+          },
+          "failReason": {
+            "type": "object"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "paidAt": {
+            "type": "object"
+          },
+          "closedAt": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "paymentNo",
+          "orderId",
+          "orderNo",
+          "channel",
+          "tradeType",
+          "amountCents",
+          "status",
+          "createdAt"
         ]
       },
       "ProductImageDto": {
