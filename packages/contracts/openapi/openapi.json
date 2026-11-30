@@ -2619,6 +2619,77 @@
         ]
       }
     },
+    "/v1/payments/callback/wechat": {
+      "post": {
+        "operationId": "PaymentCallbackController_wechat",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentCallbackAckDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "微信支付 V3 回调（验签 + 幂等；重复回调不重复改状态）",
+        "tags": [
+          "payments"
+        ]
+      }
+    },
+    "/v1/payments/callback/mock": {
+      "post": {
+        "operationId": "PaymentCallbackController_mock",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentCallbackAckDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Mock 支付回调（仅 mock 通道；复现重复回调/失败路径）",
+        "tags": [
+          "payments"
+        ]
+      }
+    },
+    "/v1/admin/payments/reconcile": {
+      "post": {
+        "operationId": "AdminPaymentController_reconcile",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentReconcileResultDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "支付日对账（不传日期默认今天，Asia/Shanghai）",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
     "/v1/admin/products": {
       "get": {
         "operationId": "ProductController_list",
@@ -6072,6 +6143,112 @@
           "amountCents",
           "status",
           "createdAt"
+        ]
+      },
+      "PaymentCallbackAckDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "SUCCESS"
+            ],
+            "description": "回调应答码（微信要求 200 + SUCCESS）"
+          }
+        },
+        "required": [
+          "code"
+        ]
+      },
+      "PaymentReconcileMismatchDto": {
+        "type": "object",
+        "properties": {
+          "paymentNo": {
+            "type": "string"
+          },
+          "localStatus": {
+            "type": "string"
+          },
+          "providerStatus": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "paymentNo",
+          "localStatus",
+          "providerStatus"
+        ]
+      },
+      "PaymentReconcileErrorDto": {
+        "type": "object",
+        "properties": {
+          "paymentNo": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "paymentNo",
+          "message"
+        ]
+      },
+      "PaymentReconcileResultDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string"
+          },
+          "channel": {
+            "type": "string"
+          },
+          "skipped": {
+            "type": "boolean",
+            "description": "Mock 通道无对账单时明确跳过（不误报差异）"
+          },
+          "reason": {
+            "type": "object"
+          },
+          "localTotal": {
+            "type": "number"
+          },
+          "localSucceeded": {
+            "type": "number"
+          },
+          "localPending": {
+            "type": "number"
+          },
+          "checked": {
+            "type": "number"
+          },
+          "matched": {
+            "type": "number"
+          },
+          "mismatches": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PaymentReconcileMismatchDto"
+            }
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PaymentReconcileErrorDto"
+            }
+          }
+        },
+        "required": [
+          "date",
+          "channel",
+          "skipped",
+          "localTotal",
+          "localSucceeded",
+          "localPending",
+          "checked",
+          "matched",
+          "mismatches",
+          "errors"
         ]
       },
       "ProductImageDto": {
