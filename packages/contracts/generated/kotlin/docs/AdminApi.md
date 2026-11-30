@@ -4,6 +4,7 @@ All URIs are relative to *http://localhost*
 
 | Method | HTTP request | Description |
 | ------------- | ------------- | ------------- |
+| [**adminAfterSaleControllerReview**](AdminApi.md#adminAfterSaleControllerReview) | **POST** /v1/admin/after-sales/{id}/review | 审核售后（approve 触发退款；reject 需填原因并回退订单状态） |
 | [**adminControllerAdminReport**](AdminApi.md#adminControllerAdminReport) | **GET** /v1/admin/reports/{id} | 后台快照明细（含 HTML 与作答明细；写读审计） |
 | [**adminControllerAdminReports**](AdminApi.md#adminControllerAdminReports) | **GET** /v1/admin/reports | 后台快照检索（手机号脱敏、列表不含 HTML；写读审计） |
 | [**adminControllerAdviceVersion**](AdminApi.md#adminControllerAdviceVersion) | **GET** /v1/admin/advice/versions/{version} | 建议库版本明细（条目 + 食材名） |
@@ -60,6 +61,50 @@ All URIs are relative to *http://localhost*
 | [**productControllerUpdate**](AdminApi.md#productControllerUpdate) | **PUT** /v1/admin/products/{id} | 更新商品（上架需至少一个启用 SKU；文案过合规引擎） |
 | [**productControllerUpdateSku**](AdminApi.md#productControllerUpdateSku) | **PUT** /v1/admin/products/{id}/skus/{skuId} | 更新 SKU（价格为整数分，服务端唯一写入口，S1） |
 
+
+<a id="adminAfterSaleControllerReview"></a>
+# **adminAfterSaleControllerReview**
+> AfterSaleDto adminAfterSaleControllerReview(id)
+
+审核售后（approve 触发退款；reject 需填原因并回退订单状态）
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = AdminApi()
+val id : kotlin.String = id_example // kotlin.String | 
+try {
+    val result : AfterSaleDto = apiInstance.adminAfterSaleControllerReview(id)
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling AdminApi#adminAfterSaleControllerReview")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling AdminApi#adminAfterSaleControllerReview")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **id** | **kotlin.String**|  | |
+
+### Return type
+
+[**AfterSaleDto**](AfterSaleDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
 
 <a id="adminControllerAdminReport"></a>
 # **adminControllerAdminReport**

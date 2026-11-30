@@ -1784,6 +1784,112 @@
         ]
       }
     },
+    "/v1/orders/{id}/after-sales": {
+      "post": {
+        "operationId": "AfterSaleController_apply",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AfterSaleDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "申请售后（按订单项数量；completed 需在 7 天内；金额服务端计算）",
+        "tags": [
+          "orders"
+        ]
+      },
+      "get": {
+        "operationId": "AfterSaleController_list",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AfterSaleListDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "本人订单的售后记录（他人订单 403 + denied 审计）",
+        "tags": [
+          "orders"
+        ]
+      }
+    },
+    "/v1/admin/after-sales/{id}/review": {
+      "post": {
+        "operationId": "AdminAfterSaleController_review",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AfterSaleDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "审核售后（approve 触发退款；reject 需填原因并回退订单状态）",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
     "/v1/compliance/check": {
       "post": {
         "operationId": "ComplianceController_check",
@@ -5297,6 +5403,140 @@
           "conclusion"
         ]
       },
+      "AfterSaleItemDto": {
+        "type": "object",
+        "properties": {
+          "orderItemId": {
+            "type": "string"
+          },
+          "skuId": {
+            "type": "string"
+          },
+          "productTitle": {
+            "type": "string",
+            "description": "下单时的商品标题快照"
+          },
+          "spec": {
+            "type": "string",
+            "description": "下单时的规格快照"
+          },
+          "unitPriceCents": {
+            "type": "number",
+            "description": "下单时的单价快照（分）"
+          },
+          "quantity": {
+            "type": "number"
+          },
+          "amountCents": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "orderItemId",
+          "skuId",
+          "productTitle",
+          "spec",
+          "unitPriceCents",
+          "quantity",
+          "amountCents"
+        ]
+      },
+      "AfterSaleDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "afterSaleNo": {
+            "type": "string"
+          },
+          "orderId": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "refund_only",
+              "return_refund"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "applied",
+              "approved",
+              "refunding",
+              "refunded",
+              "rejected"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "description": {
+            "type": "object"
+          },
+          "amountCents": {
+            "type": "number",
+            "description": "申请退款金额（分），服务端计算（S1）"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AfterSaleItemDto"
+            }
+          },
+          "fromStatus": {
+            "type": "string",
+            "description": "申请时的订单状态（拒绝/部分退后回退到该状态）"
+          },
+          "rejectReason": {
+            "type": "object"
+          },
+          "failReason": {
+            "type": "object"
+          },
+          "appliedAt": {
+            "type": "string"
+          },
+          "reviewedAt": {
+            "type": "object"
+          },
+          "refundedAt": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "afterSaleNo",
+          "orderId",
+          "type",
+          "status",
+          "reason",
+          "amountCents",
+          "items",
+          "fromStatus",
+          "appliedAt"
+        ]
+      },
+      "AfterSaleListDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AfterSaleDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ]
+      },
       "ComplianceCheckRequestDto": {
         "type": "object",
         "properties": {
@@ -6074,6 +6314,10 @@
           },
           "imageKey": {
             "type": "object"
+          },
+          "refundedQuantity": {
+            "type": "number",
+            "description": "累计已退数量（≤ quantity）"
           }
         },
         "required": [
@@ -6084,7 +6328,8 @@
           "spec",
           "unitPriceCents",
           "quantity",
-          "subtotalCents"
+          "subtotalCents",
+          "refundedQuantity"
         ]
       },
       "OrderDto": {
@@ -6103,12 +6348,18 @@
               "paid",
               "shipped",
               "completed",
-              "cancelled"
+              "cancelled",
+              "refunding",
+              "refunded"
             ]
           },
           "totalAmountCents": {
             "type": "number",
             "description": "商品金额合计（分），服务端计算（S1）"
+          },
+          "refundedAmountCents": {
+            "type": "number",
+            "description": "累计已退款金额（分）"
           },
           "receiverName": {
             "type": "string",
@@ -6152,6 +6403,7 @@
           "orderNo",
           "status",
           "totalAmountCents",
+          "refundedAmountCents",
           "receiverName",
           "receiverPhone",
           "receiverAddress",

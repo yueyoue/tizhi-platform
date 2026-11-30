@@ -49,6 +49,7 @@ All URIs are relative to *http://localhost*
 | *AccountApi* | [**accountControllerDeletionStatus**](docs/AccountApi.md#accountcontrollerdeletionstatus) | **GET** /v1/account/deletion | 查询注销申请状态 |
 | *AccountApi* | [**accountControllerExport**](docs/AccountApi.md#accountcontrollerexport) | **GET** /v1/account/export | 导出本人全量数据（查阅/复制权） |
 | *AccountApi* | [**accountControllerRequestDeletion**](docs/AccountApi.md#accountcontrollerrequestdeletion) | **POST** /v1/account/deletion | 申请注销（立即冻结登录，冷却期内可验证码撤回） |
+| *AdminApi* | [**adminAfterSaleControllerReview**](docs/AdminApi.md#adminaftersalecontrollerreview) | **POST** /v1/admin/after-sales/{id}/review | 审核售后（approve 触发退款；reject 需填原因并回退订单状态） |
 | *AdminApi* | [**adminControllerAdminReport**](docs/AdminApi.md#admincontrolleradminreport) | **GET** /v1/admin/reports/{id} | 后台快照明细（含 HTML 与作答明细；写读审计） |
 | *AdminApi* | [**adminControllerAdminReports**](docs/AdminApi.md#admincontrolleradminreports) | **GET** /v1/admin/reports | 后台快照检索（手机号脱敏、列表不含 HTML；写读审计） |
 | *AdminApi* | [**adminControllerAdviceVersion**](docs/AdminApi.md#admincontrolleradviceversion) | **GET** /v1/admin/advice/versions/{version} | 建议库版本明细（条目 + 食材名） |
@@ -127,6 +128,8 @@ All URIs are relative to *http://localhost*
 | *ConsentApi* | [**consentControllerGrant**](docs/ConsentApi.md#consentcontrollergrant) | **POST** /v1/consents/grant | 授予同意（健康数据必须单独提交，不得与其他协议打包） |
 | *ConsentApi* | [**consentControllerRevoke**](docs/ConsentApi.md#consentcontrollerrevoke) | **POST** /v1/consents/revoke | 撤回同意（只置撤回时间，历史留痕不删除） |
 | *ConsentApi* | [**consentControllerStatus**](docs/ConsentApi.md#consentcontrollerstatus) | **GET** /v1/consents/status | 当前用户各协议的同意状态 |
+| *OrdersApi* | [**afterSaleControllerApply**](docs/OrdersApi.md#aftersalecontrollerapply) | **POST** /v1/orders/{id}/after-sales | 申请售后（按订单项数量；completed 需在 7 天内；金额服务端计算） |
+| *OrdersApi* | [**afterSaleControllerList**](docs/OrdersApi.md#aftersalecontrollerlist) | **GET** /v1/orders/{id}/after-sales | 本人订单的售后记录（他人订单 403 + denied 审计） |
 | *OrdersApi* | [**orderControllerCancel**](docs/OrdersApi.md#ordercontrollercancel) | **POST** /v1/orders/{id}/cancel | 取消订单（仅待支付；取消回补库存） |
 | *OrdersApi* | [**orderControllerConfirm**](docs/OrdersApi.md#ordercontrollerconfirm) | **POST** /v1/orders/{id}/confirm | 确认收货（仅已发货 → 已完成） |
 | *OrdersApi* | [**orderControllerCreate**](docs/OrdersApi.md#ordercontrollercreate) | **POST** /v1/orders | 下单（服务端重算金额、事务扣库存、幂等键防重复下单） |
@@ -167,6 +170,9 @@ All URIs are relative to *http://localhost*
  - [org.openapitools.client.models.AdviceVersionDetailDto](docs/AdviceVersionDetailDto.md)
  - [org.openapitools.client.models.AdviceVersionDto](docs/AdviceVersionDto.md)
  - [org.openapitools.client.models.AdviceVersionListDto](docs/AdviceVersionListDto.md)
+ - [org.openapitools.client.models.AfterSaleDto](docs/AfterSaleDto.md)
+ - [org.openapitools.client.models.AfterSaleItemDto](docs/AfterSaleItemDto.md)
+ - [org.openapitools.client.models.AfterSaleListDto](docs/AfterSaleListDto.md)
  - [org.openapitools.client.models.AgreementDto](docs/AgreementDto.md)
  - [org.openapitools.client.models.AgreementsResponseDto](docs/AgreementsResponseDto.md)
  - [org.openapitools.client.models.AiCachePurgeDto](docs/AiCachePurgeDto.md)

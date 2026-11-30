@@ -11,6 +11,8 @@ export const ORDER_STATUSES = [
   'shipped',
   'completed',
   'cancelled',
+  'refunding',
+  'refunded',
 ] as const;
 
 export type OrderStatusValue = (typeof ORDER_STATUSES)[number];
@@ -21,6 +23,8 @@ export const ORDER_STATUS_LABELS: Record<OrderStatusValue, string> = {
   shipped: '已发货',
   completed: '已完成',
   cancelled: '已取消',
+  refunding: '退款中',
+  refunded: '已退款',
 };
 
 /**
@@ -34,10 +38,13 @@ export const ORDER_STATUS_LABELS: Record<OrderStatusValue, string> = {
  */
 export const ORDER_TRANSITIONS: Record<OrderStatusValue, readonly OrderStatusValue[]> = {
   pending_payment: ['paid', 'cancelled'],
-  paid: ['shipped'],
-  shipped: ['completed'],
-  completed: [],
+  paid: ['shipped', 'refunding'],
+  shipped: ['completed', 'refunding'],
+  completed: ['refunding'],
   cancelled: [],
+  /// 售后拒绝或部分退完成：回退到申请前状态；全额退完成：refunded
+  refunding: ['refunded', 'paid', 'shipped', 'completed'],
+  refunded: [],
 };
 
 export function canTransition(from: OrderStatusValue, to: OrderStatusValue): boolean {

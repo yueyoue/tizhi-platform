@@ -5,6 +5,7 @@ import { HttpExceptionFilter } from './common/http-exception.filter';
 import { JsonLogger } from './common/json-logger';
 import { AccountModule } from './modules/account/account.module';
 import { AdminModule } from './modules/admin/admin.module';
+import { AfterSaleModule } from './modules/after-sale/after-sale.module';
 import { AdviceModule } from './modules/advice/advice.module';
 import { AssessmentModule } from './modules/assessment/assessment.module';
 import { AuthModule } from './modules/auth/auth.module';
@@ -31,6 +32,7 @@ import { ShipmentModule } from './modules/shipment/shipment.module';
     AdminModule,
     ScaleModule,
     AssessmentModule,
+    AfterSaleModule,
     AdviceModule,
     ReportModule,
     ComplianceModule,

@@ -12,6 +12,7 @@ export function toItemDto(item: OrderWithItems['items'][number]): OrderItemDto {
     quantity: item.quantity,
     subtotalCents: item.subtotalCents,
     imageKey: item.imageKey,
+    refundedQuantity: item.refundedQuantity,
   };
 }
 
@@ -21,6 +22,7 @@ export function toOrderDto(order: OrderWithItems): OrderDto {
     orderNo: order.orderNo,
     status: order.status,
     totalAmountCents: order.totalAmountCents,
+    refundedAmountCents: order.refundedAmountCents,
     receiverName: order.receiverName,
     receiverPhone: order.receiverPhone,
     receiverAddress: order.receiverAddress,

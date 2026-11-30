@@ -53,6 +53,7 @@ export class OrderItemDto {
   @ApiProperty() quantity!: number;
   @ApiProperty() subtotalCents!: number;
   @ApiPropertyOptional() imageKey?: string | null;
+  @ApiProperty({ description: '累计已退数量（≤ quantity）' }) refundedQuantity!: number;
 }
 
 export class OrderDto {
@@ -60,6 +61,7 @@ export class OrderDto {
   @ApiProperty() orderNo!: string;
   @ApiProperty({ enum: ORDER_STATUSES }) status!: string;
   @ApiProperty({ description: '商品金额合计（分），服务端计算（S1）' }) totalAmountCents!: number;
+  @ApiProperty({ description: '累计已退款金额（分）' }) refundedAmountCents!: number;
   @ApiProperty({ description: '收货人姓名快照' }) receiverName!: string;
   @ApiProperty({ description: '收货手机号快照' }) receiverPhone!: string;
   @ApiProperty({ description: '收货地址快照' }) receiverAddress!: string;

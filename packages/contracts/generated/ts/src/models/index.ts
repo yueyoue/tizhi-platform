@@ -549,6 +549,194 @@ export interface AdviceVersionListDto {
 /**
  * 
  * @export
+ * @interface AfterSaleDto
+ */
+export interface AfterSaleDto {
+    /**
+     * 
+     * @type {string}
+     * @memberof AfterSaleDto
+     */
+    id: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof AfterSaleDto
+     */
+    afterSaleNo: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof AfterSaleDto
+     */
+    orderId: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof AfterSaleDto
+     */
+    type: AfterSaleDtoTypeEnum;
+    /**
+     * 
+     * @type {string}
+     * @memberof AfterSaleDto
+     */
+    status: AfterSaleDtoStatusEnum;
+    /**
+     * 
+     * @type {string}
+     * @memberof AfterSaleDto
+     */
+    reason: string;
+    /**
+     * 
+     * @type {object}
+     * @memberof AfterSaleDto
+     */
+    description?: object;
+    /**
+     * 申请退款金额（分），服务端计算（S1）
+     * @type {number}
+     * @memberof AfterSaleDto
+     */
+    amountCents: number;
+    /**
+     * 
+     * @type {Array<AfterSaleItemDto>}
+     * @memberof AfterSaleDto
+     */
+    items: Array<AfterSaleItemDto>;
+    /**
+     * 申请时的订单状态（拒绝/部分退后回退到该状态）
+     * @type {string}
+     * @memberof AfterSaleDto
+     */
+    fromStatus: string;
+    /**
+     * 
+     * @type {object}
+     * @memberof AfterSaleDto
+     */
+    rejectReason?: object;
+    /**
+     * 
+     * @type {object}
+     * @memberof AfterSaleDto
+     */
+    failReason?: object;
+    /**
+     * 
+     * @type {string}
+     * @memberof AfterSaleDto
+     */
+    appliedAt: string;
+    /**
+     * 
+     * @type {object}
+     * @memberof AfterSaleDto
+     */
+    reviewedAt?: object;
+    /**
+     * 
+     * @type {object}
+     * @memberof AfterSaleDto
+     */
+    refundedAt?: object;
+}
+
+
+/**
+ * @export
+ */
+export const AfterSaleDtoTypeEnum = {
+    RefundOnly: 'refund_only',
+    ReturnRefund: 'return_refund'
+} as const;
+export type AfterSaleDtoTypeEnum = typeof AfterSaleDtoTypeEnum[keyof typeof AfterSaleDtoTypeEnum];
+
+/**
+ * @export
+ */
+export const AfterSaleDtoStatusEnum = {
+    Applied: 'applied',
+    Approved: 'approved',
+    Refunding: 'refunding',
+    Refunded: 'refunded',
+    Rejected: 'rejected'
+} as const;
+export type AfterSaleDtoStatusEnum = typeof AfterSaleDtoStatusEnum[keyof typeof AfterSaleDtoStatusEnum];
+
+/**
+ * 
+ * @export
+ * @interface AfterSaleItemDto
+ */
+export interface AfterSaleItemDto {
+    /**
+     * 
+     * @type {string}
+     * @memberof AfterSaleItemDto
+     */
+    orderItemId: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof AfterSaleItemDto
+     */
+    skuId: string;
+    /**
+     * 下单时的商品标题快照
+     * @type {string}
+     * @memberof AfterSaleItemDto
+     */
+    productTitle: string;
+    /**
+     * 下单时的规格快照
+     * @type {string}
+     * @memberof AfterSaleItemDto
+     */
+    spec: string;
+    /**
+     * 下单时的单价快照（分）
+     * @type {number}
+     * @memberof AfterSaleItemDto
+     */
+    unitPriceCents: number;
+    /**
+     * 
+     * @type {number}
+     * @memberof AfterSaleItemDto
+     */
+    quantity: number;
+    /**
+     * 
+     * @type {number}
+     * @memberof AfterSaleItemDto
+     */
+    amountCents: number;
+}
+/**
+ * 
+ * @export
+ * @interface AfterSaleListDto
+ */
+export interface AfterSaleListDto {
+    /**
+     * 
+     * @type {Array<AfterSaleDto>}
+     * @memberof AfterSaleListDto
+     */
+    items: Array<AfterSaleDto>;
+    /**
+     * 
+     * @type {number}
+     * @memberof AfterSaleListDto
+     */
+    total: number;
+}
+/**
+ * 
+ * @export
  * @interface AgreementDto
  */
 export interface AgreementDto {
@@ -2441,6 +2629,12 @@ export interface OrderDto {
      */
     totalAmountCents: number;
     /**
+     * 累计已退款金额（分）
+     * @type {number}
+     * @memberof OrderDto
+     */
+    refundedAmountCents: number;
+    /**
      * 收货人姓名快照
      * @type {string}
      * @memberof OrderDto
@@ -2511,7 +2705,9 @@ export const OrderDtoStatusEnum = {
     Paid: 'paid',
     Shipped: 'shipped',
     Completed: 'completed',
-    Cancelled: 'cancelled'
+    Cancelled: 'cancelled',
+    Refunding: 'refunding',
+    Refunded: 'refunded'
 } as const;
 export type OrderDtoStatusEnum = typeof OrderDtoStatusEnum[keyof typeof OrderDtoStatusEnum];
 
@@ -2575,6 +2771,12 @@ export interface OrderItemDto {
      * @memberof OrderItemDto
      */
     imageKey?: object;
+    /**
+     * 累计已退数量（≤ quantity）
+     * @type {number}
+     * @memberof OrderItemDto
+     */
+    refundedQuantity: number;
 }
 /**
  * 

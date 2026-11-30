@@ -25,12 +25,23 @@ export interface PaymentQueryResult {
   providerTradeNo: string | null;
 }
 
+export interface RefundInput {
+  paymentNo: string;
+  amountCents: number;
+  reason: string;
+}
+
+export interface RefundResult {
+  refundNo: string;
+}
+
 /** 支付通道抽象（DEV_PROGRESS §8-3：Provider + Mock；真实通道到位只替换实现） */
 export interface PaymentProvider {
   readonly name: 'mock' | 'wechat';
   createPayment(input: CreatePaymentInput): Promise<CreatePaymentResult>;
   queryPayment(paymentNo: string): Promise<PaymentQueryResult>;
   closePayment(paymentNo: string): Promise<void>;
+  refund(input: RefundInput): Promise<RefundResult>;
 }
 
 /** Nest 注入令牌 */
@@ -60,6 +71,10 @@ export class MockPaymentProvider implements PaymentProvider {
 
   async closePayment(): Promise<void> {
     // Mock 无远端支付单，关单直接成功
+  }
+
+  async refund(input: RefundInput): Promise<RefundResult> {
+    return { refundNo: `MOCKREF-${input.paymentNo}-${input.amountCents}` };
   }
 }
 
@@ -101,6 +116,11 @@ export class WechatPayProvider implements PaymentProvider {
   async closePayment(): Promise<void> {
     this.assertConfigured();
     throw new ServiceUnavailableException('微信支付关单待联调（T3.6）');
+  }
+
+  async refund(): Promise<RefundResult> {
+    this.assertConfigured();
+    throw new ServiceUnavailableException('微信支付退款待联调（T3.8）');
   }
 
   private assertConfigured(): void {
