@@ -32,6 +32,7 @@ import { ScaleModule } from './modules/scale/scale.module';
     ReportModule,
     ComplianceModule,
     CatalogModule,
+    CartModule,
     ProductModule,
   ],
   providers: [JsonLogger, { provide: APP_FILTER, useClass: HttpExceptionFilter }],
