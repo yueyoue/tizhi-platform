@@ -13,8 +13,7 @@ import {
 import { ApiBearerAuth, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 import { AuditService } from '../admin/audit.service';
-import { AdminRequest } from '../admin/rbac.guard';
-import { RbacGuard } from '../admin/rbac.guard';
+import { AdminRequest, RbacGuard } from '../admin/rbac.guard';
 import { RequirePermission } from '../admin/require-permission.decorator';
 import { AccessTokenGuard } from '../auth/access-token.guard';
 import { AuthUser } from '../auth/current-user.decorator';
