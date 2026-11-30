@@ -36,6 +36,11 @@ const baseEnvSchema = z.object({
       'new_conclusion',
     ])
     .default('ok'),
+  // 对象存储（T3.1 图片上传，需求 §3.3）：私有桶 + 签名 URL；密钥只经部署环境注入
+  S3_ENDPOINT: z.string().url().default('http://localhost:9000'),
+  S3_BUCKET: z.string().min(1).default('tizhi-media'),
+  S3_ACCESS_KEY: z.string().min(1).default('minioadmin'),
+  S3_SECRET_KEY: z.string().min(1).default('minioadmin'),
 });
 
 export const envSchema = baseEnvSchema.superRefine((env, ctx) => {
@@ -45,6 +50,16 @@ export const envSchema = baseEnvSchema.superRefine((env, ctx) => {
       path: ['LLM_PROVIDER'],
       message:
         '生产环境禁止使用 mock 模型提供方（LLM_PROVIDER=openai-compatible 并配置 LLM_BASE_URL/LLM_API_KEY）',
+    });
+  }
+  if (
+    env.NODE_ENV === 'production' &&
+    (env.S3_ACCESS_KEY === 'minioadmin' || env.S3_SECRET_KEY === 'minioadmin')
+  ) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['S3_ACCESS_KEY'],
+      message: '生产环境禁止使用默认对象存储密钥（S3_ACCESS_KEY/S3_SECRET_KEY 必须显式配置）',
     });
   }
 });

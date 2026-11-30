@@ -9,5 +9,6 @@ corepack prepare pnpm@9.15.0 --activate
 
 pnpm install --frozen-lockfile
 pnpm --filter api exec prisma generate
+pnpm --filter @tizhi/shared build
 pnpm --filter api db:migrate
 pnpm --filter api db:seed

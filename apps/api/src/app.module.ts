@@ -12,6 +12,7 @@ import { CapabilitiesModule } from './modules/capabilities/capabilities.module';
 import { ComplianceModule } from './modules/compliance/compliance.module';
 import { ConsentModule } from './modules/consent/consent.module';
 import { HealthModule } from './modules/health/health.module';
+import { ProductModule } from './modules/product/product.module';
 import { ReportModule } from './modules/report/report.module';
 import { ScaleModule } from './modules/scale/scale.module';
 
@@ -28,6 +29,7 @@ import { ScaleModule } from './modules/scale/scale.module';
     AdviceModule,
     ReportModule,
     ComplianceModule,
+    ProductModule,
   ],
   providers: [JsonLogger, { provide: APP_FILTER, useClass: HttpExceptionFilter }],
 })

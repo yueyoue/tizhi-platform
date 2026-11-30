@@ -3,13 +3,23 @@ import 'reflect-metadata';
 import { INestApplication } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 
+import { json, urlencoded } from 'express';
+
 import { AppModule } from './app.module';
 import { clientContextMiddleware } from './common/client-context.middleware';
 import { JsonLogger } from './common/json-logger';
 
+/** JSON 体上限：商品图片以 base64 内联上传，5MB 图片约 6.7MB 文本，留余量给校验层拦超限 */
+const BODY_LIMIT = '12mb';
+
 /** 组装应用（main 与 e2e 共用），统一前缀 /v1 + 中间件 + 错误体 */
 export async function createApp(): Promise<INestApplication> {
-  const app = await NestFactory.create(AppModule, { bufferLogs: true });
+  const app = await NestFactory.create(AppModule, { bufferLogs: true, bodyParser: false });
+
+  // 自管 body 解析：默认 100kb 会把大图请求挡在业务校验之前（413→统一错误体 500）；
+  // 提高上限后由 validateImageUpload 按 5MB 精确拦截并返回 400（安全验收 S6）
+  app.use(json({ limit: BODY_LIMIT }));
+  app.use(urlencoded({ extended: true, limit: BODY_LIMIT }));
 
   app.useLogger(app.get(JsonLogger));
 

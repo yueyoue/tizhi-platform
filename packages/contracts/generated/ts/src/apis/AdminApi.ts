@@ -36,6 +36,9 @@ import type {
   LabelGroupsDto,
   LabelPhraseListDto,
   LabelUpdateResponseDto,
+  ProductDto,
+  ProductImageUploadResultDto,
+  ProductListDto,
   ReportTemplateDto,
   ReportTemplateListDto,
   RoleAssignmentResponseDto,
@@ -97,6 +100,41 @@ export interface AdminControllerUpdateAdviceEntryRequest {
 
 export interface AdminControllerUpdateScaleLabelRequest {
     seq: string;
+}
+
+export interface ProductControllerAddImageRequest {
+    id: string;
+}
+
+export interface ProductControllerCreateSkuRequest {
+    id: string;
+}
+
+export interface ProductControllerGetRequest {
+    id: string;
+}
+
+export interface ProductControllerRemoveRequest {
+    id: string;
+}
+
+export interface ProductControllerRemoveImageRequest {
+    id: string;
+    key: string;
+}
+
+export interface ProductControllerRemoveSkuRequest {
+    id: string;
+    skuId: string;
+}
+
+export interface ProductControllerUpdateRequest {
+    id: string;
+}
+
+export interface ProductControllerUpdateSkuRequest {
+    id: string;
+    skuId: string;
 }
 
 /**
@@ -1065,6 +1103,347 @@ export class AdminApi extends runtime.BaseAPI {
      */
     async complianceAdminControllerStats(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ComplianceStatsDto> {
         const response = await this.complianceAdminControllerStatsRaw(initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * 上传商品图片（Base64 JSON；类型白名单 + 魔数校验 + 5MB 上限，S6）
+     */
+    async productControllerAddImageRaw(requestParameters: ProductControllerAddImageRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ProductImageUploadResultDto>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling productControllerAddImage().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/admin/products/{id}/images`.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id']))),
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 上传商品图片（Base64 JSON；类型白名单 + 魔数校验 + 5MB 上限，S6）
+     */
+    async productControllerAddImage(requestParameters: ProductControllerAddImageRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ProductImageUploadResultDto> {
+        const response = await this.productControllerAddImageRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * 新建商品（标题/卖点/详情/属性值过合规引擎，S5）
+     */
+    async productControllerCreateRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ProductDto>> {
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/admin/products`,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 新建商品（标题/卖点/详情/属性值过合规引擎，S5）
+     */
+    async productControllerCreate(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ProductDto> {
+        const response = await this.productControllerCreateRaw(initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * 新增 SKU（规格组合在商品内唯一，重复报 409）
+     */
+    async productControllerCreateSkuRaw(requestParameters: ProductControllerCreateSkuRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ProductDto>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling productControllerCreateSku().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/admin/products/{id}/skus`.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id']))),
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 新增 SKU（规格组合在商品内唯一，重复报 409）
+     */
+    async productControllerCreateSku(requestParameters: ProductControllerCreateSkuRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ProductDto> {
+        const response = await this.productControllerCreateSkuRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * 商品详情（含 SKU 与图片签名 URL）
+     */
+    async productControllerGetRaw(requestParameters: ProductControllerGetRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ProductDto>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling productControllerGet().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/admin/products/{id}`.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id']))),
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 商品详情（含 SKU 与图片签名 URL）
+     */
+    async productControllerGet(requestParameters: ProductControllerGetRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ProductDto> {
+        const response = await this.productControllerGetRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * 商品列表（按状态/关键字过滤，分页）
+     */
+    async productControllerListRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ProductListDto>> {
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/admin/products`,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 商品列表（按状态/关键字过滤，分页）
+     */
+    async productControllerList(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ProductListDto> {
+        const response = await this.productControllerListRaw(initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * 删除商品（在售商品需先下架；级联删除 SKU，尽力清理图片）
+     */
+    async productControllerRemoveRaw(requestParameters: ProductControllerRemoveRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ProductDto>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling productControllerRemove().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/admin/products/{id}`.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id']))),
+            method: 'DELETE',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 删除商品（在售商品需先下架；级联删除 SKU，尽力清理图片）
+     */
+    async productControllerRemove(requestParameters: ProductControllerRemoveRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ProductDto> {
+        const response = await this.productControllerRemoveRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * 删除商品图片（key 走 query；对象存储尽力清理）
+     */
+    async productControllerRemoveImageRaw(requestParameters: ProductControllerRemoveImageRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ProductDto>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling productControllerRemoveImage().'
+            );
+        }
+
+        if (requestParameters['key'] == null) {
+            throw new runtime.RequiredError(
+                'key',
+                'Required parameter "key" was null or undefined when calling productControllerRemoveImage().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        if (requestParameters['key'] != null) {
+            queryParameters['key'] = requestParameters['key'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/admin/products/{id}/images`.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id']))),
+            method: 'DELETE',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 删除商品图片（key 走 query；对象存储尽力清理）
+     */
+    async productControllerRemoveImage(requestParameters: ProductControllerRemoveImageRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ProductDto> {
+        const response = await this.productControllerRemoveImageRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * 删除 SKU
+     */
+    async productControllerRemoveSkuRaw(requestParameters: ProductControllerRemoveSkuRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ProductDto>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling productControllerRemoveSku().'
+            );
+        }
+
+        if (requestParameters['skuId'] == null) {
+            throw new runtime.RequiredError(
+                'skuId',
+                'Required parameter "skuId" was null or undefined when calling productControllerRemoveSku().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/admin/products/{id}/skus/{skuId}`.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id']))).replace(`{${"skuId"}}`, encodeURIComponent(String(requestParameters['skuId']))),
+            method: 'DELETE',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 删除 SKU
+     */
+    async productControllerRemoveSku(requestParameters: ProductControllerRemoveSkuRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ProductDto> {
+        const response = await this.productControllerRemoveSkuRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * 更新商品（上架需至少一个启用 SKU；文案过合规引擎）
+     */
+    async productControllerUpdateRaw(requestParameters: ProductControllerUpdateRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ProductDto>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling productControllerUpdate().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/admin/products/{id}`.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id']))),
+            method: 'PUT',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 更新商品（上架需至少一个启用 SKU；文案过合规引擎）
+     */
+    async productControllerUpdate(requestParameters: ProductControllerUpdateRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ProductDto> {
+        const response = await this.productControllerUpdateRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * 更新 SKU（价格为整数分，服务端唯一写入口，S1）
+     */
+    async productControllerUpdateSkuRaw(requestParameters: ProductControllerUpdateSkuRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ProductDto>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling productControllerUpdateSku().'
+            );
+        }
+
+        if (requestParameters['skuId'] == null) {
+            throw new runtime.RequiredError(
+                'skuId',
+                'Required parameter "skuId" was null or undefined when calling productControllerUpdateSku().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/admin/products/{id}/skus/{skuId}`.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id']))).replace(`{${"skuId"}}`, encodeURIComponent(String(requestParameters['skuId']))),
+            method: 'PUT',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 更新 SKU（价格为整数分，服务端唯一写入口，S1）
+     */
+    async productControllerUpdateSku(requestParameters: ProductControllerUpdateSkuRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ProductDto> {
+        const response = await this.productControllerUpdateSkuRaw(requestParameters, initOverrides);
         return await response.value();
     }
 

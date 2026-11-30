@@ -36,6 +36,16 @@ All URIs are relative to *http://localhost*
 | [**complianceAdminControllerHits**](AdminApi.md#complianceAdminControllerHits) | **GET** /v1/admin/compliance/hits | 命中日志（按场景/规则/业务对象过滤，只读、不存原文） |
 | [**complianceAdminControllerRules**](AdminApi.md#complianceAdminControllerRules) | **GET** /v1/admin/compliance/rules | 合规规则目录（规则 ID / 适用场景 / 规则集版本与指纹，只读） |
 | [**complianceAdminControllerStats**](AdminApi.md#complianceAdminControllerStats) | **GET** /v1/admin/compliance/stats | 拦截统计（窗口内按规则/按场景的命中数） |
+| [**productControllerAddImage**](AdminApi.md#productControllerAddImage) | **POST** /v1/admin/products/{id}/images | 上传商品图片（Base64 JSON；类型白名单 + 魔数校验 + 5MB 上限，S6） |
+| [**productControllerCreate**](AdminApi.md#productControllerCreate) | **POST** /v1/admin/products | 新建商品（标题/卖点/详情/属性值过合规引擎，S5） |
+| [**productControllerCreateSku**](AdminApi.md#productControllerCreateSku) | **POST** /v1/admin/products/{id}/skus | 新增 SKU（规格组合在商品内唯一，重复报 409） |
+| [**productControllerGet**](AdminApi.md#productControllerGet) | **GET** /v1/admin/products/{id} | 商品详情（含 SKU 与图片签名 URL） |
+| [**productControllerList**](AdminApi.md#productControllerList) | **GET** /v1/admin/products | 商品列表（按状态/关键字过滤，分页） |
+| [**productControllerRemove**](AdminApi.md#productControllerRemove) | **DELETE** /v1/admin/products/{id} | 删除商品（在售商品需先下架；级联删除 SKU，尽力清理图片） |
+| [**productControllerRemoveImage**](AdminApi.md#productControllerRemoveImage) | **DELETE** /v1/admin/products/{id}/images | 删除商品图片（key 走 query；对象存储尽力清理） |
+| [**productControllerRemoveSku**](AdminApi.md#productControllerRemoveSku) | **DELETE** /v1/admin/products/{id}/skus/{skuId} | 删除 SKU |
+| [**productControllerUpdate**](AdminApi.md#productControllerUpdate) | **PUT** /v1/admin/products/{id} | 更新商品（上架需至少一个启用 SKU；文案过合规引擎） |
+| [**productControllerUpdateSku**](AdminApi.md#productControllerUpdateSku) | **PUT** /v1/admin/products/{id}/skus/{skuId} | 更新 SKU（价格为整数分，服务端唯一写入口，S1） |
 
 
 <a id="adminControllerAdminReport"></a>
@@ -1385,6 +1395,446 @@ This endpoint does not need any parameter.
 ### Return type
 
 [**ComplianceStatsDto**](ComplianceStatsDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a id="productControllerAddImage"></a>
+# **productControllerAddImage**
+> ProductImageUploadResultDto productControllerAddImage(id)
+
+上传商品图片（Base64 JSON；类型白名单 + 魔数校验 + 5MB 上限，S6）
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = AdminApi()
+val id : kotlin.String = id_example // kotlin.String | 
+try {
+    val result : ProductImageUploadResultDto = apiInstance.productControllerAddImage(id)
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling AdminApi#productControllerAddImage")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling AdminApi#productControllerAddImage")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **id** | **kotlin.String**|  | |
+
+### Return type
+
+[**ProductImageUploadResultDto**](ProductImageUploadResultDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a id="productControllerCreate"></a>
+# **productControllerCreate**
+> ProductDto productControllerCreate()
+
+新建商品（标题/卖点/详情/属性值过合规引擎，S5）
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = AdminApi()
+try {
+    val result : ProductDto = apiInstance.productControllerCreate()
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling AdminApi#productControllerCreate")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling AdminApi#productControllerCreate")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+This endpoint does not need any parameter.
+
+### Return type
+
+[**ProductDto**](ProductDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a id="productControllerCreateSku"></a>
+# **productControllerCreateSku**
+> ProductDto productControllerCreateSku(id)
+
+新增 SKU（规格组合在商品内唯一，重复报 409）
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = AdminApi()
+val id : kotlin.String = id_example // kotlin.String | 
+try {
+    val result : ProductDto = apiInstance.productControllerCreateSku(id)
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling AdminApi#productControllerCreateSku")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling AdminApi#productControllerCreateSku")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **id** | **kotlin.String**|  | |
+
+### Return type
+
+[**ProductDto**](ProductDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a id="productControllerGet"></a>
+# **productControllerGet**
+> ProductDto productControllerGet(id)
+
+商品详情（含 SKU 与图片签名 URL）
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = AdminApi()
+val id : kotlin.String = id_example // kotlin.String | 
+try {
+    val result : ProductDto = apiInstance.productControllerGet(id)
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling AdminApi#productControllerGet")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling AdminApi#productControllerGet")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **id** | **kotlin.String**|  | |
+
+### Return type
+
+[**ProductDto**](ProductDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a id="productControllerList"></a>
+# **productControllerList**
+> ProductListDto productControllerList()
+
+商品列表（按状态/关键字过滤，分页）
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = AdminApi()
+try {
+    val result : ProductListDto = apiInstance.productControllerList()
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling AdminApi#productControllerList")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling AdminApi#productControllerList")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+This endpoint does not need any parameter.
+
+### Return type
+
+[**ProductListDto**](ProductListDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a id="productControllerRemove"></a>
+# **productControllerRemove**
+> ProductDto productControllerRemove(id)
+
+删除商品（在售商品需先下架；级联删除 SKU，尽力清理图片）
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = AdminApi()
+val id : kotlin.String = id_example // kotlin.String | 
+try {
+    val result : ProductDto = apiInstance.productControllerRemove(id)
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling AdminApi#productControllerRemove")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling AdminApi#productControllerRemove")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **id** | **kotlin.String**|  | |
+
+### Return type
+
+[**ProductDto**](ProductDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a id="productControllerRemoveImage"></a>
+# **productControllerRemoveImage**
+> ProductDto productControllerRemoveImage(id, key)
+
+删除商品图片（key 走 query；对象存储尽力清理）
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = AdminApi()
+val id : kotlin.String = id_example // kotlin.String | 
+val key : kotlin.String = key_example // kotlin.String | 
+try {
+    val result : ProductDto = apiInstance.productControllerRemoveImage(id, key)
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling AdminApi#productControllerRemoveImage")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling AdminApi#productControllerRemoveImage")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+| **id** | **kotlin.String**|  | |
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **key** | **kotlin.String**|  | |
+
+### Return type
+
+[**ProductDto**](ProductDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a id="productControllerRemoveSku"></a>
+# **productControllerRemoveSku**
+> ProductDto productControllerRemoveSku(id, skuId)
+
+删除 SKU
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = AdminApi()
+val id : kotlin.String = id_example // kotlin.String | 
+val skuId : kotlin.String = skuId_example // kotlin.String | 
+try {
+    val result : ProductDto = apiInstance.productControllerRemoveSku(id, skuId)
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling AdminApi#productControllerRemoveSku")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling AdminApi#productControllerRemoveSku")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+| **id** | **kotlin.String**|  | |
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **skuId** | **kotlin.String**|  | |
+
+### Return type
+
+[**ProductDto**](ProductDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a id="productControllerUpdate"></a>
+# **productControllerUpdate**
+> ProductDto productControllerUpdate(id)
+
+更新商品（上架需至少一个启用 SKU；文案过合规引擎）
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = AdminApi()
+val id : kotlin.String = id_example // kotlin.String | 
+try {
+    val result : ProductDto = apiInstance.productControllerUpdate(id)
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling AdminApi#productControllerUpdate")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling AdminApi#productControllerUpdate")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **id** | **kotlin.String**|  | |
+
+### Return type
+
+[**ProductDto**](ProductDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a id="productControllerUpdateSku"></a>
+# **productControllerUpdateSku**
+> ProductDto productControllerUpdateSku(id, skuId)
+
+更新 SKU（价格为整数分，服务端唯一写入口，S1）
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = AdminApi()
+val id : kotlin.String = id_example // kotlin.String | 
+val skuId : kotlin.String = skuId_example // kotlin.String | 
+try {
+    val result : ProductDto = apiInstance.productControllerUpdateSku(id, skuId)
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling AdminApi#productControllerUpdateSku")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling AdminApi#productControllerUpdateSku")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+| **id** | **kotlin.String**|  | |
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **skuId** | **kotlin.String**|  | |
+
+### Return type
+
+[**ProductDto**](ProductDto.md)
 
 ### Authorization
 
