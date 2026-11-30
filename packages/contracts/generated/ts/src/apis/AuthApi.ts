@@ -28,6 +28,32 @@ import type {
 export class AuthApi extends runtime.BaseAPI {
 
     /**
+     * 演示账号直达登录（免短信；仅 DEMO_LOGIN_ENABLED=true 时可用，生产禁用）
+     */
+    async authControllerDemoLoginRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<SmsLoginResponseDto>> {
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/auth/demo-login`,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 演示账号直达登录（免短信；仅 DEMO_LOGIN_ENABLED=true 时可用，生产禁用）
+     */
+    async authControllerDemoLogin(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<SmsLoginResponseDto> {
+        const response = await this.authControllerDemoLoginRaw(initOverrides);
+        return await response.value();
+    }
+
+    /**
      * 登出：撤销会话，旧 access / refresh 一律失效
      */
     async authControllerLogoutRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<LogoutResponseDto>> {

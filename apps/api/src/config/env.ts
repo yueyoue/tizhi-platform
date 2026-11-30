@@ -49,9 +49,21 @@ const baseEnvSchema = z.object({
   WECHAT_CERT_PEM: z.string().min(1).optional(),
   /** 微信回调时间戳容忍窗口（秒），防重放；默认 5 分钟 */
   WECHAT_CALLBACK_TOLERANCE_SECONDS: z.coerce.number().int().min(30).max(3600).default(300),
+  /** 演示登录开关（仅演示/开发环境）：`POST /v1/auth/demo-login` 免短信换 token，生产禁止开启 */
+  DEMO_LOGIN_ENABLED: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((value) => value === 'true'),
 });
 
 export const envSchema = baseEnvSchema.superRefine((env, ctx) => {
+  if (env.NODE_ENV === 'production' && env.DEMO_LOGIN_ENABLED) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['DEMO_LOGIN_ENABLED'],
+      message: '生产环境禁止开启演示登录（请设置 DEMO_LOGIN_ENABLED=false）',
+    });
+  }
   if (env.NODE_ENV === 'production' && env.LLM_PROVIDER === 'mock') {
     ctx.addIssue({
       code: z.ZodIssueCode.custom,

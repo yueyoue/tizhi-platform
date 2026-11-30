@@ -103,6 +103,28 @@
         ]
       }
     },
+    "/v1/auth/demo-login": {
+      "post": {
+        "operationId": "AuthController_demoLogin",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SmsLoginResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "演示账号直达登录（免短信；仅 DEMO_LOGIN_ENABLED=true 时可用，生产禁用）",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
     "/v1/auth/token/refresh": {
       "post": {
         "operationId": "AuthController_refresh",
