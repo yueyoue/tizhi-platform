@@ -252,16 +252,14 @@ export class ProductController {
       status: product.status,
       images: await this.products.signedImages(product.imageKeys),
       attributes: (product.attributes as Record<string, string>) ?? {},
-      skus: product.skus.map(
-        (sku): SkuDto => ({
-          id: sku.id,
-          spec: sku.spec,
-          priceCents: sku.priceCents,
-          costCents: sku.costCents,
-          stock: sku.stock,
-          status: sku.status,
-        }),
-      ),
+      skus: product.skus.map((sku): SkuDto => ({
+        id: sku.id,
+        spec: sku.spec,
+        priceCents: sku.priceCents,
+        costCents: sku.costCents,
+        stock: sku.stock,
+        status: sku.status,
+      })),
       createdAt: product.createdAt.toISOString(),
       updatedAt: product.updatedAt.toISOString(),
     };

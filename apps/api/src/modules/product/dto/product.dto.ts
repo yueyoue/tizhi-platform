@@ -96,43 +96,43 @@ export function parseProductBody<T>(schema: z.ZodType<T>, body: unknown): T {
 }
 
 export class SkuDto {
-  @ApiProperty() id: string;
-  @ApiProperty() spec: string;
+  @ApiProperty() id!: string;
+  @ApiProperty() spec!: string;
   /** 售价（分）：金额以服务端为准（安全验收 S1） */
-  @ApiProperty() priceCents: number;
+  @ApiProperty() priceCents!: number;
   @ApiPropertyOptional() costCents?: number | null;
-  @ApiProperty() stock: number;
-  @ApiProperty({ enum: ['enabled', 'disabled'] }) status: string;
+  @ApiProperty() stock!: number;
+  @ApiProperty({ enum: ['enabled', 'disabled'] }) status!: string;
 }
 
 export class ProductImageDto {
-  @ApiProperty({ description: '对象存储 key（私有桶，不公开读）' }) key: string;
-  @ApiProperty({ description: '签名 URL（有效期 24h）' }) url: string;
+  @ApiProperty({ description: '对象存储 key（私有桶，不公开读）' }) key!: string;
+  @ApiProperty({ description: '签名 URL（有效期 24h）' }) url!: string;
 }
 
 export class ProductDto {
-  @ApiProperty() id: string;
-  @ApiProperty() code: string;
-  @ApiProperty() title: string;
+  @ApiProperty() id!: string;
+  @ApiProperty() code!: string;
+  @ApiProperty() title!: string;
   @ApiPropertyOptional() sellingPoint?: string | null;
-  @ApiProperty() detail: string;
-  @ApiProperty({ enum: ['draft', 'on_sale', 'off_shelf'] }) status: string;
-  @ApiProperty({ type: [ProductImageDto] }) images: ProductImageDto[];
+  @ApiProperty() detail!: string;
+  @ApiProperty({ enum: ['draft', 'on_sale', 'off_shelf'] }) status!: string;
+  @ApiProperty({ type: [ProductImageDto] }) images!: ProductImageDto[];
   @ApiProperty({ type: 'object', additionalProperties: { type: 'string' } })
-  attributes: Record<string, string>;
-  @ApiProperty({ type: [SkuDto] }) skus: SkuDto[];
-  @ApiProperty() createdAt: string;
-  @ApiProperty() updatedAt: string;
+  attributes!: Record<string, string>;
+  @ApiProperty({ type: [SkuDto] }) skus!: SkuDto[];
+  @ApiProperty() createdAt!: string;
+  @ApiProperty() updatedAt!: string;
 }
 
 export class ProductListDto {
-  @ApiProperty({ type: [ProductDto] }) items: ProductDto[];
-  @ApiProperty() total: number;
+  @ApiProperty({ type: [ProductDto] }) items!: ProductDto[];
+  @ApiProperty() total!: number;
 }
 
 export class ProductImageUploadResultDto {
-  @ApiProperty() key: string;
-  @ApiProperty() url: string;
-  @ApiProperty() size: number;
-  @ApiProperty() contentType: string;
+  @ApiProperty() key!: string;
+  @ApiProperty() url!: string;
+  @ApiProperty() size!: number;
+  @ApiProperty() contentType!: string;
 }
