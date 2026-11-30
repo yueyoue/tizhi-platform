@@ -81,7 +81,7 @@ describe('商品与 SKU 后台管理（T3.1 验收）', () => {
       .expect(403);
 
     const denied = await prisma.auditLog.findFirst({
-      where: { actorId: reviewer.userId, action: 'rbac.denied', result: 'denied' },
+      where: { actorId: reviewer.userId, action: 'product.write', result: 'denied' },
     });
     expect(denied).not.toBeNull();
   });
