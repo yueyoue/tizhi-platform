@@ -10,9 +10,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -20,13 +20,16 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.tizhi.core.network.CartApi
 import com.tizhi.core.network.StoreProduct
 import com.tizhi.core.network.StoreSku
 import com.tizhi.core.network.StorefrontApi
+import kotlinx.coroutines.launch
 
 /**
  * 商品详情（D3）：`GET /v1/products/:id`。规格选择只影响展示，加购在 D4 接入。
@@ -34,10 +37,30 @@ import com.tizhi.core.network.StorefrontApi
  * 金额同样只读服务端字段，不做本地计算；下架/草稿商品服务端返回 404，这里按错误态展示。
  */
 @Composable
-fun ProductDetailScreen(api: StorefrontApi, productId: String, onBack: () -> Unit) {
+fun ProductDetailScreen(
+    api: StorefrontApi,
+    cartApi: CartApi,
+    productId: String,
+    onBack: () -> Unit,
+    onOpenCart: () -> Unit,
+) {
     var product by remember { mutableStateOf<StoreProduct?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     var selectedSkuId by remember { mutableStateOf<String?>(null) }
+    var adding by remember { mutableStateOf(false) }
+    var addMessage by remember { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
+
+    fun addToCart(skuId: String) {
+        scope.launch {
+            adding = true
+            addMessage = null
+            runCatching { cartApi.addItem(skuId, 1) }
+                .onSuccess { addMessage = "已加入购物车" }
+                .onFailure { failure -> addMessage = failure.message ?: "加入购物车失败" }
+            adding = false
+        }
+    }
 
     LaunchedEffect(api, productId) {
         error = null
@@ -65,13 +88,29 @@ fun ProductDetailScreen(api: StorefrontApi, productId: String, onBack: () -> Uni
 
             snapshot == null -> Text(text = "商品加载中…", style = MaterialTheme.typography.bodyMedium)
 
-            else -> ProductBody(snapshot, selectedSkuId) { skuId -> selectedSkuId = skuId }
+            else -> ProductBody(
+                product = snapshot,
+                selectedSkuId = selectedSkuId,
+                onSelectSku = { skuId -> selectedSkuId = skuId },
+                adding = adding,
+                addMessage = addMessage,
+                onAddToCart = { skuId -> addToCart(skuId) },
+                onOpenCart = onOpenCart,
+            )
         }
     }
 }
 
 @Composable
-private fun ProductBody(product: StoreProduct, selectedSkuId: String?, onSelectSku: (String) -> Unit) {
+private fun ProductBody(
+    product: StoreProduct,
+    selectedSkuId: String?,
+    onSelectSku: (String) -> Unit,
+    adding: Boolean,
+    addMessage: String?,
+    onAddToCart: (String) -> Unit,
+    onOpenCart: () -> Unit,
+) {
     val selected = product.skus.firstOrNull { sku -> sku.id == selectedSkuId } ?: product.skus.firstOrNull()
 
     Text(text = product.title, style = MaterialTheme.typography.headlineSmall)
@@ -86,9 +125,21 @@ private fun ProductBody(product: StoreProduct, selectedSkuId: String?, onSelectS
     DetailSection(product.detail)
 
     Spacer(modifier = Modifier.height(16.dp))
-    OutlinedButton(onClick = {}, enabled = false, modifier = Modifier.fillMaxWidth()) {
-        Text(text = "加入购物车（D4 接入）")
+    Button(
+        onClick = { selected?.let { sku -> onAddToCart(sku.id) } },
+        enabled = selected != null && selected.stock > 0 && !adding,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Text(text = if (adding) "加入中…" else "加入购物车")
     }
+    addMessage?.let { message ->
+        Text(
+            text = message,
+            color = MaterialTheme.colorScheme.primary,
+            style = MaterialTheme.typography.bodySmall,
+        )
+    }
+    TextButton(onClick = onOpenCart) { Text(text = "去购物车结算 →") }
 }
 
 @Composable

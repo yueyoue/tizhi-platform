@@ -22,6 +22,10 @@ class ApiHttp(
 
     fun postJson(path: String, body: String): String = execute("POST", path, body)
 
+    fun putJson(path: String, body: String): String = execute("PUT", path, body)
+
+    fun deleteJson(path: String): String = execute("DELETE", path, null)
+
     private fun execute(method: String, path: String, body: String?): String {
         val connection = (URL(baseUrl.trimEnd('/') + path).openConnection() as HttpURLConnection).apply {
             requestMethod = method
