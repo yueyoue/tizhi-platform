@@ -81,6 +81,16 @@ All URIs are relative to *http://localhost*
 | *AdminApi* | [**complianceAdminControllerHits**](docs/AdminApi.md#complianceadmincontrollerhits) | **GET** /v1/admin/compliance/hits | 命中日志（按场景/规则/业务对象过滤，只读、不存原文） |
 | *AdminApi* | [**complianceAdminControllerRules**](docs/AdminApi.md#complianceadmincontrollerrules) | **GET** /v1/admin/compliance/rules | 合规规则目录（规则 ID / 适用场景 / 规则集版本与指纹，只读） |
 | *AdminApi* | [**complianceAdminControllerStats**](docs/AdminApi.md#complianceadmincontrollerstats) | **GET** /v1/admin/compliance/stats | 拦截统计（窗口内按规则/按场景的命中数） |
+| *AdminApi* | [**productControllerAddImage**](docs/AdminApi.md#productcontrolleraddimage) | **POST** /v1/admin/products/{id}/images | 上传商品图片（Base64 JSON；类型白名单 + 魔数校验 + 5MB 上限，S6） |
+| *AdminApi* | [**productControllerCreate**](docs/AdminApi.md#productcontrollercreate) | **POST** /v1/admin/products | 新建商品（标题/卖点/详情/属性值过合规引擎，S5） |
+| *AdminApi* | [**productControllerCreateSku**](docs/AdminApi.md#productcontrollercreatesku) | **POST** /v1/admin/products/{id}/skus | 新增 SKU（规格组合在商品内唯一，重复报 409） |
+| *AdminApi* | [**productControllerGet**](docs/AdminApi.md#productcontrollerget) | **GET** /v1/admin/products/{id} | 商品详情（含 SKU 与图片签名 URL） |
+| *AdminApi* | [**productControllerList**](docs/AdminApi.md#productcontrollerlist) | **GET** /v1/admin/products | 商品列表（按状态/关键字过滤，分页） |
+| *AdminApi* | [**productControllerRemove**](docs/AdminApi.md#productcontrollerremove) | **DELETE** /v1/admin/products/{id} | 删除商品（在售商品需先下架；级联删除 SKU，尽力清理图片） |
+| *AdminApi* | [**productControllerRemoveImage**](docs/AdminApi.md#productcontrollerremoveimage) | **DELETE** /v1/admin/products/{id}/images | 删除商品图片（key 走 query；对象存储尽力清理） |
+| *AdminApi* | [**productControllerRemoveSku**](docs/AdminApi.md#productcontrollerremovesku) | **DELETE** /v1/admin/products/{id}/skus/{skuId} | 删除 SKU |
+| *AdminApi* | [**productControllerUpdate**](docs/AdminApi.md#productcontrollerupdate) | **PUT** /v1/admin/products/{id} | 更新商品（上架需至少一个启用 SKU；文案过合规引擎） |
+| *AdminApi* | [**productControllerUpdateSku**](docs/AdminApi.md#productcontrollerupdatesku) | **PUT** /v1/admin/products/{id}/skus/{skuId} | 更新 SKU（价格为整数分，服务端唯一写入口，S1） |
 | *AdviceApi* | [**adviceControllerCurrent**](docs/AdviceApi.md#advicecontrollercurrent) | **GET** /v1/advice/current | 当前建议库（四分区固定顺序） |
 | *AdviceApi* | [**adviceControllerFoods**](docs/AdviceApi.md#advicecontrollerfoods) | **GET** /v1/advice/foods | 食材白名单目录（《既是食品又是中药材的物质目录》） |
 | *AssessmentApi* | [**assessmentControllerCreate**](docs/AssessmentApi.md#assessmentcontrollercreate) | **POST** /v1/assessments | 创建评测会话（锁定当前量表版本） |
@@ -168,6 +178,10 @@ All URIs are relative to *http://localhost*
  - [org.openapitools.client.models.LabelUpdateResponseDto](docs/LabelUpdateResponseDto.md)
  - [org.openapitools.client.models.LogoutResponseDto](docs/LogoutResponseDto.md)
  - [org.openapitools.client.models.MeResponseDto](docs/MeResponseDto.md)
+ - [org.openapitools.client.models.ProductDto](docs/ProductDto.md)
+ - [org.openapitools.client.models.ProductImageDto](docs/ProductImageDto.md)
+ - [org.openapitools.client.models.ProductImageUploadResultDto](docs/ProductImageUploadResultDto.md)
+ - [org.openapitools.client.models.ProductListDto](docs/ProductListDto.md)
  - [org.openapitools.client.models.ReportListDto](docs/ReportListDto.md)
  - [org.openapitools.client.models.ReportSnapshotDetailDto](docs/ReportSnapshotDetailDto.md)
  - [org.openapitools.client.models.ReportSnapshotDto](docs/ReportSnapshotDto.md)
@@ -183,6 +197,7 @@ All URIs are relative to *http://localhost*
  - [org.openapitools.client.models.ScaleVersionDto](docs/ScaleVersionDto.md)
  - [org.openapitools.client.models.ScaleVersionListDto](docs/ScaleVersionListDto.md)
  - [org.openapitools.client.models.SendSmsResponseDto](docs/SendSmsResponseDto.md)
+ - [org.openapitools.client.models.SkuDto](docs/SkuDto.md)
  - [org.openapitools.client.models.SmsLoginResponseDto](docs/SmsLoginResponseDto.md)
  - [org.openapitools.client.models.TokenPairDto](docs/TokenPairDto.md)
 

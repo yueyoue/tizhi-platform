@@ -2220,6 +2220,160 @@ export interface MeResponseDto {
 /**
  * 
  * @export
+ * @interface ProductDto
+ */
+export interface ProductDto {
+    /**
+     * 
+     * @type {string}
+     * @memberof ProductDto
+     */
+    id: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof ProductDto
+     */
+    code: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof ProductDto
+     */
+    title: string;
+    /**
+     * 
+     * @type {object}
+     * @memberof ProductDto
+     */
+    sellingPoint?: object;
+    /**
+     * 
+     * @type {string}
+     * @memberof ProductDto
+     */
+    detail: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof ProductDto
+     */
+    status: ProductDtoStatusEnum;
+    /**
+     * 
+     * @type {Array<ProductImageDto>}
+     * @memberof ProductDto
+     */
+    images: Array<ProductImageDto>;
+    /**
+     * 
+     * @type {{ [key: string]: string; }}
+     * @memberof ProductDto
+     */
+    attributes: { [key: string]: string; };
+    /**
+     * 
+     * @type {Array<SkuDto>}
+     * @memberof ProductDto
+     */
+    skus: Array<SkuDto>;
+    /**
+     * 
+     * @type {string}
+     * @memberof ProductDto
+     */
+    createdAt: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof ProductDto
+     */
+    updatedAt: string;
+}
+
+
+/**
+ * @export
+ */
+export const ProductDtoStatusEnum = {
+    Draft: 'draft',
+    OnSale: 'on_sale',
+    OffShelf: 'off_shelf'
+} as const;
+export type ProductDtoStatusEnum = typeof ProductDtoStatusEnum[keyof typeof ProductDtoStatusEnum];
+
+/**
+ * 
+ * @export
+ * @interface ProductImageDto
+ */
+export interface ProductImageDto {
+    /**
+     * 对象存储 key（私有桶，不公开读）
+     * @type {string}
+     * @memberof ProductImageDto
+     */
+    key: string;
+    /**
+     * 签名 URL（有效期 24h）
+     * @type {string}
+     * @memberof ProductImageDto
+     */
+    url: string;
+}
+/**
+ * 
+ * @export
+ * @interface ProductImageUploadResultDto
+ */
+export interface ProductImageUploadResultDto {
+    /**
+     * 
+     * @type {string}
+     * @memberof ProductImageUploadResultDto
+     */
+    key: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof ProductImageUploadResultDto
+     */
+    url: string;
+    /**
+     * 
+     * @type {number}
+     * @memberof ProductImageUploadResultDto
+     */
+    size: number;
+    /**
+     * 
+     * @type {string}
+     * @memberof ProductImageUploadResultDto
+     */
+    contentType: string;
+}
+/**
+ * 
+ * @export
+ * @interface ProductListDto
+ */
+export interface ProductListDto {
+    /**
+     * 
+     * @type {Array<ProductDto>}
+     * @memberof ProductListDto
+     */
+    items: Array<ProductDto>;
+    /**
+     * 
+     * @type {number}
+     * @memberof ProductListDto
+     */
+    total: number;
+}
+/**
+ * 
+ * @export
  * @interface ReportListDto
  */
 export interface ReportListDto {
@@ -2779,6 +2933,60 @@ export interface SendSmsResponseDto {
      */
     ok: boolean;
 }
+/**
+ * 
+ * @export
+ * @interface SkuDto
+ */
+export interface SkuDto {
+    /**
+     * 
+     * @type {string}
+     * @memberof SkuDto
+     */
+    id: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof SkuDto
+     */
+    spec: string;
+    /**
+     * 
+     * @type {number}
+     * @memberof SkuDto
+     */
+    priceCents: number;
+    /**
+     * 
+     * @type {object}
+     * @memberof SkuDto
+     */
+    costCents?: object;
+    /**
+     * 
+     * @type {number}
+     * @memberof SkuDto
+     */
+    stock: number;
+    /**
+     * 
+     * @type {string}
+     * @memberof SkuDto
+     */
+    status: SkuDtoStatusEnum;
+}
+
+
+/**
+ * @export
+ */
+export const SkuDtoStatusEnum = {
+    Enabled: 'enabled',
+    Disabled: 'disabled'
+} as const;
+export type SkuDtoStatusEnum = typeof SkuDtoStatusEnum[keyof typeof SkuDtoStatusEnum];
+
 /**
  * 
  * @export
