@@ -5,6 +5,7 @@ export * from './AdminApi';
 export * from './AdviceApi';
 export * from './AssessmentApi';
 export * from './AuthApi';
+export * from './CartApi';
 export * from './ClientApi';
 export * from './ComplianceApi';
 export * from './ConsentApi';

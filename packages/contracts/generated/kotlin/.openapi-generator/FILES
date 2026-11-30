@@ -34,6 +34,10 @@ docs/AuthApi.md
 docs/CancelDeletionResponseDto.md
 docs/CapabilitiesResponseDto.md
 docs/CapabilityFlagsDto.md
+docs/CartApi.md
+docs/CartDto.md
+docs/CartItemDto.md
+docs/CartSummaryDto.md
 docs/ClientApi.md
 docs/ComplianceApi.md
 docs/ComplianceCheckRequestDto.md
@@ -103,6 +107,7 @@ src/main/kotlin/org/openapitools/client/apis/AdminApi.kt
 src/main/kotlin/org/openapitools/client/apis/AdviceApi.kt
 src/main/kotlin/org/openapitools/client/apis/AssessmentApi.kt
 src/main/kotlin/org/openapitools/client/apis/AuthApi.kt
+src/main/kotlin/org/openapitools/client/apis/CartApi.kt
 src/main/kotlin/org/openapitools/client/apis/ClientApi.kt
 src/main/kotlin/org/openapitools/client/apis/ComplianceApi.kt
 src/main/kotlin/org/openapitools/client/apis/ConsentApi.kt
@@ -155,6 +160,9 @@ src/main/kotlin/org/openapitools/client/models/AuditLogListDto.kt
 src/main/kotlin/org/openapitools/client/models/CancelDeletionResponseDto.kt
 src/main/kotlin/org/openapitools/client/models/CapabilitiesResponseDto.kt
 src/main/kotlin/org/openapitools/client/models/CapabilityFlagsDto.kt
+src/main/kotlin/org/openapitools/client/models/CartDto.kt
+src/main/kotlin/org/openapitools/client/models/CartItemDto.kt
+src/main/kotlin/org/openapitools/client/models/CartSummaryDto.kt
 src/main/kotlin/org/openapitools/client/models/ComplianceCheckRequestDto.kt
 src/main/kotlin/org/openapitools/client/models/ComplianceCheckResultDto.kt
 src/main/kotlin/org/openapitools/client/models/ComplianceHitDto.kt
