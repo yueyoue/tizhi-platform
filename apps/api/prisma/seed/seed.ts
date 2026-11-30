@@ -21,6 +21,7 @@ import {
   placeholderQuestions,
   SCALE_CODE,
 } from '../../src/modules/scale/scale-checksum';
+import { ensureDemoCatalog } from './demo-catalog';
 
 const prisma = new PrismaClient();
 
@@ -393,11 +394,18 @@ async function main(): Promise<void> {
   const adviceLib = await ensureAdviceLibrary();
   const templateVersion = await ensureReportTemplate();
   const promptVersion = await ensureAiPrompt();
+  // 演示商品目录默认不写：CI 在同一个库上跑 e2e（前台用例断言"只有自己造的数据"），
+  // 演示环境显式 `SEED_DEMO_CATALOG=true pnpm --filter api db:seed` 才落库。
+  const catalog =
+    process.env.SEED_DEMO_CATALOG === 'true'
+      ? await ensureDemoCatalog(prisma)
+      : { products: 0, skus: 0, categories: 0, tags: 0 };
 
   console.log(
     `seed ok: user=${user.id} agreements=${agreementSeeds.length} admin=system_admin ` +
       `scale=${scaleVersion} labels=${labelCount} advice=${adviceLib.version}(${adviceLib.entries}) ` +
-      `reportTemplate=${templateVersion} aiPrompt=${promptVersion}`,
+      `reportTemplate=${templateVersion} aiPrompt=${promptVersion} ` +
+      `catalog=${catalog.products}products/${catalog.skus}skus/${catalog.categories}categories/${catalog.tags}tags`,
   );
 }
 
