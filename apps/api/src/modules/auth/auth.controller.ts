@@ -1,11 +1,22 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Post, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  NotFoundException,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
 import { ApiBearerAuth, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
+import { loadEnv } from '../../config/env';
 import { AccountService } from '../account/account.service';
 import { AccessTokenGuard } from './access-token.guard';
 import { SmsAuthProvider } from './auth-provider';
 import { AuthUser } from './current-user.decorator';
 import {
+  demoLoginBodySchema,
   logoutBodySchema,
   LogoutResponseDto,
   MeResponseDto,
@@ -17,6 +28,7 @@ import {
   smsLoginBodySchema,
   TokenPairDto,
 } from './dto/auth.dto';
+import { IdentityService } from './identity.service';
 import { SmsService } from './sms.service';
 import { TokenService } from './token.service';
 
@@ -28,6 +40,7 @@ export class AuthController {
     private readonly authProvider: SmsAuthProvider,
     private readonly tokens: TokenService,
     private readonly accounts: AccountService,
+    private readonly identities: IdentityService,
   ) {}
 
   @Post('sms/send')
@@ -48,6 +61,24 @@ export class AuthController {
     const { phone, code, deviceId } = parseBody(smsLoginBodySchema, body);
     const userId = await this.authProvider.verify({ kind: 'sms', phone, code });
     // 注销后不可登录（T1.4）：已清理或存在待处理注销申请一律 403
+    await this.accounts.assertLoginAllowed(userId);
+    const tokens = await this.tokens.createSession(userId, deviceId);
+    return { userId, ...tokens };
+  }
+
+  @Post('demo-login')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: '演示账号直达登录（免短信；仅 DEMO_LOGIN_ENABLED=true 时可用，生产禁用）',
+  })
+  @ApiOkResponse({ type: SmsLoginResponseDto })
+  async demoLogin(@Body() body: unknown): Promise<SmsLoginResponseDto> {
+    if (!loadEnv().DEMO_LOGIN_ENABLED) {
+      // 未开启时按不存在处理，避免暴露演示入口
+      throw new NotFoundException('演示登录未开启');
+    }
+    const { phone, deviceId } = parseBody(demoLoginBodySchema, body);
+    const userId = await this.identities.findOrCreateUser('phone', phone);
     await this.accounts.assertLoginAllowed(userId);
     const tokens = await this.tokens.createSession(userId, deviceId);
     return { userId, ...tokens };

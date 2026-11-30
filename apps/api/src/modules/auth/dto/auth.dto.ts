@@ -6,6 +6,12 @@ const phoneSchema = z.string().regex(/^1[3-9]\d{9}$/, '手机号格式不正确'
 const deviceIdSchema = z.string().min(1, 'deviceId 必填').max(128, 'deviceId 过长');
 
 export const sendSmsBodySchema = z.object({ phone: phoneSchema });
+/** 演示登录：手机号可选（默认演示号），仅用于 DEMO_LOGIN_ENABLED=true 的环境 */
+export const demoLoginBodySchema = z.object({
+  phone: phoneSchema.default('13900000000'),
+  deviceId: deviceIdSchema,
+});
+
 export const smsLoginBodySchema = z.object({
   phone: phoneSchema,
   code: z.string().regex(/^\d{6}$/, '验证码为 6 位数字'),
