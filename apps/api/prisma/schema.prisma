@@ -747,6 +747,10 @@ enum OrderStatus {
   shipped
   completed
   cancelled
+  /// 售后处理中（有未完结退款申请）；部分退完成后回到原状态
+  refunding
+  /// 全额退款完成
+  refunded
 }
 
 /// 订单（T3.4，需求 §4.3.1）：单商户自营，seller 恒为平台主体；金额服务端计算（S1）
@@ -766,6 +770,8 @@ model Order {
   receiverPhone    String      @map("receiver_phone")
   receiverAddress  String      @map("receiver_address")
   remark           String?
+  /// 累计已退款金额（分）；部分退累计，≤ totalAmountCents（S1）
+  refundedAmountCents Int      @default(0) @map("refunded_amount_cents")
   createdAt        DateTime    @default(now()) @map("created_at")
   updatedAt        DateTime    @updatedAt @map("updated_at")
   paidAt           DateTime?   @map("paid_at")
@@ -774,6 +780,7 @@ model Order {
   cancelledAt      DateTime?   @map("cancelled_at")
   items            OrderItem[]
   shipments        Shipment[]
+  afterSales       AfterSale[]
 
   @@unique([userId, idempotencyKey])
   @@index([userId, createdAt])
@@ -794,6 +801,8 @@ model OrderItem {
   quantity       Int
   subtotalCents  Int     @map("subtotal_cents")
   imageKey       String? @map("image_key")
+  /// 累计已退数量（≤ quantity；与售后单明细同步）
+  refundedQuantity Int   @default(0) @map("refunded_quantity")
   order          Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
 
   @@index([orderId])
@@ -911,4 +920,51 @@ model Shipment {
   /// 同一承运商下物流单号不可重复录入
   @@unique([carrier, trackingNo])
   @@map("shipments")
+}
+
+/// 售后类型（T3.8）：仅退款（未收货/协商）/ 退货退款（需回滚库存）
+enum AfterSaleType {
+  refund_only
+  return_refund
+}
+
+/// 售后状态流（T3.8）：申请 → 审核通过 → 退款中 → 已退款；拒绝为终态
+enum AfterSaleStatus {
+  applied
+  approved
+  refunding
+  refunded
+  rejected
+}
+
+/// 售后单（T3.8，需求 §4.3.4 七天无理由/部分退）：金额服务端按订单项快照计算（S1）
+model AfterSale {
+  id           String          @id @default(cuid())
+  /// 对外售后单号（唯一）
+  afterSaleNo  String          @unique @map("after_sale_no")
+  orderId      String          @map("order_id")
+  userId       String          @map("user_id")
+  type         AfterSaleType
+  status       AfterSaleStatus @default(applied)
+  reason       String
+  description  String?
+  /// 申请退款金额（分）：按 order_items 单价快照 × 数量计算，客户端金额被忽略
+  amountCents  Int             @map("amount_cents")
+  /// 售后明细快照：[{ orderItemId, productTitle, spec, unitPriceCents, quantity, amountCents }]
+  items        Json
+  /// 申请时订单状态（拒绝或部分退完成后回退到该状态）
+  fromStatus   OrderStatus     @map("from_status")
+  rejectReason String?         @map("reject_reason")
+  failReason   String?         @map("fail_reason")
+  appliedAt    DateTime        @default(now()) @map("applied_at")
+  reviewedAt   DateTime?       @map("reviewed_at")
+  reviewedBy   String?         @map("reviewed_by")
+  refundedAt   DateTime?       @map("refunded_at")
+  createdAt    DateTime        @default(now()) @map("created_at")
+  updatedAt    DateTime        @updatedAt @map("updated_at")
+  order        Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId, status])
+  @@index([userId, createdAt])
+  @@map("after_sales")
 }
