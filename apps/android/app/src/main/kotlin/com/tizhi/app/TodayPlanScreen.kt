@@ -73,13 +73,13 @@ fun TodayPlanScreen(onBack: () -> Unit) {
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 ProgressRing(
-                    progress = TodayPlan.done / TodayPlan.total.toFloat(),
-                    title = "${TodayPlan.done} / ${TodayPlan.total}",
+                    progress = TodayPlan.DONE / TodayPlan.TOTAL.toFloat(),
+                    title = "${TodayPlan.DONE} / ${TodayPlan.TOTAL}",
                     caption = "今日已完成",
                     modifier = Modifier.size(132.dp),
                 )
                 Text(
-                    text = "今天还剩 ${TodayPlan.total - TodayPlan.done} 项，按时辰慢慢来",
+                    text = "今天还剩 ${TodayPlan.TOTAL - TodayPlan.DONE} 项，按时辰慢慢来",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 12.dp),

@@ -9,8 +9,8 @@ data class PlanItem(
 )
 
 object TodayPlan {
-    const val done: Int = 11
-    const val total: Int = 24
+    const val DONE: Int = 11
+    const val TOTAL: Int = 24
 
     val items: List<PlanItem> = listOf(
         PlanItem("辰时", "07:00-09:00", "吃早餐养胃，七分饱", true),

@@ -45,8 +45,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.tizhi.core.design.ShiChenClock
 import com.tizhi.core.design.TizhiIcons
-import java.time.LocalTime
 import kotlinx.coroutines.delay
+import java.time.LocalTime
 
 /**
  * 首页（UI v3 / 薄荷绿）：时辰表盘 + 时辰任务 + 健康状态大图 + 四入口 + 知识横滑 + 商城 banner + 今日计划入口。
@@ -113,7 +113,7 @@ private fun HomeHeader(onOpenPlan: () -> Unit) {
                 )
                 Spacer(modifier = Modifier.width(5.dp))
                 Text(
-                    text = "今日计划 ${TodayPlan.done}",
+                    text = "今日计划 ${TodayPlan.DONE}",
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.primary,
                 )
