@@ -2,7 +2,7 @@
 
 package com.tizhi.app
 
-import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -21,14 +21,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -36,352 +35,450 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import com.tizhi.core.design.ScoreBar
+import com.tizhi.core.design.TizhiIcons
 
 private enum class AdvisorPhase { INTRO, QUIZ, RESULT }
 
 private data class QuizQuestion(val text: String, val options: List<String>)
 
 private val DEMO_QUESTIONS = listOf(
-    QuizQuestion("您容易疲乏吗？", listOf("完全没有", "很少", "有时", "经常", "总是")),
-    QuizQuestion("您手脚发凉吗？", listOf("完全没有", "很少", "有时", "经常", "总是")),
-    QuizQuestion("您容易口干咽燥吗？", listOf("完全没有", "很少", "有时", "经常", "总是")),
-    QuizQuestion("您面部容易油腻或长痘吗？", listOf("完全没有", "很少", "有时", "经常", "总是")),
-)
-
-private val DEMO_DIMS = listOf(
-    "平和" to 72, "气虚" to 58, "阳虚" to 41, "阴虚" to 46, "痰湿" to 38,
-    "湿热" to 35, "血瘀" to 28, "气郁" to 33, "特禀" to 22,
+    QuizQuestion("你是否容易疲惫乏力？", listOf("很少", "偶尔", "经常", "总是")),
+    QuizQuestion("你的入睡情况如何？", listOf("入睡很快", "偶尔晚睡", "经常晚睡", "失眠难睡")),
+    QuizQuestion("手脚是否容易发凉？", listOf("温热", "微凉", "经常凉", "常年冰凉")),
+    QuizQuestion("口干舌燥的情况？", listOf("无", "偶尔", "经常", "持续口干")),
+    QuizQuestion("你的饮食偏好是？", listOf("喜温热", "喜凉食", "无偏好", "喜辛辣")),
 )
 
 /**
- * 养生顾问（UI v2）：顾问问候 → 演示答题 → 小人结果页。
+ * 养生顾问（UI v3）：介绍 → 5 题演示问卷 → 体质结果。
  *
- * 本轮只换 UI：题目与九维分值仍为演示数据（后端 `AssessmentResultDto.result` 已有结构化分值，
- * 接真实评测后替换这一层即可）；「完整报告」入口在真实会话接入前保持禁用，不做假跳转。
+ * 结果数据为演示值；接 `/v1/assessments` 后替换为真实评分。
  */
 @Composable
 fun AdvisorScreen(onFinished: () -> Unit, onBackHome: () -> Unit) {
     var phase by remember { mutableStateOf(AdvisorPhase.INTRO) }
-    var index by remember { mutableStateOf(0) }
-    var adviceOpen by remember { mutableStateOf(false) }
+    var step by remember { mutableStateOf(0) }
+    var answers by remember { mutableStateOf(List(DEMO_QUESTIONS.size) { -1 }) }
 
-    LaunchedEffect(phase) {
-        if (phase == AdvisorPhase.RESULT) onFinished()
+    fun choose(option: Int) {
+        answers = answers.toMutableList().also { list -> list[step] = option }
     }
 
-    Column(modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+    Column(modifier = Modifier.fillMaxSize()) {
         when (phase) {
             AdvisorPhase.INTRO -> AdvisorIntro(
+                onBackHome = onBackHome,
                 onStart = {
-                    index = 0
+                    step = 0
                     phase = AdvisorPhase.QUIZ
                 },
             )
 
             AdvisorPhase.QUIZ -> AdvisorQuiz(
-                index = index,
-                onPrev = { if (index > 0) index -= 1 },
-                onPick = {
-                    if (index + 1 >= DEMO_QUESTIONS.size) phase = AdvisorPhase.RESULT else index += 1
+                step = step,
+                selected = answers[step],
+                onSelect = { option -> choose(option) },
+                onPrev = { if (step > 0) step -= 1 },
+                onNext = {
+                    if (step < DEMO_QUESTIONS.size - 1) {
+                        step += 1
+                    } else {
+                        phase = AdvisorPhase.RESULT
+                        onFinished()
+                    }
                 },
-                onSkip = {
-                    if (index + 1 >= DEMO_QUESTIONS.size) phase = AdvisorPhase.RESULT else index += 1
-                },
+                onExit = { phase = AdvisorPhase.INTRO },
             )
 
             AdvisorPhase.RESULT -> AdvisorResult(
-                adviceOpen = adviceOpen,
-                onOpenAdvice = { adviceOpen = true },
                 onBackHome = onBackHome,
+                onRestart = {
+                    answers = List(DEMO_QUESTIONS.size) { -1 }
+                    step = 0
+                    phase = AdvisorPhase.QUIZ
+                },
             )
         }
     }
 }
 
 @Composable
-private fun AdvisorIntro(onStart: () -> Unit) {
-    Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
+private fun AdvisorIntro(onBackHome: () -> Unit, onStart: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp),
+    ) {
+        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Surface(onClick = onBackHome, shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surface) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        imageVector = TizhiIcons.Home,
+                        contentDescription = "返回首页",
+                        tint = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.size(16.dp),
+                    )
+                    Spacer(modifier = Modifier.width(5.dp))
+                    Text(text = "首页", style = MaterialTheme.typography.labelLarge)
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(18.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
             Image(
                 painter = painterResource(id = R.drawable.advisor_avatar),
-                contentDescription = "养生顾问形象",
+                contentDescription = "养生顾问",
                 contentScale = ContentScale.Crop,
-                modifier = Modifier.size(64.dp).clip(CircleShape),
+                modifier = Modifier.size(66.dp).clip(CircleShape),
             )
             Spacer(modifier = Modifier.width(12.dp))
             Column {
+                Text(text = "养生顾问", style = MaterialTheme.typography.headlineSmall)
                 Text(
-                    text = "你好，我是你的养生顾问",
-                    style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    text = "先答 5 题，再给调养建议",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(18.dp))
+        Surface(
+            shape = RoundedCornerShape(22.dp),
+            color = MaterialTheme.colorScheme.surface,
+            shadowElevation = 1.dp,
+        ) {
+            Column(modifier = Modifier.padding(16.dp)) {
+                Text(text = "3 分钟了解你的体质倾向", style = MaterialTheme.typography.titleMedium)
                 Text(
-                    text = "请先进行体质评测，我会按结果给出饮食、作息和活动建议。",
+                    text = "按最近三个月的真实感受作答，不用刻意回忆某一天。题目只用于演示，结果不构成诊断。",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 6.dp),
+                )
+                Spacer(modifier = Modifier.height(14.dp))
+                StepLine("1", "作答", "5 道体质倾向题")
+                StepLine("2", "生成结果", "给出体质与分值")
+                StepLine("3", "看建议", "饮食、作息、活动")
+            }
+        }
+
+        Spacer(modifier = Modifier.height(14.dp))
+        Surface(
+            shape = RoundedCornerShape(16.dp),
+            color = MaterialTheme.colorScheme.secondaryContainer,
+        ) {
+            Text(
+                text = "如有明显不适或持续症状，请先到医院就诊，本页内容仅作健康科普。",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                modifier = Modifier.padding(14.dp),
+            )
+        }
+
+        Spacer(modifier = Modifier.height(20.dp))
+        Button(
+            onClick = onStart,
+            shape = RoundedCornerShape(16.dp),
+            modifier = Modifier.fillMaxWidth().height(52.dp),
+        ) {
+            Text(text = "开始评测", style = MaterialTheme.typography.titleSmall)
+        }
+    }
+}
+
+@Composable
+private fun StepLine(number: String, title: String, caption: String) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(26.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.primaryContainer),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = number,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        }
+        Spacer(modifier = Modifier.width(10.dp))
+        Text(text = title, style = MaterialTheme.typography.titleSmall)
+        Spacer(modifier = Modifier.width(8.dp))
+        Text(
+            text = caption,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+private fun AdvisorQuiz(
+    step: Int,
+    selected: Int,
+    onSelect: (Int) -> Unit,
+    onPrev: () -> Unit,
+    onNext: () -> Unit,
+    onExit: () -> Unit,
+) {
+    val question = DEMO_QUESTIONS[step]
+    Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
+        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Surface(onClick = onExit, shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surface) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        imageVector = TizhiIcons.Home,
+                        contentDescription = "退出评测",
+                        tint = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.size(16.dp),
+                    )
+                    Spacer(modifier = Modifier.width(5.dp))
+                    Text(text = "退出", style = MaterialTheme.typography.labelLarge)
+                }
+            }
+            Spacer(modifier = Modifier.weight(1f))
+            Text(
+                text = "第 ${step + 1}/${DEMO_QUESTIONS.size} 题",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+
+        Spacer(modifier = Modifier.height(14.dp))
+        LinearProgressIndicator(
+            progress = { (step + 1f) / DEMO_QUESTIONS.size },
+            modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(99.dp)),
+            color = MaterialTheme.colorScheme.primary,
+            trackColor = MaterialTheme.colorScheme.primaryContainer,
+        )
+
+        Spacer(modifier = Modifier.height(22.dp))
+        Text(text = question.text, style = MaterialTheme.typography.titleLarge)
+
+        Column(
+            modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(top = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            question.options.forEachIndexed { index, option ->
+                OptionCard(
+                    text = option,
+                    selected = selected == index,
+                    onClick = { onSelect(index) },
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            if (step > 0) {
+                OutlinedButton(
+                    onClick = onPrev,
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier.weight(1f).height(50.dp),
+                ) {
+                    Text(text = "上一题")
+                }
+            }
+            Button(
+                onClick = onNext,
+                enabled = selected >= 0,
+                shape = RoundedCornerShape(16.dp),
+                modifier = Modifier.weight(1f).height(50.dp),
+            ) {
+                Text(text = if (step == DEMO_QUESTIONS.size - 1) "提交测评" else "下一题")
+            }
+        }
+    }
+}
+
+@Composable
+private fun OptionCard(text: String, selected: Boolean, onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(16.dp),
+        color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
+        border = BorderStroke(
+            width = if (selected) 1.5.dp else 1.dp,
+            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
+        ),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 15.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = text,
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.weight(1f),
+            )
+            if (selected) {
+                Icon(
+                    imageVector = TizhiIcons.Check,
+                    contentDescription = "已选择",
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun AdvisorResult(onBackHome: () -> Unit, onRestart: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp),
+    ) {
+        Text(text = "体质测评结果", style = MaterialTheme.typography.headlineSmall)
+        Text(
+            text = "演示数据 · 接入评测接口后替换",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 2.dp),
+        )
+
+        Spacer(modifier = Modifier.height(14.dp))
+        Surface(
+            shape = RoundedCornerShape(22.dp),
+            color = MaterialTheme.colorScheme.surface,
+            shadowElevation = 1.dp,
+        ) {
+            Column(modifier = Modifier.padding(16.dp)) {
+                Text(text = "近期易疲乏、入睡偏晚、手脚偏凉", style = MaterialTheme.typography.titleMedium)
+                Text(
+                    text = "主诉 · 近三个月（演示）",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 4.dp),
                 )
             }
         }
-        Text(
-            text = "根据最近三个月的真实感受作答，没有对错之分。量表共 27 题，本版本演示前 4 题。",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 14.dp),
-        )
-        Row(modifier = Modifier.fillMaxWidth().padding(vertical = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf("1 · 作答", "2 · 生成结果", "3 · 查看建议").forEach { step ->
-                Surface(
-                    shape = MaterialTheme.shapes.small,
-                    color = MaterialTheme.colorScheme.surface,
-                    modifier = Modifier.weight(1f),
+
+        Spacer(modifier = Modifier.height(14.dp))
+        Surface(
+            shape = RoundedCornerShape(22.dp),
+            color = MaterialTheme.colorScheme.surface,
+            shadowElevation = 1.dp,
+        ) {
+            Column(modifier = Modifier.padding(vertical = 18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Image(
+                    painter = painterResource(id = R.drawable.man_full),
+                    contentDescription = "体质形象示意",
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier.fillMaxWidth().height(250.dp),
+                )
+                Spacer(modifier = Modifier.height(14.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(
-                        text = step,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(vertical = 11.dp),
-                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                    )
+                    Metric(value = "32", label = "年龄", modifier = Modifier.weight(1f))
+                    Box(modifier = Modifier.width(1.dp).height(28.dp).background(MaterialTheme.colorScheme.outline))
+                    Metric(value = "172cm", label = "身高", modifier = Modifier.weight(1f))
+                    Box(modifier = Modifier.width(1.dp).height(28.dp).background(MaterialTheme.colorScheme.outline))
+                    Metric(value = "65kg", label = "体重", modifier = Modifier.weight(1f))
                 }
             }
         }
+
+        Spacer(modifier = Modifier.height(14.dp))
         Surface(
-            shape = MaterialTheme.shapes.medium,
+            shape = RoundedCornerShape(22.dp),
             color = MaterialTheme.colorScheme.surface,
-            modifier = Modifier.fillMaxWidth(),
+            shadowElevation = 1.dp,
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
-                Text(text = "作答前请确认", style = MaterialTheme.typography.titleSmall)
                 Text(
-                    text = "结果仅作健康参考，不替代医生面诊；孕产期、慢性病用药期请以医生意见为准。",
+                    text = "体质：平和质偏气虚",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+                Text(
+                    text = "整体平稳，容易疲劳，恢复偏慢",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 6.dp),
-                )
-            }
-        }
-        Button(onClick = onStart, modifier = Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 16.dp)) {
-            Text(text = "开始评测")
-        }
-    }
-}
-
-@Composable
-private fun AdvisorQuiz(index: Int, onPrev: () -> Unit, onPick: (Int) -> Unit, onSkip: () -> Unit) {
-    val question = DEMO_QUESTIONS[index]
-    Column(modifier = Modifier.fillMaxSize().padding(top = 14.dp)) {
-        LinearProgressIndicator(
-            progress = { index.toFloat() / DEMO_QUESTIONS.size },
-            modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(999.dp)),
-            color = MaterialTheme.colorScheme.primary,
-            trackColor = MaterialTheme.colorScheme.surfaceVariant,
-        )
-        Row(modifier = Modifier.fillMaxWidth().padding(top = 10.dp)) {
-            Text(
-                text = "第 ${index + 1} 题 / 共 ${DEMO_QUESTIONS.size} 题（演示）",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Spacer(modifier = Modifier.weight(1f))
-            Text(
-                text = "按最近三个月",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        Text(
-            text = question.text,
-            style = MaterialTheme.typography.titleLarge,
-            modifier = Modifier.padding(top = 14.dp, bottom = 6.dp),
-        )
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            question.options.forEachIndexed { optionIndex, option ->
-                Surface(
-                    onClick = { onPick(optionIndex) },
-                    shape = MaterialTheme.shapes.medium,
-                    color = MaterialTheme.colorScheme.surface,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 15.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(text = option, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-                        Box(
-                            modifier = Modifier.size(26.dp).clip(RoundedCornerShape(9.dp))
-                                .background(MaterialTheme.colorScheme.primaryContainer),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Text(
-                                text = "${optionIndex + 1}",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                            )
-                        }
-                    }
-                }
-            }
-        }
-        Row(modifier = Modifier.fillMaxWidth().padding(top = 16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-            OutlinedButton(onClick = onPrev, enabled = index > 0) { Text(text = "上一题") }
-            TextButton(onClick = onSkip) { Text(text = "跳过") }
-        }
-    }
-}
-
-@Composable
-private fun AdvisorResult(adviceOpen: Boolean, onOpenAdvice: () -> Unit, onBackHome: () -> Unit) {
-    Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 12.dp)) {
-        Text(
-            text = "2026-12-01 体质评测结果",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Surface(
-            shape = MaterialTheme.shapes.medium,
-            color = MaterialTheme.colorScheme.surface,
-            modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
-        ) {
-            Column(modifier = Modifier.padding(14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(
-                    text = "近期易疲乏、入睡偏晚、手脚偏凉",
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                Text(
-                    text = "主诉 · 近三个月（演示）",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 4.dp),
                 )
             }
         }
 
-        ResultFigure()
-
+        Spacer(modifier = Modifier.height(14.dp))
         Surface(
-            shape = MaterialTheme.shapes.medium,
+            shape = RoundedCornerShape(22.dp),
             color = MaterialTheme.colorScheme.surface,
-            modifier = Modifier.fillMaxWidth(),
+            shadowElevation = 1.dp,
         ) {
-            Row(modifier = Modifier.padding(vertical = 14.dp)) {
-                listOf("32" to "年龄", "172cm" to "身高", "65kg" to "体重").forEachIndexed { index, metric ->
-                    MetricCell(value = metric.first, label = metric.second, modifier = Modifier.weight(1f))
-                    if (index < 2) {
-                        Box(
-                            modifier = Modifier.width(1.dp).height(30.dp)
-                                .background(MaterialTheme.colorScheme.outlineVariant),
-                        )
-                    }
-                }
+            Column(modifier = Modifier.padding(16.dp)) {
+                Text(text = "体质分值", style = MaterialTheme.typography.titleSmall)
+                Spacer(modifier = Modifier.height(8.dp))
+                ScoreBar(label = "气虚", value = 58)
+                ScoreBar(label = "阳虚", value = 41)
+                ScoreBar(label = "阴虚", value = 46)
             }
         }
 
+        Spacer(modifier = Modifier.height(14.dp))
         Surface(
-            shape = MaterialTheme.shapes.medium,
+            shape = RoundedCornerShape(22.dp),
             color = MaterialTheme.colorScheme.surface,
-            modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
+            shadowElevation = 1.dp,
         ) {
-            Text(
-                text = "体质：平和质偏气虚",
-                style = MaterialTheme.typography.titleSmall,
-                modifier = Modifier.padding(16.dp),
-            )
-        }
-
-        Button(onClick = onOpenAdvice, modifier = Modifier.fillMaxWidth().padding(top = 12.dp)) {
-            Text(text = if (adviceOpen) "建议已展开" else "健康建议")
-        }
-
-        Text(text = "各项分值", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 18.dp))
-        Column(modifier = Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-            DEMO_DIMS.forEach { (name, score) ->
-                DimRow(name = name, score = score)
+            Column(modifier = Modifier.padding(16.dp)) {
+                Text(text = "调养建议", style = MaterialTheme.typography.titleSmall)
+                AdviceLine("饮食：多食山药、小米、黄芪粥，少食生冷寒凉")
+                AdviceLine("作息：尽量 23 点前入睡，养护阳气")
+                AdviceLine("活动：温和散步、八段锦，避免大汗耗气")
             }
         }
 
-        if (adviceOpen) {
-            AdviceCards()
-        }
-
-        Button(onClick = {}, enabled = false, modifier = Modifier.fillMaxWidth().padding(top = 16.dp)) {
-            Text(text = "完整报告（接入真实评测后开放）")
-        }
-        OutlinedButton(onClick = onBackHome, modifier = Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 16.dp)) {
-            Text(text = "返回首页")
+        Spacer(modifier = Modifier.height(16.dp))
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            OutlinedButton(
+                onClick = onBackHome,
+                shape = RoundedCornerShape(16.dp),
+                modifier = Modifier.weight(1f).height(50.dp),
+            ) {
+                Text(text = "返回首页")
+            }
+            Button(
+                onClick = onRestart,
+                shape = RoundedCornerShape(16.dp),
+                modifier = Modifier.weight(1f).height(50.dp),
+            ) {
+                Text(text = "再测一次")
+            }
         }
         Text(
-            text = "量表结果仅作健康参考，不构成诊疗建议。",
+            text = "结果仅作健康科普参考，不构成诊疗建议。",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(vertical = 12.dp),
         )
     }
 }
 
 @Composable
-private fun ResultFigure() {
-    Box(modifier = Modifier.fillMaxWidth().height(340.dp)) {
-        Canvas(modifier = Modifier.align(Alignment.Center).size(300.dp)) {
-            drawCircle(
-                color = Color(0xFFD8E4D4),
-                radius = size.minDimension / 2f,
-                style = Stroke(
-                    width = 1.dp.toPx(),
-                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 6f)),
-                ),
-            )
-        }
-        Image(
-            painter = painterResource(id = R.drawable.advisor_avatar),
-            contentDescription = "养生顾问形象",
-            contentScale = ContentScale.Fit,
-            modifier = Modifier.align(Alignment.BottomCenter).height(300.dp),
-        )
-        Column(
-            modifier = Modifier.align(Alignment.CenterStart).width(104.dp),
-            verticalArrangement = Arrangement.spacedBy(38.dp),
-        ) {
-            FigureTag(headline = "易疲乏", detail = "气虚 58")
-            FigureTag(headline = "入睡偏晚", detail = "作息")
-        }
-        Column(
-            modifier = Modifier.align(Alignment.CenterEnd).width(104.dp),
-            horizontalAlignment = Alignment.End,
-            verticalArrangement = Arrangement.spacedBy(38.dp),
-        ) {
-            FigureTag(headline = "手脚偏凉", detail = "阳虚 41")
-            FigureTag(headline = "口干", detail = "阴虚 46")
-        }
-    }
-}
-
-@Composable
-private fun FigureTag(headline: String, detail: String) {
-    Column {
-        Text(
-            text = headline,
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.onPrimaryContainer,
-        )
-        Text(
-            text = detail,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
-}
-
-@Composable
-private fun MetricCell(value: String, label: String, modifier: Modifier) {
+private fun Metric(value: String, label: String, modifier: Modifier = Modifier) {
     Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         Text(text = value, style = MaterialTheme.typography.titleMedium)
         Text(
@@ -393,58 +490,14 @@ private fun MetricCell(value: String, label: String, modifier: Modifier) {
 }
 
 @Composable
-private fun DimRow(name: String, score: Int) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
+private fun AdviceLine(text: String) {
+    Row(modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
         Text(
-            text = name,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.width(40.dp),
+            text = "·",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.primary,
         )
-        Box(
-            modifier = Modifier.weight(1f).height(10.dp).clip(RoundedCornerShape(999.dp))
-                .background(MaterialTheme.colorScheme.surfaceVariant),
-        ) {
-            Box(
-                modifier = Modifier.fillMaxWidth(score / 100f).height(10.dp).clip(RoundedCornerShape(999.dp))
-                    .background(MaterialTheme.colorScheme.primary),
-            )
-        }
-        Text(
-            text = "$score",
-            style = MaterialTheme.typography.bodySmall,
-            modifier = Modifier.width(32.dp).padding(start = 8.dp),
-            textAlign = androidx.compose.ui.text.style.TextAlign.End,
-        )
-    }
-}
-
-@Composable
-private fun AdviceCards() {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 12.dp)) {
-        listOf(
-            "饮食" to "主食里加一份谷物，早餐保证蛋白质；少喝含糖饮料。",
-            "作息" to "固定入睡与起床时间，午休不超过 30 分钟。",
-            "活动" to "每周 3 次快走或八段锦，每次 20–30 分钟。",
-        ).forEach { (title, detail) ->
-            Surface(
-                shape = MaterialTheme.shapes.medium,
-                color = MaterialTheme.colorScheme.surface,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Column(modifier = Modifier.padding(14.dp)) {
-                    Text(
-                        text = title,
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                    Text(
-                        text = detail,
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.padding(top = 4.dp),
-                    )
-                }
-            }
-        }
+        Spacer(modifier = Modifier.width(6.dp))
+        Text(text = text, style = MaterialTheme.typography.bodyMedium)
     }
 }
