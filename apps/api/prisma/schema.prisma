@@ -781,6 +781,7 @@ model Order {
   items            OrderItem[]
   shipments        Shipment[]
   afterSales       AfterSale[]
+  invoices         Invoice[]
 
   @@unique([userId, idempotencyKey])
   @@index([userId, createdAt])
@@ -967,4 +968,52 @@ model AfterSale {
   @@index([orderId, status])
   @@index([userId, createdAt])
   @@map("after_sales")
+}
+
+/// 发票抬头类型（T3.9）：个人 / 企业（企业必须带税号）
+enum InvoiceTitleType {
+  personal
+  company
+}
+
+/// 发票状态（T3.9）：申请 → 开具中 → 已开具；失败可重试，取消为终态
+enum InvoiceStatus {
+  applied
+  issuing
+  issued
+  failed
+  cancelled
+}
+
+/// 电子发票（T3.9，需求 §4.3.4）：平台开具，一单一票；金额取订单实付减退款（S1）
+model Invoice {
+  id                String            @id @default(cuid())
+  /// 对外发票申请单号（唯一）
+  invoiceNo         String            @unique @map("invoice_no")
+  orderId           String            @unique @map("order_id")
+  userId            String            @map("user_id")
+  titleType         InvoiceTitleType  @map("title_type")
+  title             String
+  /// 企业抬头必填；个人抬头为空
+  taxNo             String?           @map("tax_no")
+  email             String
+  phone             String?
+  /// 开票金额（分）：订单实付 − 累计退款，服务端计算（S1）
+  amountCents       Int               @map("amount_cents")
+  status            InvoiceStatus     @default(applied)
+  provider          String            @default("mock")
+  /// 开票通道回执号（Mock 为 MOCKINV-<invoiceNo>）
+  providerInvoiceNo String?           @map("provider_invoice_no")
+  /// 电子票下载链接（真实通道到位后回填；Mock 为空）
+  downloadUrl       String?           @map("download_url")
+  failReason        String?           @map("fail_reason")
+  appliedAt         DateTime          @default(now()) @map("applied_at")
+  issuedAt          DateTime?         @map("issued_at")
+  createdAt         DateTime          @default(now()) @map("created_at")
+  updatedAt         DateTime          @updatedAt @map("updated_at")
+  order             Order             @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+  @@map("invoices")
 }

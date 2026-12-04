@@ -15,6 +15,7 @@ import { CatalogModule } from './modules/catalog/catalog.module';
 import { ComplianceModule } from './modules/compliance/compliance.module';
 import { ConsentModule } from './modules/consent/consent.module';
 import { HealthModule } from './modules/health/health.module';
+import { InvoiceModule } from './modules/invoice/invoice.module';
 import { OrderModule } from './modules/order/order.module';
 import { PaymentModule } from './modules/payment/payment.module';
 import { ProductModule } from './modules/product/product.module';
@@ -40,6 +41,7 @@ import { StorefrontModule } from './modules/storefront/storefront.module';
     CatalogModule,
     CartModule,
     OrderModule,
+    InvoiceModule,
     PaymentModule,
     ProductModule,
     ShipmentModule,

@@ -49,6 +49,9 @@ const baseEnvSchema = z.object({
   WECHAT_CERT_PEM: z.string().min(1).optional(),
   /** 微信回调时间戳容忍窗口（秒），防重放；默认 5 分钟 */
   WECHAT_CALLBACK_TOLERANCE_SECONDS: z.coerce.number().int().min(30).max(3600).default(300),
+  // 电子发票（T3.9）：默认 mock（CI 与无发票服务商凭证环境）；真实联调切 external 并注入密钥（S8）
+  INVOICE_PROVIDER: z.enum(['mock', 'external']).default('mock'),
+  INVOICE_API_KEY: z.string().min(1).optional(),
   /** 演示登录开关（仅演示/开发环境）：`POST /v1/auth/demo-login` 免短信换 token，生产禁止开启 */
   DEMO_LOGIN_ENABLED: z
     .enum(['true', 'false'])
@@ -89,6 +92,20 @@ export const envSchema = baseEnvSchema.superRefine((env, ctx) => {
       path: ['WECHAT_MCHID'],
       message:
         '选择 wechat 支付需配置 WECHAT_APPID / WECHAT_MCHID / WECHAT_API_V3_KEY（WECHAT_CERT_PEM 联调时补）',
+    });
+  }
+  if (env.NODE_ENV === 'production' && env.INVOICE_PROVIDER === 'mock') {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['INVOICE_PROVIDER'],
+      message: '生产环境禁止使用 mock 发票通道（INVOICE_PROVIDER=external 并配置 INVOICE_API_KEY）',
+    });
+  }
+  if (env.INVOICE_PROVIDER === 'external' && !env.INVOICE_API_KEY) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['INVOICE_API_KEY'],
+      message: '选择 external 发票通道需配置 INVOICE_API_KEY（密钥只经部署环境注入）',
     });
   }
   if (
