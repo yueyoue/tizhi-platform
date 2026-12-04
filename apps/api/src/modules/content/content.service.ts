@@ -442,7 +442,7 @@ export class ContentService {
     for (const id of ids) {
       const product = byId.get(id);
       if (!product) continue;
-      const skus = product.skus.filter((sku) => sku.enabled);
+      const skus = product.skus.filter((sku) => sku.status === 'enabled');
       if (skus.length === 0) continue;
       const min = Math.min(...skus.map((sku) => sku.priceCents));
       result.push({
@@ -460,11 +460,11 @@ export class ContentService {
     products: Array<{
       id: string;
       title: string;
-      skus: Array<{ enabled: boolean; priceCents: number; spec: string }>;
+      skus: Array<{ status: string; priceCents: number; spec: string }>;
     }>,
   ): ProductCard[] {
     return products.flatMap((product) => {
-      const skus = product.skus.filter((sku) => sku.enabled);
+      const skus = product.skus.filter((sku) => sku.status === 'enabled');
       if (skus.length === 0) return [];
       const min = Math.min(...skus.map((sku) => sku.priceCents));
       return [

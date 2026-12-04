@@ -67,7 +67,7 @@ describe('内容频道与推荐（T4 验收）', () => {
     });
     productId = product.id;
     const sku = await prisma.productSku.create({
-      data: { productId, spec: '250g/袋', priceCents: 3900, stock: 20, enabled: true },
+      data: { productId, spec: '250g/袋', priceCents: 3900, stock: 20, status: 'enabled' },
     });
     skuId = sku.id;
   });
