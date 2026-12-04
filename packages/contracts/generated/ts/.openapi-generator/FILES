@@ -11,9 +11,12 @@ src/apis/CartApi.ts
 src/apis/ClientApi.ts
 src/apis/ComplianceApi.ts
 src/apis/ConsentApi.ts
+src/apis/ContentsApi.ts
+src/apis/EventsApi.ts
 src/apis/OrdersApi.ts
 src/apis/PaymentsApi.ts
 src/apis/ProductsApi.ts
+src/apis/RecommendationsApi.ts
 src/apis/ReportApi.ts
 src/apis/ReviewsApi.ts
 src/apis/ScaleApi.ts

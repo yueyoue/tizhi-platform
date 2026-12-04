@@ -35,6 +35,10 @@ import type {
   ComplianceHitLogListDto,
   ComplianceRuleListDto,
   ComplianceStatsDto,
+  ContentDto,
+  ContentListDto,
+  ContentVersionListDto,
+  FeatureSwitchListDto,
   LabelGroupsDto,
   LabelPhraseListDto,
   LabelUpdateResponseDto,
@@ -75,6 +79,33 @@ export interface AdminAfterSaleControllerListRequest {
 }
 
 export interface AdminAfterSaleControllerReviewRequest {
+    id: string;
+}
+
+export interface AdminContentControllerAttachProductRequest {
+    id: string;
+}
+
+export interface AdminContentControllerListRequest {
+    status: string;
+    category: string;
+    limit: string;
+    offset: string;
+}
+
+export interface AdminContentControllerPublishRequest {
+    id: string;
+}
+
+export interface AdminContentControllerReviewRequest {
+    id: string;
+}
+
+export interface AdminContentControllerSubmitRequest {
+    id: string;
+}
+
+export interface AdminContentControllerVersionsRequest {
     id: string;
 }
 
@@ -131,6 +162,10 @@ export interface AdminControllerUpdateAdviceEntryRequest {
 
 export interface AdminControllerUpdateScaleLabelRequest {
     seq: string;
+}
+
+export interface AdminFeatureSwitchControllerUpdateRequest {
+    key: string;
 }
 
 export interface AdminOrderControllerDetailRequest {
@@ -365,6 +400,266 @@ export class AdminApi extends runtime.BaseAPI {
      */
     async adminAfterSaleControllerReview(requestParameters: AdminAfterSaleControllerReviewRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AfterSaleDto> {
         const response = await this.adminAfterSaleControllerReviewRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * 挂相关商品（仅食材科普内容；卡片只给名/规格/价）
+     */
+    async adminContentControllerAttachProductRaw(requestParameters: AdminContentControllerAttachProductRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling adminContentControllerAttachProduct().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/admin/contents/{id}/products`.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id']))),
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     * 挂相关商品（仅食材科普内容；卡片只给名/规格/价）
+     */
+    async adminContentControllerAttachProduct(requestParameters: AdminContentControllerAttachProductRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.adminContentControllerAttachProductRaw(requestParameters, initOverrides);
+    }
+
+    /**
+     * 撰写内容（标题/摘要/正文过合规预检）
+     */
+    async adminContentControllerCreateRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ContentDto>> {
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/admin/contents`,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 撰写内容（标题/摘要/正文过合规预检）
+     */
+    async adminContentControllerCreate(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ContentDto> {
+        const response = await this.adminContentControllerCreateRaw(initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * 内容列表（后台，按状态/栏目筛选）
+     */
+    async adminContentControllerListRaw(requestParameters: AdminContentControllerListRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ContentListDto>> {
+        if (requestParameters['status'] == null) {
+            throw new runtime.RequiredError(
+                'status',
+                'Required parameter "status" was null or undefined when calling adminContentControllerList().'
+            );
+        }
+
+        if (requestParameters['category'] == null) {
+            throw new runtime.RequiredError(
+                'category',
+                'Required parameter "category" was null or undefined when calling adminContentControllerList().'
+            );
+        }
+
+        if (requestParameters['limit'] == null) {
+            throw new runtime.RequiredError(
+                'limit',
+                'Required parameter "limit" was null or undefined when calling adminContentControllerList().'
+            );
+        }
+
+        if (requestParameters['offset'] == null) {
+            throw new runtime.RequiredError(
+                'offset',
+                'Required parameter "offset" was null or undefined when calling adminContentControllerList().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        if (requestParameters['status'] != null) {
+            queryParameters['status'] = requestParameters['status'];
+        }
+
+        if (requestParameters['category'] != null) {
+            queryParameters['category'] = requestParameters['category'];
+        }
+
+        if (requestParameters['limit'] != null) {
+            queryParameters['limit'] = requestParameters['limit'];
+        }
+
+        if (requestParameters['offset'] != null) {
+            queryParameters['offset'] = requestParameters['offset'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/admin/contents`,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 内容列表（后台，按状态/栏目筛选）
+     */
+    async adminContentControllerList(requestParameters: AdminContentControllerListRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ContentListDto> {
+        const response = await this.adminContentControllerListRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * 发布（仅已复核内容；版本号递增并留痕）
+     */
+    async adminContentControllerPublishRaw(requestParameters: AdminContentControllerPublishRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ContentDto>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling adminContentControllerPublish().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/admin/contents/{id}/publish`.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id']))),
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 发布（仅已复核内容；版本号递增并留痕）
+     */
+    async adminContentControllerPublish(requestParameters: AdminContentControllerPublishRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ContentDto> {
+        const response = await this.adminContentControllerPublishRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * 人工复核（approve 标记审核人；reject 需原因）
+     */
+    async adminContentControllerReviewRaw(requestParameters: AdminContentControllerReviewRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ContentDto>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling adminContentControllerReview().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/admin/contents/{id}/review`.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id']))),
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 人工复核（approve 标记审核人；reject 需原因）
+     */
+    async adminContentControllerReview(requestParameters: AdminContentControllerReviewRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ContentDto> {
+        const response = await this.adminContentControllerReviewRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * 提交复核
+     */
+    async adminContentControllerSubmitRaw(requestParameters: AdminContentControllerSubmitRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ContentDto>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling adminContentControllerSubmit().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/admin/contents/{id}/submit`.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id']))),
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 提交复核
+     */
+    async adminContentControllerSubmit(requestParameters: AdminContentControllerSubmitRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ContentDto> {
+        const response = await this.adminContentControllerSubmitRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * 版本留痕（作者/审核人/时间）
+     */
+    async adminContentControllerVersionsRaw(requestParameters: AdminContentControllerVersionsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ContentVersionListDto>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling adminContentControllerVersions().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/admin/contents/{id}/versions`.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id']))),
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 版本留痕（作者/审核人/时间）
+     */
+    async adminContentControllerVersions(requestParameters: AdminContentControllerVersionsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ContentVersionListDto> {
+        const response = await this.adminContentControllerVersionsRaw(requestParameters, initOverrides);
         return await response.value();
     }
 
@@ -1252,6 +1547,64 @@ export class AdminApi extends runtime.BaseAPI {
     async adminControllerUsers(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AdminUserListDto> {
         const response = await this.adminControllerUsersRaw(initOverrides);
         return await response.value();
+    }
+
+    /**
+     * 四模式开关状态
+     */
+    async adminFeatureSwitchControllerListRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<FeatureSwitchListDto>> {
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/admin/feature-switches`,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 四模式开关状态
+     */
+    async adminFeatureSwitchControllerList(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<FeatureSwitchListDto> {
+        const response = await this.adminFeatureSwitchControllerListRaw(initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * 切换单个模式开关
+     */
+    async adminFeatureSwitchControllerUpdateRaw(requestParameters: AdminFeatureSwitchControllerUpdateRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<void>> {
+        if (requestParameters['key'] == null) {
+            throw new runtime.RequiredError(
+                'key',
+                'Required parameter "key" was null or undefined when calling adminFeatureSwitchControllerUpdate().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/admin/feature-switches/{key}`.replace(`{${"key"}}`, encodeURIComponent(String(requestParameters['key']))),
+            method: 'PUT',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.VoidApiResponse(response);
+    }
+
+    /**
+     * 切换单个模式开关
+     */
+    async adminFeatureSwitchControllerUpdate(requestParameters: AdminFeatureSwitchControllerUpdateRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<void> {
+        await this.adminFeatureSwitchControllerUpdateRaw(requestParameters, initOverrides);
     }
 
     /**

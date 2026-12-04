@@ -167,7 +167,7 @@ describe('内容频道与推荐（T4 验收）', () => {
       .set(as(editor.accessToken))
       .expect(200);
     expect(published.body.status).toBe('published');
-    expect(published.body.version).toBe(2);
+    expect(published.body.version).toBe(3);
 
     const versions = await request(app.getHttpServer())
       .get(`/v1/admin/contents/${contentId}/versions`)

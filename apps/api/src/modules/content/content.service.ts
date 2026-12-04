@@ -116,8 +116,9 @@ export class ContentService {
     }
     const updated = await this.prisma.content.update({
       where: { id },
-      data: { status: 'review', rejectReason: null },
+      data: { status: 'review', rejectReason: null, version: { increment: 1 } },
     });
+    await this.version(updated, authorId, null, '提交复核');
     await this.audit.record({
       actorId: authorId,
       actorRole: role,
@@ -163,12 +164,7 @@ export class ContentService {
         rejectReason: input.action === 'reject' ? (input.reason ?? null) : null,
       },
     });
-    await this.version(
-      content,
-      reviewerId,
-      id,
-      input.action === 'approve' ? '复核通过' : '复核驳回',
-    );
+    // 复核只登记 reviewer/reviewedAt；版本留痕在提交与发布两处生成，避免同版本号重复
     await this.audit.record({
       actorId: reviewerId,
       actorRole: role,

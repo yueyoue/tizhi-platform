@@ -56,8 +56,16 @@ docs/ComplianceStatsDto.md
 docs/ConsentApi.md
 docs/ConsentStatusItemDto.md
 docs/ConsentStatusResponseDto.md
+docs/ContentDto.md
+docs/ContentListDto.md
+docs/ContentVersionDto.md
+docs/ContentVersionListDto.md
+docs/ContentsApi.md
 docs/DeletionRequestDto.md
 docs/DeletionStatusResponseDto.md
+docs/EventsApi.md
+docs/FeatureSwitchDto.md
+docs/FeatureSwitchListDto.md
 docs/FoodDto.md
 docs/FoodListDto.md
 docs/HealthResponseDto.md
@@ -85,6 +93,7 @@ docs/PaymentReconcileErrorDto.md
 docs/PaymentReconcileMismatchDto.md
 docs/PaymentReconcileResultDto.md
 docs/PaymentsApi.md
+docs/ProductCardDto.md
 docs/ProductCategoryDto.md
 docs/ProductCategoryListDto.md
 docs/ProductDto.md
@@ -95,6 +104,8 @@ docs/ProductTagDto.md
 docs/ProductTagListDto.md
 docs/ProductTagRefDto.md
 docs/ProductsApi.md
+docs/RecommendationDto.md
+docs/RecommendationsApi.md
 docs/ReportApi.md
 docs/ReportListDto.md
 docs/ReportSnapshotDetailDto.md
@@ -153,9 +164,12 @@ src/main/kotlin/org/openapitools/client/apis/CartApi.kt
 src/main/kotlin/org/openapitools/client/apis/ClientApi.kt
 src/main/kotlin/org/openapitools/client/apis/ComplianceApi.kt
 src/main/kotlin/org/openapitools/client/apis/ConsentApi.kt
+src/main/kotlin/org/openapitools/client/apis/ContentsApi.kt
+src/main/kotlin/org/openapitools/client/apis/EventsApi.kt
 src/main/kotlin/org/openapitools/client/apis/OrdersApi.kt
 src/main/kotlin/org/openapitools/client/apis/PaymentsApi.kt
 src/main/kotlin/org/openapitools/client/apis/ProductsApi.kt
+src/main/kotlin/org/openapitools/client/apis/RecommendationsApi.kt
 src/main/kotlin/org/openapitools/client/apis/ReportApi.kt
 src/main/kotlin/org/openapitools/client/apis/ReviewsApi.kt
 src/main/kotlin/org/openapitools/client/apis/ScaleApi.kt
@@ -226,8 +240,14 @@ src/main/kotlin/org/openapitools/client/models/ComplianceStatItemDto.kt
 src/main/kotlin/org/openapitools/client/models/ComplianceStatsDto.kt
 src/main/kotlin/org/openapitools/client/models/ConsentStatusItemDto.kt
 src/main/kotlin/org/openapitools/client/models/ConsentStatusResponseDto.kt
+src/main/kotlin/org/openapitools/client/models/ContentDto.kt
+src/main/kotlin/org/openapitools/client/models/ContentListDto.kt
+src/main/kotlin/org/openapitools/client/models/ContentVersionDto.kt
+src/main/kotlin/org/openapitools/client/models/ContentVersionListDto.kt
 src/main/kotlin/org/openapitools/client/models/DeletionRequestDto.kt
 src/main/kotlin/org/openapitools/client/models/DeletionStatusResponseDto.kt
+src/main/kotlin/org/openapitools/client/models/FeatureSwitchDto.kt
+src/main/kotlin/org/openapitools/client/models/FeatureSwitchListDto.kt
 src/main/kotlin/org/openapitools/client/models/FoodDto.kt
 src/main/kotlin/org/openapitools/client/models/FoodListDto.kt
 src/main/kotlin/org/openapitools/client/models/HealthResponseDto.kt
@@ -253,6 +273,7 @@ src/main/kotlin/org/openapitools/client/models/PaymentDto.kt
 src/main/kotlin/org/openapitools/client/models/PaymentReconcileErrorDto.kt
 src/main/kotlin/org/openapitools/client/models/PaymentReconcileMismatchDto.kt
 src/main/kotlin/org/openapitools/client/models/PaymentReconcileResultDto.kt
+src/main/kotlin/org/openapitools/client/models/ProductCardDto.kt
 src/main/kotlin/org/openapitools/client/models/ProductCategoryDto.kt
 src/main/kotlin/org/openapitools/client/models/ProductCategoryListDto.kt
 src/main/kotlin/org/openapitools/client/models/ProductDto.kt
@@ -262,6 +283,7 @@ src/main/kotlin/org/openapitools/client/models/ProductListDto.kt
 src/main/kotlin/org/openapitools/client/models/ProductTagDto.kt
 src/main/kotlin/org/openapitools/client/models/ProductTagListDto.kt
 src/main/kotlin/org/openapitools/client/models/ProductTagRefDto.kt
+src/main/kotlin/org/openapitools/client/models/RecommendationDto.kt
 src/main/kotlin/org/openapitools/client/models/ReportListDto.kt
 src/main/kotlin/org/openapitools/client/models/ReportSnapshotDetailDto.kt
 src/main/kotlin/org/openapitools/client/models/ReportSnapshotDto.kt

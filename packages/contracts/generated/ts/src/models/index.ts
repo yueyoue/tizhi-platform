@@ -2166,6 +2166,208 @@ export interface ConsentStatusResponseDto {
 /**
  * 
  * @export
+ * @interface ContentDto
+ */
+export interface ContentDto {
+    /**
+     * 
+     * @type {string}
+     * @memberof ContentDto
+     */
+    id: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof ContentDto
+     */
+    contentNo: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof ContentDto
+     */
+    category: ContentDtoCategoryEnum;
+    /**
+     * 
+     * @type {string}
+     * @memberof ContentDto
+     */
+    title: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof ContentDto
+     */
+    summary: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof ContentDto
+     */
+    body: string;
+    /**
+     * 
+     * @type {object}
+     * @memberof ContentDto
+     */
+    coverKey?: object;
+    /**
+     * 
+     * @type {string}
+     * @memberof ContentDto
+     */
+    status: ContentDtoStatusEnum;
+    /**
+     * 
+     * @type {number}
+     * @memberof ContentDto
+     */
+    version: number;
+    /**
+     * 
+     * @type {object}
+     * @memberof ContentDto
+     */
+    rejectReason?: object;
+    /**
+     * 
+     * @type {object}
+     * @memberof ContentDto
+     */
+    publishedAt?: object;
+    /**
+     * 
+     * @type {string}
+     * @memberof ContentDto
+     */
+    createdAt: string;
+}
+
+
+/**
+ * @export
+ */
+export const ContentDtoCategoryEnum = {
+    Constitution: 'constitution',
+    Ingredient: 'ingredient',
+    Season: 'season',
+    Lifestyle: 'lifestyle'
+} as const;
+export type ContentDtoCategoryEnum = typeof ContentDtoCategoryEnum[keyof typeof ContentDtoCategoryEnum];
+
+/**
+ * @export
+ */
+export const ContentDtoStatusEnum = {
+    Draft: 'draft',
+    Review: 'review',
+    Published: 'published',
+    Rejected: 'rejected'
+} as const;
+export type ContentDtoStatusEnum = typeof ContentDtoStatusEnum[keyof typeof ContentDtoStatusEnum];
+
+/**
+ * 
+ * @export
+ * @interface ContentListDto
+ */
+export interface ContentListDto {
+    /**
+     * 
+     * @type {Array<ContentDto>}
+     * @memberof ContentListDto
+     */
+    items: Array<ContentDto>;
+    /**
+     * 
+     * @type {number}
+     * @memberof ContentListDto
+     */
+    total: number;
+}
+/**
+ * 
+ * @export
+ * @interface ContentVersionDto
+ */
+export interface ContentVersionDto {
+    /**
+     * 
+     * @type {string}
+     * @memberof ContentVersionDto
+     */
+    id: string;
+    /**
+     * 
+     * @type {number}
+     * @memberof ContentVersionDto
+     */
+    version: number;
+    /**
+     * 
+     * @type {string}
+     * @memberof ContentVersionDto
+     */
+    title: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof ContentVersionDto
+     */
+    summary: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof ContentVersionDto
+     */
+    body: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof ContentVersionDto
+     */
+    authorId: string;
+    /**
+     * 
+     * @type {object}
+     * @memberof ContentVersionDto
+     */
+    reviewerId?: object;
+    /**
+     * 
+     * @type {object}
+     * @memberof ContentVersionDto
+     */
+    note?: object;
+    /**
+     * 
+     * @type {string}
+     * @memberof ContentVersionDto
+     */
+    createdAt: string;
+}
+/**
+ * 
+ * @export
+ * @interface ContentVersionListDto
+ */
+export interface ContentVersionListDto {
+    /**
+     * 
+     * @type {Array<ContentVersionDto>}
+     * @memberof ContentVersionListDto
+     */
+    items: Array<ContentVersionDto>;
+    /**
+     * 
+     * @type {number}
+     * @memberof ContentVersionListDto
+     */
+    total: number;
+}
+/**
+ * 
+ * @export
  * @interface DeletionRequestDto
  */
 export interface DeletionRequestDto {
@@ -2230,6 +2432,44 @@ export interface DeletionStatusResponseDto {
      * @memberof DeletionStatusResponseDto
      */
     item: DeletionRequestDto | null;
+}
+/**
+ * 
+ * @export
+ * @interface FeatureSwitchDto
+ */
+export interface FeatureSwitchDto {
+    /**
+     * 
+     * @type {string}
+     * @memberof FeatureSwitchDto
+     */
+    key: string;
+    /**
+     * 
+     * @type {boolean}
+     * @memberof FeatureSwitchDto
+     */
+    enabled: boolean;
+    /**
+     * 
+     * @type {string}
+     * @memberof FeatureSwitchDto
+     */
+    updatedAt: string;
+}
+/**
+ * 
+ * @export
+ * @interface FeatureSwitchListDto
+ */
+export interface FeatureSwitchListDto {
+    /**
+     * 
+     * @type {Array<FeatureSwitchDto>}
+     * @memberof FeatureSwitchListDto
+     */
+    items: Array<FeatureSwitchDto>;
 }
 /**
  * 
@@ -3269,6 +3509,37 @@ export interface PaymentReconcileResultDto {
 /**
  * 
  * @export
+ * @interface ProductCardDto
+ */
+export interface ProductCardDto {
+    /**
+     * 
+     * @type {string}
+     * @memberof ProductCardDto
+     */
+    productId: string;
+    /**
+     * 只显示商品名、规格、价格，不带功效话术
+     * @type {string}
+     * @memberof ProductCardDto
+     */
+    title: string;
+    /**
+     * 
+     * @type {object}
+     * @memberof ProductCardDto
+     */
+    spec?: object;
+    /**
+     * 
+     * @type {number}
+     * @memberof ProductCardDto
+     */
+    priceCents: number;
+}
+/**
+ * 
+ * @export
  * @interface ProductCategoryDto
  */
 export interface ProductCategoryDto {
@@ -3642,6 +3913,43 @@ export const ProductTagRefDtoTypeEnum = {
     Age: 'age'
 } as const;
 export type ProductTagRefDtoTypeEnum = typeof ProductTagRefDtoTypeEnum[keyof typeof ProductTagRefDtoTypeEnum];
+
+/**
+ * 
+ * @export
+ * @interface RecommendationDto
+ */
+export interface RecommendationDto {
+    /**
+     * 
+     * @type {string}
+     * @memberof RecommendationDto
+     */
+    scene: RecommendationDtoSceneEnum;
+    /**
+     * 模式 1：报告底部食材清单文字入口，不含商品卡片
+     * @type {boolean}
+     * @memberof RecommendationDto
+     */
+    ingredientListEntry: boolean;
+    /**
+     * 
+     * @type {Array<ProductCardDto>}
+     * @memberof RecommendationDto
+     */
+    items: Array<ProductCardDto>;
+}
+
+
+/**
+ * @export
+ */
+export const RecommendationDtoSceneEnum = {
+    Home: 'home',
+    Report: 'report',
+    Content: 'content'
+} as const;
+export type RecommendationDtoSceneEnum = typeof RecommendationDtoSceneEnum[keyof typeof RecommendationDtoSceneEnum];
 
 /**
  * 

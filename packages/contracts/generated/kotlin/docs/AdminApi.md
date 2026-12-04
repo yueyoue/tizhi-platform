@@ -6,6 +6,13 @@ All URIs are relative to *http://localhost*
 | ------------- | ------------- | ------------- |
 | [**adminAfterSaleControllerList**](AdminApi.md#adminAfterSaleControllerList) | **GET** /v1/admin/after-sales | 后台售后列表（状态/类型筛选 + 分页） |
 | [**adminAfterSaleControllerReview**](AdminApi.md#adminAfterSaleControllerReview) | **POST** /v1/admin/after-sales/{id}/review | 审核售后（approve 触发退款；reject 需填原因并回退订单状态） |
+| [**adminContentControllerAttachProduct**](AdminApi.md#adminContentControllerAttachProduct) | **POST** /v1/admin/contents/{id}/products | 挂相关商品（仅食材科普内容；卡片只给名/规格/价） |
+| [**adminContentControllerCreate**](AdminApi.md#adminContentControllerCreate) | **POST** /v1/admin/contents | 撰写内容（标题/摘要/正文过合规预检） |
+| [**adminContentControllerList**](AdminApi.md#adminContentControllerList) | **GET** /v1/admin/contents | 内容列表（后台，按状态/栏目筛选） |
+| [**adminContentControllerPublish**](AdminApi.md#adminContentControllerPublish) | **POST** /v1/admin/contents/{id}/publish | 发布（仅已复核内容；版本号递增并留痕） |
+| [**adminContentControllerReview**](AdminApi.md#adminContentControllerReview) | **POST** /v1/admin/contents/{id}/review | 人工复核（approve 标记审核人；reject 需原因） |
+| [**adminContentControllerSubmit**](AdminApi.md#adminContentControllerSubmit) | **POST** /v1/admin/contents/{id}/submit | 提交复核 |
+| [**adminContentControllerVersions**](AdminApi.md#adminContentControllerVersions) | **GET** /v1/admin/contents/{id}/versions | 版本留痕（作者/审核人/时间） |
 | [**adminControllerAdminReport**](AdminApi.md#adminControllerAdminReport) | **GET** /v1/admin/reports/{id} | 后台快照明细（含 HTML 与作答明细；写读审计） |
 | [**adminControllerAdminReports**](AdminApi.md#adminControllerAdminReports) | **GET** /v1/admin/reports | 后台快照检索（手机号脱敏、列表不含 HTML；写读审计） |
 | [**adminControllerAdviceVersion**](AdminApi.md#adminControllerAdviceVersion) | **GET** /v1/admin/advice/versions/{version} | 建议库版本明细（条目 + 食材名） |
@@ -35,6 +42,8 @@ All URIs are relative to *http://localhost*
 | [**adminControllerUpdateAdviceEntry**](AdminApi.md#adminControllerUpdateAdviceEntry) | **PUT** /v1/admin/advice/entries/{id} | 修改建议条目（仅 draft 版本；写审计含前后值） |
 | [**adminControllerUpdateScaleLabel**](AdminApi.md#adminControllerUpdateScaleLabel) | **PUT** /v1/admin/scale/questions/{seq}/label | 更新单题标签映射（部位/短语限定枚举，写审计含前后值） |
 | [**adminControllerUsers**](AdminApi.md#adminControllerUsers) | **GET** /v1/admin/users | 用户列表（手机号服务端脱敏，不含健康内容） |
+| [**adminFeatureSwitchControllerList**](AdminApi.md#adminFeatureSwitchControllerList) | **GET** /v1/admin/feature-switches | 四模式开关状态 |
+| [**adminFeatureSwitchControllerUpdate**](AdminApi.md#adminFeatureSwitchControllerUpdate) | **PUT** /v1/admin/feature-switches/{key} | 切换单个模式开关 |
 | [**adminOrderControllerDetail**](AdminApi.md#adminOrderControllerDetail) | **GET** /v1/admin/orders/{id} | 后台订单详情（条目快照/金额/收货快照） |
 | [**adminOrderControllerList**](AdminApi.md#adminOrderControllerList) | **GET** /v1/admin/orders | 后台订单列表（状态/订单号/收货人检索 + 分页） |
 | [**adminOrderControllerTransition**](AdminApi.md#adminOrderControllerTransition) | **POST** /v1/admin/orders/{id}/status | 订单状态流转（白名单校验；非法跳转 409） |
@@ -161,6 +170,316 @@ try {
 ### Return type
 
 [**AfterSaleDto**](AfterSaleDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a id="adminContentControllerAttachProduct"></a>
+# **adminContentControllerAttachProduct**
+> adminContentControllerAttachProduct(id)
+
+挂相关商品（仅食材科普内容；卡片只给名/规格/价）
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = AdminApi()
+val id : kotlin.String = id_example // kotlin.String | 
+try {
+    apiInstance.adminContentControllerAttachProduct(id)
+} catch (e: ClientException) {
+    println("4xx response calling AdminApi#adminContentControllerAttachProduct")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling AdminApi#adminContentControllerAttachProduct")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **id** | **kotlin.String**|  | |
+
+### Return type
+
+null (empty response body)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: Not defined
+
+<a id="adminContentControllerCreate"></a>
+# **adminContentControllerCreate**
+> ContentDto adminContentControllerCreate()
+
+撰写内容（标题/摘要/正文过合规预检）
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = AdminApi()
+try {
+    val result : ContentDto = apiInstance.adminContentControllerCreate()
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling AdminApi#adminContentControllerCreate")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling AdminApi#adminContentControllerCreate")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+This endpoint does not need any parameter.
+
+### Return type
+
+[**ContentDto**](ContentDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a id="adminContentControllerList"></a>
+# **adminContentControllerList**
+> ContentListDto adminContentControllerList(status, category, limit, offset)
+
+内容列表（后台，按状态/栏目筛选）
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = AdminApi()
+val status : kotlin.String = status_example // kotlin.String | 
+val category : kotlin.String = category_example // kotlin.String | 
+val limit : kotlin.String = limit_example // kotlin.String | 
+val offset : kotlin.String = offset_example // kotlin.String | 
+try {
+    val result : ContentListDto = apiInstance.adminContentControllerList(status, category, limit, offset)
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling AdminApi#adminContentControllerList")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling AdminApi#adminContentControllerList")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+| **status** | **kotlin.String**|  | |
+| **category** | **kotlin.String**|  | |
+| **limit** | **kotlin.String**|  | |
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **offset** | **kotlin.String**|  | |
+
+### Return type
+
+[**ContentListDto**](ContentListDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a id="adminContentControllerPublish"></a>
+# **adminContentControllerPublish**
+> ContentDto adminContentControllerPublish(id)
+
+发布（仅已复核内容；版本号递增并留痕）
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = AdminApi()
+val id : kotlin.String = id_example // kotlin.String | 
+try {
+    val result : ContentDto = apiInstance.adminContentControllerPublish(id)
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling AdminApi#adminContentControllerPublish")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling AdminApi#adminContentControllerPublish")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **id** | **kotlin.String**|  | |
+
+### Return type
+
+[**ContentDto**](ContentDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a id="adminContentControllerReview"></a>
+# **adminContentControllerReview**
+> ContentDto adminContentControllerReview(id)
+
+人工复核（approve 标记审核人；reject 需原因）
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = AdminApi()
+val id : kotlin.String = id_example // kotlin.String | 
+try {
+    val result : ContentDto = apiInstance.adminContentControllerReview(id)
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling AdminApi#adminContentControllerReview")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling AdminApi#adminContentControllerReview")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **id** | **kotlin.String**|  | |
+
+### Return type
+
+[**ContentDto**](ContentDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a id="adminContentControllerSubmit"></a>
+# **adminContentControllerSubmit**
+> ContentDto adminContentControllerSubmit(id)
+
+提交复核
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = AdminApi()
+val id : kotlin.String = id_example // kotlin.String | 
+try {
+    val result : ContentDto = apiInstance.adminContentControllerSubmit(id)
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling AdminApi#adminContentControllerSubmit")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling AdminApi#adminContentControllerSubmit")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **id** | **kotlin.String**|  | |
+
+### Return type
+
+[**ContentDto**](ContentDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a id="adminContentControllerVersions"></a>
+# **adminContentControllerVersions**
+> ContentVersionListDto adminContentControllerVersions(id)
+
+版本留痕（作者/审核人/时间）
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = AdminApi()
+val id : kotlin.String = id_example // kotlin.String | 
+try {
+    val result : ContentVersionListDto = apiInstance.adminContentControllerVersions(id)
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling AdminApi#adminContentControllerVersions")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling AdminApi#adminContentControllerVersions")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **id** | **kotlin.String**|  | |
+
+### Return type
+
+[**ContentVersionListDto**](ContentVersionListDto.md)
 
 ### Authorization
 
@@ -1404,6 +1723,90 @@ No authorization required
 
  - **Content-Type**: Not defined
  - **Accept**: application/json
+
+<a id="adminFeatureSwitchControllerList"></a>
+# **adminFeatureSwitchControllerList**
+> FeatureSwitchListDto adminFeatureSwitchControllerList()
+
+四模式开关状态
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = AdminApi()
+try {
+    val result : FeatureSwitchListDto = apiInstance.adminFeatureSwitchControllerList()
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling AdminApi#adminFeatureSwitchControllerList")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling AdminApi#adminFeatureSwitchControllerList")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+This endpoint does not need any parameter.
+
+### Return type
+
+[**FeatureSwitchListDto**](FeatureSwitchListDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a id="adminFeatureSwitchControllerUpdate"></a>
+# **adminFeatureSwitchControllerUpdate**
+> adminFeatureSwitchControllerUpdate(key)
+
+切换单个模式开关
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = AdminApi()
+val key : kotlin.String = key_example // kotlin.String | 
+try {
+    apiInstance.adminFeatureSwitchControllerUpdate(key)
+} catch (e: ClientException) {
+    println("4xx response calling AdminApi#adminFeatureSwitchControllerUpdate")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling AdminApi#adminFeatureSwitchControllerUpdate")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **key** | **kotlin.String**|  | |
+
+### Return type
+
+null (empty response body)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: Not defined
 
 <a id="adminOrderControllerDetail"></a>
 # **adminOrderControllerDetail**
