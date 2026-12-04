@@ -8,8 +8,10 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -17,13 +19,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -33,369 +37,381 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import com.tizhi.core.design.ShiChenClock
 import com.tizhi.core.design.TizhiIcons
-import com.tizhi.core.network.StoreProductSummary
-import com.tizhi.core.network.StorefrontApi
+import kotlinx.coroutines.delay
+import java.time.LocalTime
 
 /**
- * 首页（UI v2）：节气 hero + 体质状态卡 + 四快捷入口 + 今日建议 + 精选知识 + 商城精选。
- * 商品数据走真实前台接口；无图时用首字色块占位（不伪造图片）。
+ * 首页（UI v3 / 薄荷绿）：时辰表盘 + 时辰任务 + 健康状态大图 + 四入口 + 知识横滑 + 商城 banner + 今日计划入口。
+ *
+ * 健康状态大图直接用设计稿里的成品横幅（图内已有文案），不在图上二次叠字。
  */
 @Composable
 fun HomeScreen(
-    storefrontApi: StorefrontApi,
-    hasResult: Boolean,
     onStartAssessment: () -> Unit,
     onOpenKnowledge: () -> Unit,
     onOpenArticle: (String) -> Unit,
     onOpenStore: () -> Unit,
+    onOpenPlan: () -> Unit,
 ) {
-    var products by remember { mutableStateOf<List<StoreProductSummary>>(emptyList()) }
-
-    LaunchedEffect(storefrontApi) {
-        runCatching { storefrontApi.products(limit = 2) }
-            .onSuccess { page -> products = page.items }
+    var now by remember { mutableStateOf(LocalTime.now()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(15_000)
+            now = LocalTime.now()
+        }
     }
+    val shichen = SHICHEN[(now.hour + 1) / 2 % 12]
 
     LazyColumn(
-        modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 26.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        item { GreetingRow() }
-        item { HeroCard() }
-        item { BodyStatusCard(hasResult = hasResult, onStartAssessment = onStartAssessment) }
-        item {
-            QuickActions(
-                onStartAssessment = onStartAssessment,
-                onOpenKnowledge = onOpenKnowledge,
-                onOpenStore = onOpenStore,
-            )
-        }
-        item { AdviceSection() }
-        item { KnowledgePreview(onOpenKnowledge = onOpenKnowledge, onOpenArticle = onOpenArticle) }
-        item { StorePreview(products = products, onOpenStore = onOpenStore) }
-        item { Spacer(modifier = Modifier.height(8.dp)) }
+        item { HomeHeader(onOpenPlan) }
+        item { ShiChenCard(hour = now.hour, minute = now.minute, shichen = shichen) }
+        item { TaskCard() }
+        item { HealthStatusCard(onStartAssessment, onOpenKnowledge, onOpenStore) }
+        item { KnowledgeSection(onOpenKnowledge, onOpenArticle) }
+        item { ShopBanner(onOpenStore) }
     }
 }
 
 @Composable
-private fun GreetingRow() {
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
+private fun HomeHeader(onOpenPlan: () -> Unit) {
+    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Column {
+            Text(text = "中医养生", style = MaterialTheme.typography.headlineSmall)
             Text(
-                text = "早上好，演示用户",
+                text = "小雪 · 养藏为先",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Text(
-                text = "今天也要照顾好自己",
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
             )
         }
         Spacer(modifier = Modifier.weight(1f))
-        Box(
-            modifier = Modifier.size(44.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer),
-            contentAlignment = Alignment.Center,
+        Surface(
+            onClick = onOpenPlan,
+            shape = RoundedCornerShape(99.dp),
+            color = MaterialTheme.colorScheme.primaryContainer,
         ) {
-            Text(
-                text = "演",
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
-            )
+            Row(
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(
+                    imageVector = TizhiIcons.Calendar,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(16.dp),
+                )
+                Spacer(modifier = Modifier.width(5.dp))
+                Text(
+                    text = "今日计划 ${TodayPlan.DONE}",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
         }
     }
 }
 
 @Composable
-private fun HeroCard() {
-    Box(modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp))) {
-        Image(
-            painter = painterResource(id = R.drawable.home_hero),
-            contentDescription = "节气养生插画",
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxWidth().height(196.dp),
-        )
-        Column(
-            modifier = Modifier
-                .align(Alignment.BottomStart)
-                .padding(12.dp)
-                .clip(RoundedCornerShape(16.dp))
-                .background(Color(0xF2F3F6F1))
-                .padding(horizontal = 12.dp, vertical = 9.dp),
-        ) {
-            Text(
-                text = "大雪 · 今日建议",
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
-            )
-            Text(
-                text = "早睡、热食、慢走，先把作息稳住",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
-}
-
-@Composable
-private fun BodyStatusCard(hasResult: Boolean, onStartAssessment: () -> Unit) {
-    Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(18.dp)) {
-            if (hasResult) {
-                Text(
-                    text = "最近一次评测 · 平和质偏气虚",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Text(
-                    text = "综合得分 72，建议从作息入手",
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.padding(top = 4.dp),
-                )
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp).height(44.dp),
-                    verticalAlignment = Alignment.Bottom,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    listOf(72, 58, 41, 46, 38, 35, 28, 33).forEachIndexed { index, value ->
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .height((44 * value / 72).dp)
-                                .clip(RoundedCornerShape(6.dp))
-                                .background(
-                                    if (index == 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primaryContainer,
-                                ),
-                        )
-                    }
-                }
-                Button(
-                    onClick = onStartAssessment,
-                    modifier = Modifier.fillMaxWidth().padding(top = 14.dp),
-                ) {
-                    Text(text = "重新评测")
-                }
-            } else {
+private fun ShiChenCard(hour: Int, minute: Int, shichen: ShiChenInfo) {
+    Surface(
+        shape = RoundedCornerShape(22.dp),
+        color = MaterialTheme.colorScheme.surface,
+        shadowElevation = 1.dp,
+    ) {
+        Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(modifier = Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = "还没有完成体质评测",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Text(
-                            text = "先花 5 分钟，认识自己的体质",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer,
-                            modifier = Modifier.padding(top = 4.dp),
-                        )
-                    }
-                    Button(onClick = onStartAssessment) { Text(text = "开始评测") }
-                }
-            }
-            Text(
-                text = "量表基于《中医体质分类与判定》，结果仅作健康参考。",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 10.dp),
-            )
-        }
-    }
-}
-
-@Composable
-private fun QuickActions(onStartAssessment: () -> Unit, onOpenKnowledge: () -> Unit, onOpenStore: () -> Unit) {
-    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        QuickAction(TizhiIcons.Check, "测体质", onStartAssessment, Modifier.weight(1f))
-        QuickAction(TizhiIcons.Advisor, "问顾问", onStartAssessment, Modifier.weight(1f))
-        QuickAction(TizhiIcons.Knowledge, "学知识", onOpenKnowledge, Modifier.weight(1f))
-        QuickAction(TizhiIcons.Store, "逛商城", onOpenStore, Modifier.weight(1f))
-    }
-}
-
-@Composable
-private fun QuickAction(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    label: String,
-    onClick: () -> Unit,
-    modifier: Modifier,
-) {
-    Surface(
-        onClick = onClick,
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surface,
-        modifier = modifier,
-    ) {
-        Column(
-            modifier = Modifier.padding(vertical = 13.dp, horizontal = 6.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Icon(imageVector = icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-            Text(text = label, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 8.dp))
-        }
-    }
-}
-
-@Composable
-private fun AdviceSection() {
-    Column {
-        Row(verticalAlignment = Alignment.Bottom) {
-            Text(text = "今日建议", style = MaterialTheme.typography.titleMedium)
-            Spacer(modifier = Modifier.weight(1f))
-            Text(
-                text = "客观行为建议",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        AdviceItem(TizhiIcons.Clock, "作息", "23:00 前入睡，睡前一小时不看屏幕。")
-        AdviceItem(TizhiIcons.Bowl, "饮食", "早餐加一份谷物，再配一份蛋白质。")
-        AdviceItem(TizhiIcons.Check, "活动", "饭后散步 20 分钟，心率微微上升即可。")
-    }
-}
-
-@Composable
-private fun AdviceItem(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    title: String,
-    detail: String,
-) {
-    Surface(
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surface,
-        modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
-    ) {
-        Row(modifier = Modifier.padding(15.dp)) {
-            Box(
-                modifier = Modifier.size(32.dp).clip(RoundedCornerShape(11.dp))
-                    .background(MaterialTheme.colorScheme.primaryContainer),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(imageVector = icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-            }
-            Spacer(modifier = Modifier.width(12.dp))
-            Column {
-                Text(text = title, style = MaterialTheme.typography.titleSmall)
-                Text(
-                    text = detail,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 3.dp),
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun KnowledgePreview(onOpenKnowledge: () -> Unit, onOpenArticle: (String) -> Unit) {
-    Column {
-        SectionHeader(title = "精选知识", action = "全部", onAction = onOpenKnowledge)
-        KnowledgeContent.articles.take(2).forEach { article ->
-            Surface(
-                onClick = { onOpenArticle(article.id) },
-                shape = MaterialTheme.shapes.medium,
-                color = MaterialTheme.colorScheme.surface,
-                modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
-            ) {
-                Row(modifier = Modifier.padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        modifier = Modifier.size(56.dp).clip(RoundedCornerShape(14.dp))
-                            .background(MaterialTheme.colorScheme.primaryContainer),
-                        contentAlignment = Alignment.Center,
+                    Surface(
+                        shape = RoundedCornerShape(99.dp),
+                        color = MaterialTheme.colorScheme.primaryContainer,
                     ) {
                         Text(
-                            text = article.category.take(2),
-                            style = MaterialTheme.typography.titleSmall,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            text = shichen.name,
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
                         )
                     }
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Column {
-                        Text(text = article.title, style = MaterialTheme.typography.titleSmall)
-                        Text(
-                            text = "${article.category} · ${article.minutes}",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = "${shichen.meridian}当令",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
+                Spacer(modifier = Modifier.height(10.dp))
+                Text(
+                    text = shichen.advice,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
             }
-        }
-    }
-}
-
-@Composable
-private fun StorePreview(products: List<StoreProductSummary>, onOpenStore: () -> Unit) {
-    Column {
-        SectionHeader(title = "商城精选", action = "去商城", onAction = onOpenStore)
-        if (products.isEmpty()) {
-            Text(
-                text = "商品加载中…",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 8.dp),
+            Spacer(modifier = Modifier.width(12.dp))
+            ShiChenClock(
+                hour = hour,
+                minute = minute,
+                shichen = shichen.name,
+                modifier = Modifier.size(92.dp),
             )
-            return@Column
         }
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            products.forEach { product ->
-                Surface(
-                    onClick = onOpenStore,
-                    shape = MaterialTheme.shapes.medium,
-                    color = MaterialTheme.colorScheme.surface,
-                    modifier = Modifier.weight(1f),
-                ) {
-                    Column {
-                        Box(
-                            modifier = Modifier.fillMaxWidth().height(94.dp)
-                                .background(MaterialTheme.colorScheme.primaryContainer),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Text(
-                                text = product.title.take(1),
-                                style = MaterialTheme.typography.titleLarge,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                            )
-                        }
-                        Column(modifier = Modifier.padding(12.dp)) {
-                            Text(text = product.title, style = MaterialTheme.typography.titleSmall, maxLines = 1)
-                            Text(
-                                text = if (product.minPriceCents == product.maxPriceCents) {
-                                    "¥${product.minPriceCents / 100}"
-                                } else {
-                                    "¥${product.minPriceCents / 100} 起"
-                                },
-                                style = MaterialTheme.typography.titleSmall,
-                                color = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.padding(top = 4.dp),
-                            )
-                        }
-                    }
+    }
+}
+
+@Composable
+private fun TaskCard() {
+    Surface(
+        shape = RoundedCornerShape(18.dp),
+        color = MaterialTheme.colorScheme.secondaryContainer,
+    ) {
+        Row(modifier = Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                modifier = Modifier
+                    .size(46.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(Color.White),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = "胃",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
+            Spacer(modifier = Modifier.width(12.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(text = "按时吃早餐", style = MaterialTheme.typography.titleSmall)
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = "+20 积分",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = Color(0xFFE69500),
+                    )
                 }
+                Text(
+                    text = "七分饱，细嚼慢咽，养胃气 · VIP ×2",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 2.dp),
+                )
+            }
+            TextButton(onClick = {}) {
+                Text(text = "完成", style = MaterialTheme.typography.labelLarge)
             }
         }
     }
 }
 
 @Composable
-private fun SectionHeader(title: String, action: String, onAction: () -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(text = title, style = MaterialTheme.typography.titleMedium)
-        Spacer(modifier = Modifier.weight(1f))
+private fun HealthStatusCard(
+    onStartAssessment: () -> Unit,
+    onOpenKnowledge: () -> Unit,
+    onOpenStore: () -> Unit,
+) {
+    Surface(
+        shape = RoundedCornerShape(22.dp),
+        color = MaterialTheme.colorScheme.surface,
+        shadowElevation = 1.dp,
+    ) {
+        Column {
+            Image(
+                painter = painterResource(id = R.drawable.health_status),
+                contentDescription = "健康状态：3D 身体 · 全身健康与状态管理",
+                contentScale = ContentScale.FillWidth,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(401f / 132f)
+                    .clip(RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp))
+                    .clickable(onClick = onStartAssessment),
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 14.dp),
+                horizontalArrangement = Arrangement.SpaceEvenly,
+            ) {
+                HomeEntry(TizhiIcons.Heart, "测体质", onStartAssessment)
+                HomeEntry(TizhiIcons.Chat, "问顾问", onStartAssessment)
+                HomeEntry(TizhiIcons.Knowledge, "学知识", onOpenKnowledge)
+                HomeEntry(TizhiIcons.Store, "逛商城", onOpenStore)
+            }
+        }
+    }
+}
+
+@Composable
+private fun HomeEntry(icon: ImageVector, label: String, onClick: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .clip(RoundedCornerShape(16.dp))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 10.dp, vertical = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(54.dp)
+                .clip(RoundedCornerShape(16.dp))
+                .background(MaterialTheme.colorScheme.secondaryContainer),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(26.dp),
+            )
+        }
         Text(
-            text = action,
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.clickable(onClick = onAction).padding(6.dp),
+            text = label,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.padding(top = 6.dp),
         )
     }
 }
+
+@Composable
+private fun KnowledgeSection(onOpenKnowledge: () -> Unit, onOpenArticle: (String) -> Unit) {
+    Column {
+        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text(text = "养生知识", style = MaterialTheme.typography.titleMedium)
+            Spacer(modifier = Modifier.weight(1f))
+            Text(
+                text = "全部 ›",
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.clickable(onClick = onOpenKnowledge),
+            )
+        }
+        Spacer(modifier = Modifier.height(10.dp))
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            items(HOME_ARTICLES) { article ->
+                KnowledgeCard(article = article, onClick = { onOpenArticle(article.id) })
+            }
+        }
+    }
+}
+
+@Composable
+private fun KnowledgeCard(article: HomeArticle, onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(18.dp),
+        color = MaterialTheme.colorScheme.surface,
+        modifier = Modifier.width(178.dp),
+    ) {
+        Column(modifier = Modifier.padding(14.dp)) {
+            Surface(shape = RoundedCornerShape(99.dp), color = MaterialTheme.colorScheme.primaryContainer) {
+                Text(
+                    text = article.tag,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                )
+            }
+            Text(
+                text = article.title,
+                style = MaterialTheme.typography.titleSmall,
+                maxLines = 2,
+                modifier = Modifier.padding(top = 8.dp),
+            )
+            Text(
+                text = article.meta,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 6.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun ShopBanner(onOpenStore: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(128.dp)
+            .clip(RoundedCornerShape(22.dp))
+            .background(
+                Brush.horizontalGradient(listOf(Color(0xFFD9F2E9), Color(0xFFF2FBF7))),
+            )
+            .clickable(onClick = onOpenStore)
+            .padding(horizontal = 18.dp),
+    ) {
+        Column(modifier = Modifier.align(Alignment.CenterStart)) {
+            Text(
+                text = "小雪温补节",
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.primary,
+            )
+            Text(
+                text = "黄芪 · 山药 · 艾草足浴",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 2.dp),
+            )
+            Surface(
+                shape = RoundedCornerShape(99.dp),
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(top = 10.dp),
+            ) {
+                Text(
+                    text = "去商城 ›",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onPrimary,
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
+                )
+            }
+        }
+        Box(
+            modifier = Modifier
+                .align(Alignment.CenterEnd)
+                .size(66.dp)
+                .clip(CircleShape)
+                .background(Color(0x33FFFFFF)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = TizhiIcons.Store,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(30.dp),
+            )
+        }
+    }
+}
+
+private data class ShiChenInfo(val name: String, val meridian: String, val advice: String)
+
+private val SHICHEN = listOf(
+    ShiChenInfo("子时", "胆经", "夜深人静，宜入睡养胆气。"),
+    ShiChenInfo("丑时", "肝经", "肝经当令，深睡以养肝血。"),
+    ShiChenInfo("寅时", "肺经", "肺经当令，熟睡助肺气宣发。"),
+    ShiChenInfo("卯时", "大肠经", "起床先喝温水，帮助排便。"),
+    ShiChenInfo("辰时", "胃经", "辰时胃经当令，宜趁热吃早餐暖胃。"),
+    ShiChenInfo("巳时", "脾经", "脾经当令，适合做点轻活动。"),
+    ShiChenInfo("午时", "心经", "午时小憩 20 分钟，养心安神。"),
+    ShiChenInfo("未时", "小肠经", "午后多喝温水，帮助吸收。"),
+    ShiChenInfo("申时", "膀胱经", "申时多喝水，起身走动。"),
+    ShiChenInfo("酉时", "肾经", "傍晚温养肾气，少吃生冷。"),
+    ShiChenInfo("戌时", "心包经", "戌时放松情绪，别剧烈运动。"),
+    ShiChenInfo("亥时", "三焦经", "亥时准备入睡，少看屏幕。"),
+)
+
+private data class HomeArticle(val id: String, val tag: String, val title: String, val meta: String)
+
+private val HOME_ARTICLES = listOf(
+    HomeArticle("k1", "体质常识", "九种体质到底差在哪", "阅读约 4 分钟"),
+    HomeArticle("k3", "食材知识", "看配料表：谷物粉怎么选", "阅读约 5 分钟"),
+    HomeArticle("k4", "答疑", "评测结果多久测一次", "阅读约 2 分钟"),
+)

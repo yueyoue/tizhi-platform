@@ -119,9 +119,13 @@ fun KnowledgeScreen(onOpenArticle: (String) -> Unit) {
             modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(text = "知识", style = MaterialTheme.typography.headlineSmall)
+            Text(text = "养生知识", style = MaterialTheme.typography.headlineSmall)
             Spacer(modifier = Modifier.weight(1f))
-            Text(text = "养生科普", style = MaterialTheme.typography.bodySmall)
+            Text(
+                text = "科普",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
         Row(
             modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(vertical = 10.dp),
@@ -161,7 +165,7 @@ private fun KnowledgeCard(article: KnowledgeArticle, onClick: () -> Unit) {
     ) {
         Row(modifier = Modifier.padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
             Surface(
-                shape = MaterialTheme.shapes.small,
+                shape = RoundedCornerShape(16.dp),
                 color = MaterialTheme.colorScheme.primaryContainer,
                 modifier = Modifier.width(82.dp).height(82.dp),
             ) {
@@ -170,10 +174,10 @@ private fun KnowledgeCard(article: KnowledgeArticle, onClick: () -> Unit) {
                     verticalArrangement = Arrangement.Center,
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    Icon(
-                        imageVector = TizhiIcons.Knowledge,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                    Text(
+                        text = article.category.take(2),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
                     )
                 }
             }
