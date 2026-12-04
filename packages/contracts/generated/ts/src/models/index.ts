@@ -2291,6 +2291,132 @@ export interface HealthResponseDto {
 /**
  * 
  * @export
+ * @interface InvoiceDto
+ */
+export interface InvoiceDto {
+    /**
+     * 
+     * @type {string}
+     * @memberof InvoiceDto
+     */
+    id: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof InvoiceDto
+     */
+    invoiceNo: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof InvoiceDto
+     */
+    orderId: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof InvoiceDto
+     */
+    titleType: InvoiceDtoTitleTypeEnum;
+    /**
+     * 
+     * @type {string}
+     * @memberof InvoiceDto
+     */
+    title: string;
+    /**
+     * 
+     * @type {object}
+     * @memberof InvoiceDto
+     */
+    taxNo?: object;
+    /**
+     * 
+     * @type {string}
+     * @memberof InvoiceDto
+     */
+    email: string;
+    /**
+     * 
+     * @type {object}
+     * @memberof InvoiceDto
+     */
+    phone?: object;
+    /**
+     * 开票金额（分），服务端计算（S1）
+     * @type {number}
+     * @memberof InvoiceDto
+     */
+    amountCents: number;
+    /**
+     * 
+     * @type {string}
+     * @memberof InvoiceDto
+     */
+    status: InvoiceDtoStatusEnum;
+    /**
+     * 
+     * @type {string}
+     * @memberof InvoiceDto
+     */
+    provider: string;
+    /**
+     * 
+     * @type {object}
+     * @memberof InvoiceDto
+     */
+    providerInvoiceNo?: object;
+    /**
+     * 
+     * @type {object}
+     * @memberof InvoiceDto
+     */
+    downloadUrl?: object;
+    /**
+     * 
+     * @type {object}
+     * @memberof InvoiceDto
+     */
+    failReason?: object;
+    /**
+     * 
+     * @type {string}
+     * @memberof InvoiceDto
+     */
+    appliedAt: string;
+    /**
+     * 
+     * @type {object}
+     * @memberof InvoiceDto
+     */
+    issuedAt?: object;
+}
+
+
+/**
+ * @export
+ */
+export const InvoiceDtoTitleTypeEnum = {
+    Personal: 'personal',
+    Company: 'company'
+} as const;
+export type InvoiceDtoTitleTypeEnum = typeof InvoiceDtoTitleTypeEnum[keyof typeof InvoiceDtoTitleTypeEnum];
+
+/**
+ * @export
+ */
+export const InvoiceDtoStatusEnum = {
+    Applied: 'applied',
+    Issuing: 'issuing',
+    Issued: 'issued',
+    Failed: 'failed',
+    Cancelled: 'cancelled'
+} as const;
+export type InvoiceDtoStatusEnum = typeof InvoiceDtoStatusEnum[keyof typeof InvoiceDtoStatusEnum];
+
+/**
+ * 
+ * @export
  * @interface LabelGroupDto
  */
 export interface LabelGroupDto {
