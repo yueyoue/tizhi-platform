@@ -20,6 +20,7 @@ import { OrderModule } from './modules/order/order.module';
 import { PaymentModule } from './modules/payment/payment.module';
 import { ProductModule } from './modules/product/product.module';
 import { ReportModule } from './modules/report/report.module';
+import { ReviewModule } from './modules/review/review.module';
 import { ScaleModule } from './modules/scale/scale.module';
 import { ShipmentModule } from './modules/shipment/shipment.module';
 import { StorefrontModule } from './modules/storefront/storefront.module';
@@ -46,6 +47,7 @@ import { StorefrontModule } from './modules/storefront/storefront.module';
     ProductModule,
     ShipmentModule,
     StorefrontModule,
+    ReviewModule,
   ],
   providers: [JsonLogger, { provide: APP_FILTER, useClass: HttpExceptionFilter }],
 })
