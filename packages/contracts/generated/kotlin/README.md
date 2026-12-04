@@ -81,6 +81,9 @@ All URIs are relative to *http://localhost*
 | *AdminApi* | [**adminControllerUsers**](docs/AdminApi.md#admincontrollerusers) | **GET** /v1/admin/users | 用户列表（手机号服务端脱敏，不含健康内容） |
 | *AdminApi* | [**adminOrderControllerTransition**](docs/AdminApi.md#adminordercontrollertransition) | **POST** /v1/admin/orders/{id}/status | 订单状态流转（白名单校验；非法跳转 409） |
 | *AdminApi* | [**adminPaymentControllerReconcile**](docs/AdminApi.md#adminpaymentcontrollerreconcile) | **POST** /v1/admin/payments/reconcile | 支付日对账（不传日期默认今天，Asia/Shanghai） |
+| *AdminApi* | [**adminReviewControllerList**](docs/AdminApi.md#adminreviewcontrollerlist) | **GET** /v1/admin/reviews | 评价列表（按商品/用户/隐藏状态筛选） |
+| *AdminApi* | [**adminReviewControllerReply**](docs/AdminApi.md#adminreviewcontrollerreply) | **POST** /v1/admin/reviews/{id}/reply | 商家回复（过合规引擎；命中即拒） |
+| *AdminApi* | [**adminReviewControllerSetHidden**](docs/AdminApi.md#adminreviewcontrollersethidden) | **POST** /v1/admin/reviews/{id}/hidden | 隐藏/恢复评价（前台列表只展示未隐藏） |
 | *AdminApi* | [**adminShipmentControllerList**](docs/AdminApi.md#adminshipmentcontrollerlist) | **GET** /v1/admin/orders/{id}/shipments | 按订单查发货单（单商户整单发货，通常 1 条） |
 | *AdminApi* | [**adminShipmentControllerShip**](docs/AdminApi.md#adminshipmentcontrollership) | **POST** /v1/admin/orders/{id}/ship | 发货（仅已支付订单；创建发货单并推进订单已发货） |
 | *AdminApi* | [**catalogControllerCreateCategory**](docs/AdminApi.md#catalogcontrollercreatecategory) | **POST** /v1/admin/product-categories | 新建分类（名称写入过合规引擎，S5） |
@@ -145,10 +148,12 @@ All URIs are relative to *http://localhost*
 | *PaymentsApi* | [**paymentControllerCreate**](docs/PaymentsApi.md#paymentcontrollercreate) | **POST** /v1/payments | 发起支付（同一订单 pending 支付单幂等返回；JSAPI 必须带 openId） |
 | *PaymentsApi* | [**paymentControllerDetail**](docs/PaymentsApi.md#paymentcontrollerdetail) | **GET** /v1/payments/{id} | 支付单详情（仅本人；他人支付单 403 且写审计） |
 | *PaymentsApi* | [**paymentControllerMockResult**](docs/PaymentsApi.md#paymentcontrollermockresult) | **POST** /v1/payments/{id}/mock-result | Mock 支付结果注入（仅 mock 通道）：success 推进订单已支付，fail 保留待支付 |
+| *ProductsApi* | [**productReviewControllerList**](docs/ProductsApi.md#productreviewcontrollerlist) | **GET** /v1/products/{id}/reviews | 商品评价列表（公开；未隐藏，含商家回复） |
 | *ReportApi* | [**reportControllerCreate**](docs/ReportApi.md#reportcontrollercreate) | **POST** /v1/assessments/{id}/report | 渲染并落报告快照（会话须已提交；同模板重复请求幂等） |
 | *ReportApi* | [**reportControllerDetail**](docs/ReportApi.md#reportcontrollerdetail) | **GET** /v1/reports/{snapshotId} | 单条报告快照（本人；历史快照只读） |
 | *ReportApi* | [**reportControllerLatest**](docs/ReportApi.md#reportcontrollerlatest) | **GET** /v1/assessments/{id}/report | 会话最新报告（默认 JSON；format=html 直接给 WebView） |
 | *ReportApi* | [**reportControllerList**](docs/ReportApi.md#reportcontrollerlist) | **GET** /v1/reports | 本人历史报告列表（只返回元信息，不含 HTML） |
+| *ReviewsApi* | [**reviewControllerCreate**](docs/ReviewsApi.md#reviewcontrollercreate) | **POST** /v1/reviews | 提交商品评价（购买校验 + 合规词库校验；一单一商品一评） |
 | *ScaleApi* | [**scaleControllerCurrent**](docs/ScaleApi.md#scalecontrollercurrent) | **GET** /v1/scale/current | 当前生效量表（27 题结构 + 5 级选项） |
 | *ScaleApi* | [**scaleControllerLabelGroups**](docs/ScaleApi.md#scalecontrollerlabelgroups) | **GET** /v1/scale/labels | 标签映射（按部位分组，每部位最多 3 个，超出折叠） |
 | *ScaleApi* | [**scaleControllerVersion**](docs/ScaleApi.md#scalecontrollerversion) | **GET** /v1/scale/versions/{version} | 指定版本量表详情（题目按 seq 升序） |
@@ -251,6 +256,8 @@ All URIs are relative to *http://localhost*
  - [org.openapitools.client.models.ReportSnapshotDto](docs/ReportSnapshotDto.md)
  - [org.openapitools.client.models.ReportTemplateDto](docs/ReportTemplateDto.md)
  - [org.openapitools.client.models.ReportTemplateListDto](docs/ReportTemplateListDto.md)
+ - [org.openapitools.client.models.ReviewDto](docs/ReviewDto.md)
+ - [org.openapitools.client.models.ReviewListDto](docs/ReviewListDto.md)
  - [org.openapitools.client.models.RevokeConsentResponseDto](docs/RevokeConsentResponseDto.md)
  - [org.openapitools.client.models.RoleAssignmentResponseDto](docs/RoleAssignmentResponseDto.md)
  - [org.openapitools.client.models.RolePolicyDto](docs/RolePolicyDto.md)

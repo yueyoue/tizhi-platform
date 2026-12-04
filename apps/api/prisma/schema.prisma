@@ -782,6 +782,7 @@ model Order {
   shipments        Shipment[]
   afterSales       AfterSale[]
   invoices         Invoice[]
+  reviews          Review[]
 
   @@unique([userId, idempotencyKey])
   @@index([userId, createdAt])
@@ -1016,4 +1017,34 @@ model Invoice {
   @@index([userId, createdAt])
   @@index([status, createdAt])
   @@map("invoices")
+}
+
+/// 商品评价（T3.10，需求 §4.3.5）：一单一商品一评；标题与规格取订单快照，不随商品改价改名
+model Review {
+  id           String    @id @default(cuid())
+  /// 对外评价编号（唯一）
+  reviewNo     String    @unique @map("review_no")
+  orderId      String    @map("order_id")
+  userId       String    @map("user_id")
+  /// 被评价商品：来自订单项快照，商品删除不影响历史评价
+  productId    String    @map("product_id")
+  productTitle String    @map("product_title")
+  /// 评分 1–5 星，服务端校验
+  rating       Int
+  /// 评价正文：写入前过合规引擎 review_reply 场景，命中即拒并留痕（S5）
+  content      String
+  /// 商家回复：同样过合规引擎，命中即拒
+  reply        String?
+  replyBy      String?   @map("reply_by")
+  replyAt      DateTime? @map("reply_at")
+  /// 后台可隐藏违规/低质评价；前台列表只展示 hidden=false
+  hidden       Boolean   @default(false)
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+  order        Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@unique([orderId, productId])
+  @@index([productId, createdAt])
+  @@index([userId, createdAt])
+  @@map("reviews")
 }

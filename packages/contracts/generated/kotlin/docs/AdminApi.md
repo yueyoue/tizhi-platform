@@ -36,6 +36,9 @@ All URIs are relative to *http://localhost*
 | [**adminControllerUsers**](AdminApi.md#adminControllerUsers) | **GET** /v1/admin/users | 用户列表（手机号服务端脱敏，不含健康内容） |
 | [**adminOrderControllerTransition**](AdminApi.md#adminOrderControllerTransition) | **POST** /v1/admin/orders/{id}/status | 订单状态流转（白名单校验；非法跳转 409） |
 | [**adminPaymentControllerReconcile**](AdminApi.md#adminPaymentControllerReconcile) | **POST** /v1/admin/payments/reconcile | 支付日对账（不传日期默认今天，Asia/Shanghai） |
+| [**adminReviewControllerList**](AdminApi.md#adminReviewControllerList) | **GET** /v1/admin/reviews | 评价列表（按商品/用户/隐藏状态筛选） |
+| [**adminReviewControllerReply**](AdminApi.md#adminReviewControllerReply) | **POST** /v1/admin/reviews/{id}/reply | 商家回复（过合规引擎；命中即拒） |
+| [**adminReviewControllerSetHidden**](AdminApi.md#adminReviewControllerSetHidden) | **POST** /v1/admin/reviews/{id}/hidden | 隐藏/恢复评价（前台列表只展示未隐藏） |
 | [**adminShipmentControllerList**](AdminApi.md#adminShipmentControllerList) | **GET** /v1/admin/orders/{id}/shipments | 按订单查发货单（单商户整单发货，通常 1 条） |
 | [**adminShipmentControllerShip**](AdminApi.md#adminShipmentControllerShip) | **POST** /v1/admin/orders/{id}/ship | 发货（仅已支付订单；创建发货单并推进订单已发货） |
 | [**catalogControllerCreateCategory**](AdminApi.md#catalogControllerCreateCategory) | **POST** /v1/admin/product-categories | 新建分类（名称写入过合规引擎，S5） |
@@ -1415,6 +1418,146 @@ This endpoint does not need any parameter.
 ### Return type
 
 [**PaymentReconcileResultDto**](PaymentReconcileResultDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a id="adminReviewControllerList"></a>
+# **adminReviewControllerList**
+> ReviewListDto adminReviewControllerList(limit, offset, hidden, productId, userId)
+
+评价列表（按商品/用户/隐藏状态筛选）
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = AdminApi()
+val limit : kotlin.String = limit_example // kotlin.String | 
+val offset : kotlin.String = offset_example // kotlin.String | 
+val hidden : kotlin.String = hidden_example // kotlin.String | 
+val productId : kotlin.String = productId_example // kotlin.String | 
+val userId : kotlin.String = userId_example // kotlin.String | 
+try {
+    val result : ReviewListDto = apiInstance.adminReviewControllerList(limit, offset, hidden, productId, userId)
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling AdminApi#adminReviewControllerList")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling AdminApi#adminReviewControllerList")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+| **limit** | **kotlin.String**|  | |
+| **offset** | **kotlin.String**|  | |
+| **hidden** | **kotlin.String**|  | |
+| **productId** | **kotlin.String**|  | |
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **userId** | **kotlin.String**|  | |
+
+### Return type
+
+[**ReviewListDto**](ReviewListDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a id="adminReviewControllerReply"></a>
+# **adminReviewControllerReply**
+> ReviewDto adminReviewControllerReply(id)
+
+商家回复（过合规引擎；命中即拒）
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = AdminApi()
+val id : kotlin.String = id_example // kotlin.String | 
+try {
+    val result : ReviewDto = apiInstance.adminReviewControllerReply(id)
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling AdminApi#adminReviewControllerReply")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling AdminApi#adminReviewControllerReply")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **id** | **kotlin.String**|  | |
+
+### Return type
+
+[**ReviewDto**](ReviewDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a id="adminReviewControllerSetHidden"></a>
+# **adminReviewControllerSetHidden**
+> ReviewDto adminReviewControllerSetHidden(id)
+
+隐藏/恢复评价（前台列表只展示未隐藏）
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = AdminApi()
+val id : kotlin.String = id_example // kotlin.String | 
+try {
+    val result : ReviewDto = apiInstance.adminReviewControllerSetHidden(id)
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling AdminApi#adminReviewControllerSetHidden")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling AdminApi#adminReviewControllerSetHidden")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **id** | **kotlin.String**|  | |
+
+### Return type
+
+[**ReviewDto**](ReviewDto.md)
 
 ### Authorization
 
