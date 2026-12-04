@@ -49,6 +49,7 @@ All URIs are relative to *http://localhost*
 | *AccountApi* | [**accountControllerDeletionStatus**](docs/AccountApi.md#accountcontrollerdeletionstatus) | **GET** /v1/account/deletion | 查询注销申请状态 |
 | *AccountApi* | [**accountControllerExport**](docs/AccountApi.md#accountcontrollerexport) | **GET** /v1/account/export | 导出本人全量数据（查阅/复制权） |
 | *AccountApi* | [**accountControllerRequestDeletion**](docs/AccountApi.md#accountcontrollerrequestdeletion) | **POST** /v1/account/deletion | 申请注销（立即冻结登录，冷却期内可验证码撤回） |
+| *AdminApi* | [**adminAfterSaleControllerList**](docs/AdminApi.md#adminaftersalecontrollerlist) | **GET** /v1/admin/after-sales | 后台售后列表（状态/类型筛选 + 分页） |
 | *AdminApi* | [**adminAfterSaleControllerReview**](docs/AdminApi.md#adminaftersalecontrollerreview) | **POST** /v1/admin/after-sales/{id}/review | 审核售后（approve 触发退款；reject 需填原因并回退订单状态） |
 | *AdminApi* | [**adminControllerAdminReport**](docs/AdminApi.md#admincontrolleradminreport) | **GET** /v1/admin/reports/{id} | 后台快照明细（含 HTML 与作答明细；写读审计） |
 | *AdminApi* | [**adminControllerAdminReports**](docs/AdminApi.md#admincontrolleradminreports) | **GET** /v1/admin/reports | 后台快照检索（手机号脱敏、列表不含 HTML；写读审计） |
@@ -79,6 +80,8 @@ All URIs are relative to *http://localhost*
 | *AdminApi* | [**adminControllerUpdateAdviceEntry**](docs/AdminApi.md#admincontrollerupdateadviceentry) | **PUT** /v1/admin/advice/entries/{id} | 修改建议条目（仅 draft 版本；写审计含前后值） |
 | *AdminApi* | [**adminControllerUpdateScaleLabel**](docs/AdminApi.md#admincontrollerupdatescalelabel) | **PUT** /v1/admin/scale/questions/{seq}/label | 更新单题标签映射（部位/短语限定枚举，写审计含前后值） |
 | *AdminApi* | [**adminControllerUsers**](docs/AdminApi.md#admincontrollerusers) | **GET** /v1/admin/users | 用户列表（手机号服务端脱敏，不含健康内容） |
+| *AdminApi* | [**adminOrderControllerDetail**](docs/AdminApi.md#adminordercontrollerdetail) | **GET** /v1/admin/orders/{id} | 后台订单详情（条目快照/金额/收货快照） |
+| *AdminApi* | [**adminOrderControllerList**](docs/AdminApi.md#adminordercontrollerlist) | **GET** /v1/admin/orders | 后台订单列表（状态/订单号/收货人检索 + 分页） |
 | *AdminApi* | [**adminOrderControllerTransition**](docs/AdminApi.md#adminordercontrollertransition) | **POST** /v1/admin/orders/{id}/status | 订单状态流转（白名单校验；非法跳转 409） |
 | *AdminApi* | [**adminPaymentControllerReconcile**](docs/AdminApi.md#adminpaymentcontrollerreconcile) | **POST** /v1/admin/payments/reconcile | 支付日对账（不传日期默认今天，Asia/Shanghai） |
 | *AdminApi* | [**adminReviewControllerList**](docs/AdminApi.md#adminreviewcontrollerlist) | **GET** /v1/admin/reviews | 评价列表（按商品/用户/隐藏状态筛选） |

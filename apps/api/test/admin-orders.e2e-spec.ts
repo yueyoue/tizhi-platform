@@ -56,7 +56,7 @@ describe('后台订单管理（T3.12 验收）', () => {
 
     const suffix = `${Date.now()}`;
     const receiver = {
-      receiverName: '张三',
+      receiverName: 'T312张三',
       receiverPhone: '13900000001',
       receiverAddress: '浙江省杭州市西湖区文三路 1 号',
     };
@@ -169,27 +169,28 @@ describe('后台订单管理（T3.12 验收）', () => {
   });
 
   it('后台订单列表：ops/cs 可读，状态与关键字过滤、分页正确', async () => {
+    // e2e 与主库共用 Postgres，按本套件唯一订单号前缀过滤，避免被并行套件订单影响
     const all = await request(app.getHttpServer())
-      .get('/v1/admin/orders')
+      .get(`/v1/admin/orders?keyword=${PREFIX}`)
       .set(as(ops.accessToken))
       .expect(200);
     expect(all.body.total).toBe(3);
 
     const filtered = await request(app.getHttpServer())
-      .get('/v1/admin/orders?status=paid')
+      .get(`/v1/admin/orders?keyword=${PREFIX}&status=paid`)
       .set(as(cs.accessToken))
       .expect(200);
     expect(filtered.body.total).toBe(1);
     expect(filtered.body.items[0].id).toBe(orderPaidId);
 
     const keyword = await request(app.getHttpServer())
-      .get(`/v1/admin/orders?keyword=${encodeURIComponent('张三')}`)
+      .get(`/v1/admin/orders?keyword=${encodeURIComponent('T312张三')}`)
       .set(as(ops.accessToken))
       .expect(200);
     expect(keyword.body.total).toBe(3);
 
     const page = await request(app.getHttpServer())
-      .get('/v1/admin/orders?limit=1&offset=1')
+      .get(`/v1/admin/orders?keyword=${PREFIX}&limit=1&offset=1`)
       .set(as(ops.accessToken))
       .expect(200);
     expect(page.body.items).toHaveLength(1);
@@ -203,7 +204,7 @@ describe('后台订单管理（T3.12 验收）', () => {
       .expect(200);
     expect(detail.body.orderNo).toContain(PREFIX);
     expect(detail.body.totalAmountCents).toBe(3900);
-    expect(detail.body.receiverName).toBe('张三');
+    expect(detail.body.receiverName).toBe('T312张三');
     expect(detail.body.items).toHaveLength(1);
     expect(detail.body.items[0].productTitle).toBe('赤小豆薏米茶');
   });
@@ -285,7 +286,12 @@ describe('后台订单管理（T3.12 验收）', () => {
     expect(order.refundedAmountCents).toBe(3900);
 
     const audit = await prisma.auditLog.findFirst({
-      where: { resource: 'after_sale', action: 'after_sale.refund', result: 'success' },
+      where: {
+        resource: 'after_sale',
+        action: 'after_sale.refund',
+        result: 'success',
+        resourceId: afterSaleId,
+      },
     });
     expect(audit?.actorId).toBe(ops.userId);
   });

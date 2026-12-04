@@ -4,6 +4,7 @@ All URIs are relative to *http://localhost*
 
 | Method | HTTP request | Description |
 | ------------- | ------------- | ------------- |
+| [**adminAfterSaleControllerList**](AdminApi.md#adminAfterSaleControllerList) | **GET** /v1/admin/after-sales | 后台售后列表（状态/类型筛选 + 分页） |
 | [**adminAfterSaleControllerReview**](AdminApi.md#adminAfterSaleControllerReview) | **POST** /v1/admin/after-sales/{id}/review | 审核售后（approve 触发退款；reject 需填原因并回退订单状态） |
 | [**adminControllerAdminReport**](AdminApi.md#adminControllerAdminReport) | **GET** /v1/admin/reports/{id} | 后台快照明细（含 HTML 与作答明细；写读审计） |
 | [**adminControllerAdminReports**](AdminApi.md#adminControllerAdminReports) | **GET** /v1/admin/reports | 后台快照检索（手机号脱敏、列表不含 HTML；写读审计） |
@@ -34,6 +35,8 @@ All URIs are relative to *http://localhost*
 | [**adminControllerUpdateAdviceEntry**](AdminApi.md#adminControllerUpdateAdviceEntry) | **PUT** /v1/admin/advice/entries/{id} | 修改建议条目（仅 draft 版本；写审计含前后值） |
 | [**adminControllerUpdateScaleLabel**](AdminApi.md#adminControllerUpdateScaleLabel) | **PUT** /v1/admin/scale/questions/{seq}/label | 更新单题标签映射（部位/短语限定枚举，写审计含前后值） |
 | [**adminControllerUsers**](AdminApi.md#adminControllerUsers) | **GET** /v1/admin/users | 用户列表（手机号服务端脱敏，不含健康内容） |
+| [**adminOrderControllerDetail**](AdminApi.md#adminOrderControllerDetail) | **GET** /v1/admin/orders/{id} | 后台订单详情（条目快照/金额/收货快照） |
+| [**adminOrderControllerList**](AdminApi.md#adminOrderControllerList) | **GET** /v1/admin/orders | 后台订单列表（状态/订单号/收货人检索 + 分页） |
 | [**adminOrderControllerTransition**](AdminApi.md#adminOrderControllerTransition) | **POST** /v1/admin/orders/{id}/status | 订单状态流转（白名单校验；非法跳转 409） |
 | [**adminPaymentControllerReconcile**](AdminApi.md#adminPaymentControllerReconcile) | **POST** /v1/admin/payments/reconcile | 支付日对账（不传日期默认今天，Asia/Shanghai） |
 | [**adminReviewControllerList**](AdminApi.md#adminReviewControllerList) | **GET** /v1/admin/reviews | 评价列表（按商品/用户/隐藏状态筛选） |
@@ -64,6 +67,58 @@ All URIs are relative to *http://localhost*
 | [**productControllerUpdate**](AdminApi.md#productControllerUpdate) | **PUT** /v1/admin/products/{id} | 更新商品（上架需至少一个启用 SKU；文案过合规引擎） |
 | [**productControllerUpdateSku**](AdminApi.md#productControllerUpdateSku) | **PUT** /v1/admin/products/{id}/skus/{skuId} | 更新 SKU（价格为整数分，服务端唯一写入口，S1） |
 
+
+<a id="adminAfterSaleControllerList"></a>
+# **adminAfterSaleControllerList**
+> AfterSaleListDto adminAfterSaleControllerList(status, type, orderId, limit, offset)
+
+后台售后列表（状态/类型筛选 + 分页）
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = AdminApi()
+val status : kotlin.String = status_example // kotlin.String | 
+val type : kotlin.String = type_example // kotlin.String | 
+val orderId : kotlin.String = orderId_example // kotlin.String | 
+val limit : kotlin.String = limit_example // kotlin.String | 
+val offset : kotlin.String = offset_example // kotlin.String | 
+try {
+    val result : AfterSaleListDto = apiInstance.adminAfterSaleControllerList(status, type, orderId, limit, offset)
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling AdminApi#adminAfterSaleControllerList")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling AdminApi#adminAfterSaleControllerList")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+| **status** | **kotlin.String**|  | |
+| **type** | **kotlin.String**|  | |
+| **orderId** | **kotlin.String**|  | |
+| **limit** | **kotlin.String**|  | |
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **offset** | **kotlin.String**|  | |
+
+### Return type
+
+[**AfterSaleListDto**](AfterSaleListDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
 
 <a id="adminAfterSaleControllerReview"></a>
 # **adminAfterSaleControllerReview**
@@ -1333,6 +1388,100 @@ This endpoint does not need any parameter.
 ### Return type
 
 [**AdminUserListDto**](AdminUserListDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a id="adminOrderControllerDetail"></a>
+# **adminOrderControllerDetail**
+> OrderDto adminOrderControllerDetail(id)
+
+后台订单详情（条目快照/金额/收货快照）
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = AdminApi()
+val id : kotlin.String = id_example // kotlin.String | 
+try {
+    val result : OrderDto = apiInstance.adminOrderControllerDetail(id)
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling AdminApi#adminOrderControllerDetail")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling AdminApi#adminOrderControllerDetail")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **id** | **kotlin.String**|  | |
+
+### Return type
+
+[**OrderDto**](OrderDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a id="adminOrderControllerList"></a>
+# **adminOrderControllerList**
+> OrderListDto adminOrderControllerList(status, keyword, limit, offset)
+
+后台订单列表（状态/订单号/收货人检索 + 分页）
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = AdminApi()
+val status : kotlin.String = status_example // kotlin.String | 
+val keyword : kotlin.String = keyword_example // kotlin.String | 
+val limit : kotlin.String = limit_example // kotlin.String | 
+val offset : kotlin.String = offset_example // kotlin.String | 
+try {
+    val result : OrderListDto = apiInstance.adminOrderControllerList(status, keyword, limit, offset)
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling AdminApi#adminOrderControllerList")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling AdminApi#adminOrderControllerList")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+| **status** | **kotlin.String**|  | |
+| **keyword** | **kotlin.String**|  | |
+| **limit** | **kotlin.String**|  | |
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **offset** | **kotlin.String**|  | |
+
+### Return type
+
+[**OrderListDto**](OrderListDto.md)
 
 ### Authorization
 

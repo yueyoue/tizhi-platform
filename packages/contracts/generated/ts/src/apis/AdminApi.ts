@@ -25,6 +25,7 @@ import type {
   AdviceVersionDto,
   AdviceVersionListDto,
   AfterSaleDto,
+  AfterSaleListDto,
   AiCachePurgeDto,
   AiHealthDto,
   AiInvocationListDto,
@@ -38,6 +39,7 @@ import type {
   LabelPhraseListDto,
   LabelUpdateResponseDto,
   OrderDto,
+  OrderListDto,
   PaymentReconcileResultDto,
   ProductCategoryDto,
   ProductCategoryListDto,
@@ -57,6 +59,14 @@ import type {
   ShipmentDto,
   ShipmentListDto,
 } from '../models/index';
+
+export interface AdminAfterSaleControllerListRequest {
+    status: string;
+    type: string;
+    orderId: string;
+    limit: string;
+    offset: string;
+}
 
 export interface AdminAfterSaleControllerReviewRequest {
     id: string;
@@ -115,6 +125,17 @@ export interface AdminControllerUpdateAdviceEntryRequest {
 
 export interface AdminControllerUpdateScaleLabelRequest {
     seq: string;
+}
+
+export interface AdminOrderControllerDetailRequest {
+    id: string;
+}
+
+export interface AdminOrderControllerListRequest {
+    status: string;
+    keyword: string;
+    limit: string;
+    offset: string;
 }
 
 export interface AdminOrderControllerTransitionRequest {
@@ -204,6 +225,87 @@ export interface ProductControllerUpdateSkuRequest {
  * 
  */
 export class AdminApi extends runtime.BaseAPI {
+
+    /**
+     * 后台售后列表（状态/类型筛选 + 分页）
+     */
+    async adminAfterSaleControllerListRaw(requestParameters: AdminAfterSaleControllerListRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<AfterSaleListDto>> {
+        if (requestParameters['status'] == null) {
+            throw new runtime.RequiredError(
+                'status',
+                'Required parameter "status" was null or undefined when calling adminAfterSaleControllerList().'
+            );
+        }
+
+        if (requestParameters['type'] == null) {
+            throw new runtime.RequiredError(
+                'type',
+                'Required parameter "type" was null or undefined when calling adminAfterSaleControllerList().'
+            );
+        }
+
+        if (requestParameters['orderId'] == null) {
+            throw new runtime.RequiredError(
+                'orderId',
+                'Required parameter "orderId" was null or undefined when calling adminAfterSaleControllerList().'
+            );
+        }
+
+        if (requestParameters['limit'] == null) {
+            throw new runtime.RequiredError(
+                'limit',
+                'Required parameter "limit" was null or undefined when calling adminAfterSaleControllerList().'
+            );
+        }
+
+        if (requestParameters['offset'] == null) {
+            throw new runtime.RequiredError(
+                'offset',
+                'Required parameter "offset" was null or undefined when calling adminAfterSaleControllerList().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        if (requestParameters['status'] != null) {
+            queryParameters['status'] = requestParameters['status'];
+        }
+
+        if (requestParameters['type'] != null) {
+            queryParameters['type'] = requestParameters['type'];
+        }
+
+        if (requestParameters['orderId'] != null) {
+            queryParameters['orderId'] = requestParameters['orderId'];
+        }
+
+        if (requestParameters['limit'] != null) {
+            queryParameters['limit'] = requestParameters['limit'];
+        }
+
+        if (requestParameters['offset'] != null) {
+            queryParameters['offset'] = requestParameters['offset'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/admin/after-sales`,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 后台售后列表（状态/类型筛选 + 分页）
+     */
+    async adminAfterSaleControllerList(requestParameters: AdminAfterSaleControllerListRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AfterSaleListDto> {
+        const response = await this.adminAfterSaleControllerListRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
 
     /**
      * 审核售后（approve 触发退款；reject 需填原因并回退订单状态）
@@ -1121,6 +1223,109 @@ export class AdminApi extends runtime.BaseAPI {
      */
     async adminControllerUsers(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AdminUserListDto> {
         const response = await this.adminControllerUsersRaw(initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * 后台订单详情（条目快照/金额/收货快照）
+     */
+    async adminOrderControllerDetailRaw(requestParameters: AdminOrderControllerDetailRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<OrderDto>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling adminOrderControllerDetail().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/admin/orders/{id}`.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id']))),
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 后台订单详情（条目快照/金额/收货快照）
+     */
+    async adminOrderControllerDetail(requestParameters: AdminOrderControllerDetailRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<OrderDto> {
+        const response = await this.adminOrderControllerDetailRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * 后台订单列表（状态/订单号/收货人检索 + 分页）
+     */
+    async adminOrderControllerListRaw(requestParameters: AdminOrderControllerListRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<OrderListDto>> {
+        if (requestParameters['status'] == null) {
+            throw new runtime.RequiredError(
+                'status',
+                'Required parameter "status" was null or undefined when calling adminOrderControllerList().'
+            );
+        }
+
+        if (requestParameters['keyword'] == null) {
+            throw new runtime.RequiredError(
+                'keyword',
+                'Required parameter "keyword" was null or undefined when calling adminOrderControllerList().'
+            );
+        }
+
+        if (requestParameters['limit'] == null) {
+            throw new runtime.RequiredError(
+                'limit',
+                'Required parameter "limit" was null or undefined when calling adminOrderControllerList().'
+            );
+        }
+
+        if (requestParameters['offset'] == null) {
+            throw new runtime.RequiredError(
+                'offset',
+                'Required parameter "offset" was null or undefined when calling adminOrderControllerList().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        if (requestParameters['status'] != null) {
+            queryParameters['status'] = requestParameters['status'];
+        }
+
+        if (requestParameters['keyword'] != null) {
+            queryParameters['keyword'] = requestParameters['keyword'];
+        }
+
+        if (requestParameters['limit'] != null) {
+            queryParameters['limit'] = requestParameters['limit'];
+        }
+
+        if (requestParameters['offset'] != null) {
+            queryParameters['offset'] = requestParameters['offset'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/admin/orders`,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 后台订单列表（状态/订单号/收货人检索 + 分页）
+     */
+    async adminOrderControllerList(requestParameters: AdminOrderControllerListRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<OrderListDto> {
+        const response = await this.adminOrderControllerListRaw(requestParameters, initOverrides);
         return await response.value();
     }
 
