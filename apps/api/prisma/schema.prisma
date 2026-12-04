@@ -1161,3 +1161,106 @@ model Settlement {
   @@index([supplierId, createdAt])
   @@map("settlements")
 }
+
+/// 内容栏目（T4.1，需求 §4.4）：一期图文，不做短视频
+enum ContentCategory {
+  constitution
+  ingredient
+  season
+  lifestyle
+}
+
+/// 内容状态（T4.1）：撰写 → 预检 → 复核 → 发布 → 留痕；未复核不得发布
+enum ContentStatus {
+  draft
+  review
+  published
+  rejected
+}
+
+/// 内容（T4.1/T4.2）：作者与审核人、版本随每次发布递增
+model Content {
+  id           String          @id @default(cuid())
+  contentNo    String          @unique @map("content_no")
+  category     ContentCategory
+  title        String
+  summary      String
+  body         String
+  coverKey     String?         @map("cover_key")
+  authorId     String          @map("author_id")
+  reviewerId   String?         @map("reviewer_id")
+  reviewedAt   DateTime?       @map("reviewed_at")
+  publishedAt  DateTime?       @map("published_at")
+  version      Int             @default(1)
+  status       ContentStatus   @default(draft)
+  rejectReason String?         @map("reject_reason")
+  createdAt    DateTime        @default(now()) @map("created_at")
+  updatedAt    DateTime        @updatedAt @map("updated_at")
+  versions     ContentVersion[]
+  productLinks ContentProductLink[]
+
+  @@index([status, category, publishedAt])
+  @@map("contents")
+}
+
+/// 内容版本留痕（T4.1）：每次提交复核与发布各留一版，可追溯作者/审核人
+model ContentVersion {
+  id         String          @id @default(cuid())
+  contentId  String          @map("content_id")
+  version    Int
+  category   ContentCategory
+  title      String
+  summary    String
+  body       String
+  authorId   String          @map("author_id")
+  reviewerId String?         @map("reviewer_id")
+  note       String?
+  createdAt  DateTime        @default(now()) @map("created_at")
+  content    Content         @relation(fields: [contentId], references: [id], onDelete: Cascade)
+
+  @@unique([contentId, version])
+  @@map("content_versions")
+}
+
+/// 内容关联商品（T4.3 模式 3）：仅食材科普类内容可挂，卡片只给商品名/规格/价格
+model ContentProductLink {
+  id        String  @id @default(cuid())
+  contentId String  @map("content_id")
+  productId String  @map("product_id")
+  createdAt DateTime @default(now()) @map("created_at")
+  content   Content @relation(fields: [contentId], references: [id], onDelete: Cascade)
+
+  @@unique([contentId, productId])
+  @@map("content_product_links")
+}
+
+/// 埋点事件类型（T4.3）：浏览 / 点击 / 下单，供通用推荐使用，不含健康数据
+enum TrackingEventType {
+  view
+  click
+  order
+}
+
+/// 埋点事件（T4.3）：推荐只按浏览与购买行为，不用体质标签做功效关联
+model TrackingEvent {
+  id         String            @id @default(cuid())
+  userId     String?           @map("user_id")
+  clientType String            @map("client_type")
+  eventType  TrackingEventType @map("event_type")
+  targetType String            @map("target_type")
+  targetId   String            @map("target_id")
+  createdAt  DateTime          @default(now()) @map("created_at")
+
+  @@index([userId, createdAt])
+  @@index([targetType, targetId, createdAt])
+  @@map("tracking_events")
+}
+
+/// 四模式开关（T4.4，需求 §4.5）：四种推荐模式各自独立，可全部关闭
+model FeatureSwitch {
+  key       String   @id
+  enabled   Boolean  @default(false)
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("feature_switches")
+}
