@@ -33,7 +33,6 @@ describe('供货商域（T3.13 验收）', () => {
 
   let productId = '';
   let supplierAId = '';
-  let supplierBId = '';
   let supplyProductId = '';
   let supplyOrderId = '';
   let consumerOrderId = '';
@@ -76,7 +75,6 @@ describe('供货商域（T3.13 验收）', () => {
       },
     });
     supplierAId = a.id;
-    supplierBId = b.id;
     supplierIds.push(a.id, b.id);
 
     const product = await prisma.product.create({

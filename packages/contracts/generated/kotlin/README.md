@@ -89,6 +89,13 @@ All URIs are relative to *http://localhost*
 | *AdminApi* | [**adminReviewControllerSetHidden**](docs/AdminApi.md#adminreviewcontrollersethidden) | **POST** /v1/admin/reviews/{id}/hidden | 隐藏/恢复评价（前台列表只展示未隐藏） |
 | *AdminApi* | [**adminShipmentControllerList**](docs/AdminApi.md#adminshipmentcontrollerlist) | **GET** /v1/admin/orders/{id}/shipments | 按订单查发货单（单商户整单发货，通常 1 条） |
 | *AdminApi* | [**adminShipmentControllerShip**](docs/AdminApi.md#adminshipmentcontrollership) | **POST** /v1/admin/orders/{id}/ship | 发货（仅已支付订单；创建发货单并推进订单已发货） |
+| *AdminApi* | [**adminSupplyControllerCompleteOrder**](docs/AdminApi.md#adminsupplycontrollercompleteorder) | **POST** /v1/admin/supply/orders/{id}/complete | 确认供货单完成（仅已发货，进入结算周期） |
+| *AdminApi* | [**adminSupplyControllerCreateOrder**](docs/AdminApi.md#adminsupplycontrollercreateorder) | **POST** /v1/admin/supply/orders | 创建采购供货单（供货价快照，扣可供库存） |
+| *AdminApi* | [**adminSupplyControllerCreateSettlement**](docs/AdminApi.md#adminsupplycontrollercreatesettlement) | **POST** /v1/admin/supply/settlements | 生成结算单（金额按周期内完成供货单服务端汇总） |
+| *AdminApi* | [**adminSupplyControllerOrders**](docs/AdminApi.md#adminsupplycontrollerorders) | **GET** /v1/admin/supply/orders | 供货单列表 |
+| *AdminApi* | [**adminSupplyControllerProducts**](docs/AdminApi.md#adminsupplycontrollerproducts) | **GET** /v1/admin/supply/products | 供货商品列表（平台审核视角） |
+| *AdminApi* | [**adminSupplyControllerReview**](docs/AdminApi.md#adminsupplycontrollerreview) | **POST** /v1/admin/supply/products/{id}/review | 审核供货商品（approve / reject 需原因） |
+| *AdminApi* | [**adminSupplyControllerSettlements**](docs/AdminApi.md#adminsupplycontrollersettlements) | **GET** /v1/admin/supply/settlements | 结算单列表 |
 | *AdminApi* | [**catalogControllerCreateCategory**](docs/AdminApi.md#catalogcontrollercreatecategory) | **POST** /v1/admin/product-categories | 新建分类（名称写入过合规引擎，S5） |
 | *AdminApi* | [**catalogControllerCreateTag**](docs/AdminApi.md#catalogcontrollercreatetag) | **POST** /v1/admin/product-tags | 新建标签（7 类客观属性；名称命中功效词即拒，S5） |
 | *AdminApi* | [**catalogControllerListCategories**](docs/AdminApi.md#catalogcontrollerlistcategories) | **GET** /v1/admin/product-categories | 分类列表（扁平返回，含 parentId，由前端组树） |
@@ -165,6 +172,14 @@ All URIs are relative to *http://localhost*
 | *StorefrontApi* | [**storefrontControllerDetail**](docs/StorefrontApi.md#storefrontcontrollerdetail) | **GET** /v1/products/{id} | 商品详情（仅在售；草稿/下架/无可售 SKU 一律 404） |
 | *StorefrontApi* | [**storefrontControllerListProducts**](docs/StorefrontApi.md#storefrontcontrollerlistproducts) | **GET** /v1/products | 商品列表（仅在售；可按分类/标签/关键字筛选，分页） |
 | *StorefrontApi* | [**storefrontControllerTags**](docs/StorefrontApi.md#storefrontcontrollertags) | **GET** /v1/tags | 启用中的客观属性标签（可按 type 过滤） |
+| *SupplierApi* | [**supplierControllerCreateProduct**](docs/SupplierApi.md#suppliercontrollercreateproduct) | **POST** /v1/supplier/products | 提交供货商品（供货价/可供库存/资质） |
+| *SupplierApi* | [**supplierControllerOrder**](docs/SupplierApi.md#suppliercontrollerorder) | **GET** /v1/supplier/orders/{id} | 供货单详情（仅自己的） |
+| *SupplierApi* | [**supplierControllerOrders**](docs/SupplierApi.md#suppliercontrollerorders) | **GET** /v1/supplier/orders | 我的供货单（不含消费者信息） |
+| *SupplierApi* | [**supplierControllerProduct**](docs/SupplierApi.md#suppliercontrollerproduct) | **GET** /v1/supplier/products/{id} | 供货商品详情（仅自己的） |
+| *SupplierApi* | [**supplierControllerProducts**](docs/SupplierApi.md#suppliercontrollerproducts) | **GET** /v1/supplier/products | 我的供货商品 |
+| *SupplierApi* | [**supplierControllerProfile**](docs/SupplierApi.md#suppliercontrollerprofile) | **GET** /v1/supplier/profile | 我的供货商档案 |
+| *SupplierApi* | [**supplierControllerSettlements**](docs/SupplierApi.md#suppliercontrollersettlements) | **GET** /v1/supplier/settlements | 我的结算单（金额服务端汇总） |
+| *SupplierApi* | [**supplierControllerShip**](docs/SupplierApi.md#suppliercontrollership) | **POST** /v1/supplier/orders/{id}/ship | 供货单发货（填承运商与物流单号） |
 | *SystemApi* | [**healthControllerCheck**](docs/SystemApi.md#healthcontrollercheck) | **GET** /v1/health | 健康检查 |
 
 
@@ -271,6 +286,8 @@ All URIs are relative to *http://localhost*
  - [org.openapitools.client.models.ScaleVersionDto](docs/ScaleVersionDto.md)
  - [org.openapitools.client.models.ScaleVersionListDto](docs/ScaleVersionListDto.md)
  - [org.openapitools.client.models.SendSmsResponseDto](docs/SendSmsResponseDto.md)
+ - [org.openapitools.client.models.SettlementDto](docs/SettlementDto.md)
+ - [org.openapitools.client.models.SettlementListDto](docs/SettlementListDto.md)
  - [org.openapitools.client.models.ShipmentDto](docs/ShipmentDto.md)
  - [org.openapitools.client.models.ShipmentListDto](docs/ShipmentListDto.md)
  - [org.openapitools.client.models.SkuDto](docs/SkuDto.md)
@@ -284,6 +301,11 @@ All URIs are relative to *http://localhost*
  - [org.openapitools.client.models.StorefrontSkuDto](docs/StorefrontSkuDto.md)
  - [org.openapitools.client.models.StorefrontTagDto](docs/StorefrontTagDto.md)
  - [org.openapitools.client.models.StorefrontTagListDto](docs/StorefrontTagListDto.md)
+ - [org.openapitools.client.models.SupplierDto](docs/SupplierDto.md)
+ - [org.openapitools.client.models.SupplyOrderDto](docs/SupplyOrderDto.md)
+ - [org.openapitools.client.models.SupplyOrderListDto](docs/SupplyOrderListDto.md)
+ - [org.openapitools.client.models.SupplyProductDto](docs/SupplyProductDto.md)
+ - [org.openapitools.client.models.SupplyProductListDto](docs/SupplyProductListDto.md)
  - [org.openapitools.client.models.TokenPairDto](docs/TokenPairDto.md)
 
 

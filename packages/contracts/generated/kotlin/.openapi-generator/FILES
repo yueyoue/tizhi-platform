@@ -115,6 +115,8 @@ docs/ScaleVersionDetailDto.md
 docs/ScaleVersionDto.md
 docs/ScaleVersionListDto.md
 docs/SendSmsResponseDto.md
+docs/SettlementDto.md
+docs/SettlementListDto.md
 docs/ShipmentDto.md
 docs/ShipmentListDto.md
 docs/SkuDto.md
@@ -129,6 +131,12 @@ docs/StorefrontProductListItemDto.md
 docs/StorefrontSkuDto.md
 docs/StorefrontTagDto.md
 docs/StorefrontTagListDto.md
+docs/SupplierApi.md
+docs/SupplierDto.md
+docs/SupplyOrderDto.md
+docs/SupplyOrderListDto.md
+docs/SupplyProductDto.md
+docs/SupplyProductListDto.md
 docs/SystemApi.md
 docs/TokenPairDto.md
 gradle/wrapper/gradle-wrapper.jar
@@ -152,6 +160,7 @@ src/main/kotlin/org/openapitools/client/apis/ReportApi.kt
 src/main/kotlin/org/openapitools/client/apis/ReviewsApi.kt
 src/main/kotlin/org/openapitools/client/apis/ScaleApi.kt
 src/main/kotlin/org/openapitools/client/apis/StorefrontApi.kt
+src/main/kotlin/org/openapitools/client/apis/SupplierApi.kt
 src/main/kotlin/org/openapitools/client/apis/SystemApi.kt
 src/main/kotlin/org/openapitools/client/infrastructure/ApiAbstractions.kt
 src/main/kotlin/org/openapitools/client/infrastructure/ApiClient.kt
@@ -270,6 +279,8 @@ src/main/kotlin/org/openapitools/client/models/ScaleVersionDetailDto.kt
 src/main/kotlin/org/openapitools/client/models/ScaleVersionDto.kt
 src/main/kotlin/org/openapitools/client/models/ScaleVersionListDto.kt
 src/main/kotlin/org/openapitools/client/models/SendSmsResponseDto.kt
+src/main/kotlin/org/openapitools/client/models/SettlementDto.kt
+src/main/kotlin/org/openapitools/client/models/SettlementListDto.kt
 src/main/kotlin/org/openapitools/client/models/ShipmentDto.kt
 src/main/kotlin/org/openapitools/client/models/ShipmentListDto.kt
 src/main/kotlin/org/openapitools/client/models/SkuDto.kt
@@ -283,4 +294,9 @@ src/main/kotlin/org/openapitools/client/models/StorefrontProductListItemDto.kt
 src/main/kotlin/org/openapitools/client/models/StorefrontSkuDto.kt
 src/main/kotlin/org/openapitools/client/models/StorefrontTagDto.kt
 src/main/kotlin/org/openapitools/client/models/StorefrontTagListDto.kt
+src/main/kotlin/org/openapitools/client/models/SupplierDto.kt
+src/main/kotlin/org/openapitools/client/models/SupplyOrderDto.kt
+src/main/kotlin/org/openapitools/client/models/SupplyOrderListDto.kt
+src/main/kotlin/org/openapitools/client/models/SupplyProductDto.kt
+src/main/kotlin/org/openapitools/client/models/SupplyProductListDto.kt
 src/main/kotlin/org/openapitools/client/models/TokenPairDto.kt

@@ -1,4 +1,15 @@
-import { Body, Controller, Get, Param, Post, Query, Req, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Post,
+  Query,
+  Req,
+  UseGuards,
+} from '@nestjs/common';
 import { ApiBearerAuth, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 import { AdminRequest, RbacGuard } from '../admin/rbac.guard';
@@ -75,6 +86,7 @@ export class SupplierController {
   }
 
   @Post('products')
+  @HttpCode(HttpStatus.OK)
   @RequirePermission('supply', 'write')
   @ApiBearerAuth()
   @ApiOperation({ summary: '提交供货商品（供货价/可供库存/资质）' })
@@ -145,6 +157,7 @@ export class SupplierController {
   }
 
   @Post('orders/:id/ship')
+  @HttpCode(HttpStatus.OK)
   @RequirePermission('supply', 'write')
   @ApiBearerAuth()
   @ApiOperation({ summary: '供货单发货（填承运商与物流单号）' })

@@ -44,6 +44,13 @@ All URIs are relative to *http://localhost*
 | [**adminReviewControllerSetHidden**](AdminApi.md#adminReviewControllerSetHidden) | **POST** /v1/admin/reviews/{id}/hidden | 隐藏/恢复评价（前台列表只展示未隐藏） |
 | [**adminShipmentControllerList**](AdminApi.md#adminShipmentControllerList) | **GET** /v1/admin/orders/{id}/shipments | 按订单查发货单（单商户整单发货，通常 1 条） |
 | [**adminShipmentControllerShip**](AdminApi.md#adminShipmentControllerShip) | **POST** /v1/admin/orders/{id}/ship | 发货（仅已支付订单；创建发货单并推进订单已发货） |
+| [**adminSupplyControllerCompleteOrder**](AdminApi.md#adminSupplyControllerCompleteOrder) | **POST** /v1/admin/supply/orders/{id}/complete | 确认供货单完成（仅已发货，进入结算周期） |
+| [**adminSupplyControllerCreateOrder**](AdminApi.md#adminSupplyControllerCreateOrder) | **POST** /v1/admin/supply/orders | 创建采购供货单（供货价快照，扣可供库存） |
+| [**adminSupplyControllerCreateSettlement**](AdminApi.md#adminSupplyControllerCreateSettlement) | **POST** /v1/admin/supply/settlements | 生成结算单（金额按周期内完成供货单服务端汇总） |
+| [**adminSupplyControllerOrders**](AdminApi.md#adminSupplyControllerOrders) | **GET** /v1/admin/supply/orders | 供货单列表 |
+| [**adminSupplyControllerProducts**](AdminApi.md#adminSupplyControllerProducts) | **GET** /v1/admin/supply/products | 供货商品列表（平台审核视角） |
+| [**adminSupplyControllerReview**](AdminApi.md#adminSupplyControllerReview) | **POST** /v1/admin/supply/products/{id}/review | 审核供货商品（approve / reject 需原因） |
+| [**adminSupplyControllerSettlements**](AdminApi.md#adminSupplyControllerSettlements) | **GET** /v1/admin/supply/settlements | 结算单列表 |
 | [**catalogControllerCreateCategory**](AdminApi.md#catalogControllerCreateCategory) | **POST** /v1/admin/product-categories | 新建分类（名称写入过合规引擎，S5） |
 | [**catalogControllerCreateTag**](AdminApi.md#catalogControllerCreateTag) | **POST** /v1/admin/product-tags | 新建标签（7 类客观属性；名称命中功效词即拒，S5） |
 | [**catalogControllerListCategories**](AdminApi.md#catalogControllerListCategories) | **GET** /v1/admin/product-categories | 分类列表（扁平返回，含 parentId，由前端组树） |
@@ -1795,6 +1802,312 @@ try {
 ### Return type
 
 [**ShipmentDto**](ShipmentDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a id="adminSupplyControllerCompleteOrder"></a>
+# **adminSupplyControllerCompleteOrder**
+> SupplyOrderDto adminSupplyControllerCompleteOrder(id)
+
+确认供货单完成（仅已发货，进入结算周期）
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = AdminApi()
+val id : kotlin.String = id_example // kotlin.String | 
+try {
+    val result : SupplyOrderDto = apiInstance.adminSupplyControllerCompleteOrder(id)
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling AdminApi#adminSupplyControllerCompleteOrder")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling AdminApi#adminSupplyControllerCompleteOrder")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **id** | **kotlin.String**|  | |
+
+### Return type
+
+[**SupplyOrderDto**](SupplyOrderDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a id="adminSupplyControllerCreateOrder"></a>
+# **adminSupplyControllerCreateOrder**
+> SupplyOrderDto adminSupplyControllerCreateOrder()
+
+创建采购供货单（供货价快照，扣可供库存）
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = AdminApi()
+try {
+    val result : SupplyOrderDto = apiInstance.adminSupplyControllerCreateOrder()
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling AdminApi#adminSupplyControllerCreateOrder")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling AdminApi#adminSupplyControllerCreateOrder")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+This endpoint does not need any parameter.
+
+### Return type
+
+[**SupplyOrderDto**](SupplyOrderDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a id="adminSupplyControllerCreateSettlement"></a>
+# **adminSupplyControllerCreateSettlement**
+> SettlementDto adminSupplyControllerCreateSettlement()
+
+生成结算单（金额按周期内完成供货单服务端汇总）
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = AdminApi()
+try {
+    val result : SettlementDto = apiInstance.adminSupplyControllerCreateSettlement()
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling AdminApi#adminSupplyControllerCreateSettlement")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling AdminApi#adminSupplyControllerCreateSettlement")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+This endpoint does not need any parameter.
+
+### Return type
+
+[**SettlementDto**](SettlementDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a id="adminSupplyControllerOrders"></a>
+# **adminSupplyControllerOrders**
+> SupplyOrderListDto adminSupplyControllerOrders(status, limit)
+
+供货单列表
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = AdminApi()
+val status : kotlin.String = status_example // kotlin.String | 
+val limit : kotlin.String = limit_example // kotlin.String | 
+try {
+    val result : SupplyOrderListDto = apiInstance.adminSupplyControllerOrders(status, limit)
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling AdminApi#adminSupplyControllerOrders")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling AdminApi#adminSupplyControllerOrders")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+| **status** | **kotlin.String**|  | |
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **limit** | **kotlin.String**|  | |
+
+### Return type
+
+[**SupplyOrderListDto**](SupplyOrderListDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a id="adminSupplyControllerProducts"></a>
+# **adminSupplyControllerProducts**
+> SupplyProductListDto adminSupplyControllerProducts(status, limit)
+
+供货商品列表（平台审核视角）
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = AdminApi()
+val status : kotlin.String = status_example // kotlin.String | 
+val limit : kotlin.String = limit_example // kotlin.String | 
+try {
+    val result : SupplyProductListDto = apiInstance.adminSupplyControllerProducts(status, limit)
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling AdminApi#adminSupplyControllerProducts")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling AdminApi#adminSupplyControllerProducts")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+| **status** | **kotlin.String**|  | |
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **limit** | **kotlin.String**|  | |
+
+### Return type
+
+[**SupplyProductListDto**](SupplyProductListDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a id="adminSupplyControllerReview"></a>
+# **adminSupplyControllerReview**
+> SupplyProductDto adminSupplyControllerReview(id)
+
+审核供货商品（approve / reject 需原因）
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = AdminApi()
+val id : kotlin.String = id_example // kotlin.String | 
+try {
+    val result : SupplyProductDto = apiInstance.adminSupplyControllerReview(id)
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling AdminApi#adminSupplyControllerReview")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling AdminApi#adminSupplyControllerReview")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **id** | **kotlin.String**|  | |
+
+### Return type
+
+[**SupplyProductDto**](SupplyProductDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a id="adminSupplyControllerSettlements"></a>
+# **adminSupplyControllerSettlements**
+> SettlementListDto adminSupplyControllerSettlements(supplierId)
+
+结算单列表
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = AdminApi()
+val supplierId : kotlin.String = supplierId_example // kotlin.String | 
+try {
+    val result : SettlementListDto = apiInstance.adminSupplyControllerSettlements(supplierId)
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling AdminApi#adminSupplyControllerSettlements")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling AdminApi#adminSupplyControllerSettlements")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **supplierId** | **kotlin.String**|  | |
+
+### Return type
+
+[**SettlementListDto**](SettlementListDto.md)
 
 ### Authorization
 

@@ -1,4 +1,15 @@
-import { Body, Controller, Get, Param, Post, Query, Req, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Post,
+  Query,
+  Req,
+  UseGuards,
+} from '@nestjs/common';
 import { ApiBearerAuth, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 import { AdminRequest, RbacGuard } from '../admin/rbac.guard';
@@ -47,6 +58,7 @@ export class AdminSupplyController {
   }
 
   @Post('products/:id/review')
+  @HttpCode(HttpStatus.OK)
   @RequirePermission('product', 'write')
   @ApiBearerAuth()
   @ApiOperation({ summary: '审核供货商品（approve / reject 需原因）' })
@@ -66,6 +78,7 @@ export class AdminSupplyController {
   }
 
   @Post('orders')
+  @HttpCode(HttpStatus.OK)
   @RequirePermission('order', 'write')
   @ApiBearerAuth()
   @ApiOperation({ summary: '创建采购供货单（供货价快照，扣可供库存）' })
@@ -94,6 +107,7 @@ export class AdminSupplyController {
   }
 
   @Post('orders/:id/complete')
+  @HttpCode(HttpStatus.OK)
   @RequirePermission('order', 'write')
   @ApiBearerAuth()
   @ApiOperation({ summary: '确认供货单完成（仅已发货，进入结算周期）' })
@@ -112,6 +126,7 @@ export class AdminSupplyController {
   }
 
   @Post('settlements')
+  @HttpCode(HttpStatus.OK)
   @RequirePermission('finance', 'write')
   @ApiBearerAuth()
   @ApiOperation({ summary: '生成结算单（金额按周期内完成供货单服务端汇总）' })

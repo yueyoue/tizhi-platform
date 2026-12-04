@@ -56,8 +56,14 @@ import type {
   RolesResponseDto,
   ScaleVersionDetailDto,
   ScaleVersionListDto,
+  SettlementDto,
+  SettlementListDto,
   ShipmentDto,
   ShipmentListDto,
+  SupplyOrderDto,
+  SupplyOrderListDto,
+  SupplyProductDto,
+  SupplyProductListDto,
 } from '../models/index';
 
 export interface AdminAfterSaleControllerListRequest {
@@ -164,6 +170,28 @@ export interface AdminShipmentControllerListRequest {
 
 export interface AdminShipmentControllerShipRequest {
     id: string;
+}
+
+export interface AdminSupplyControllerCompleteOrderRequest {
+    id: string;
+}
+
+export interface AdminSupplyControllerOrdersRequest {
+    status: string;
+    limit: string;
+}
+
+export interface AdminSupplyControllerProductsRequest {
+    status: string;
+    limit: string;
+}
+
+export interface AdminSupplyControllerReviewRequest {
+    id: string;
+}
+
+export interface AdminSupplyControllerSettlementsRequest {
+    supplierId: string;
 }
 
 export interface CatalogControllerRemoveCategoryRequest {
@@ -1598,6 +1626,257 @@ export class AdminApi extends runtime.BaseAPI {
      */
     async adminShipmentControllerShip(requestParameters: AdminShipmentControllerShipRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ShipmentDto> {
         const response = await this.adminShipmentControllerShipRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * 确认供货单完成（仅已发货，进入结算周期）
+     */
+    async adminSupplyControllerCompleteOrderRaw(requestParameters: AdminSupplyControllerCompleteOrderRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<SupplyOrderDto>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling adminSupplyControllerCompleteOrder().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/admin/supply/orders/{id}/complete`.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id']))),
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 确认供货单完成（仅已发货，进入结算周期）
+     */
+    async adminSupplyControllerCompleteOrder(requestParameters: AdminSupplyControllerCompleteOrderRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<SupplyOrderDto> {
+        const response = await this.adminSupplyControllerCompleteOrderRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * 创建采购供货单（供货价快照，扣可供库存）
+     */
+    async adminSupplyControllerCreateOrderRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<SupplyOrderDto>> {
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/admin/supply/orders`,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 创建采购供货单（供货价快照，扣可供库存）
+     */
+    async adminSupplyControllerCreateOrder(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<SupplyOrderDto> {
+        const response = await this.adminSupplyControllerCreateOrderRaw(initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * 生成结算单（金额按周期内完成供货单服务端汇总）
+     */
+    async adminSupplyControllerCreateSettlementRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<SettlementDto>> {
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/admin/supply/settlements`,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 生成结算单（金额按周期内完成供货单服务端汇总）
+     */
+    async adminSupplyControllerCreateSettlement(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<SettlementDto> {
+        const response = await this.adminSupplyControllerCreateSettlementRaw(initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * 供货单列表
+     */
+    async adminSupplyControllerOrdersRaw(requestParameters: AdminSupplyControllerOrdersRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<SupplyOrderListDto>> {
+        if (requestParameters['status'] == null) {
+            throw new runtime.RequiredError(
+                'status',
+                'Required parameter "status" was null or undefined when calling adminSupplyControllerOrders().'
+            );
+        }
+
+        if (requestParameters['limit'] == null) {
+            throw new runtime.RequiredError(
+                'limit',
+                'Required parameter "limit" was null or undefined when calling adminSupplyControllerOrders().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        if (requestParameters['status'] != null) {
+            queryParameters['status'] = requestParameters['status'];
+        }
+
+        if (requestParameters['limit'] != null) {
+            queryParameters['limit'] = requestParameters['limit'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/admin/supply/orders`,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 供货单列表
+     */
+    async adminSupplyControllerOrders(requestParameters: AdminSupplyControllerOrdersRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<SupplyOrderListDto> {
+        const response = await this.adminSupplyControllerOrdersRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * 供货商品列表（平台审核视角）
+     */
+    async adminSupplyControllerProductsRaw(requestParameters: AdminSupplyControllerProductsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<SupplyProductListDto>> {
+        if (requestParameters['status'] == null) {
+            throw new runtime.RequiredError(
+                'status',
+                'Required parameter "status" was null or undefined when calling adminSupplyControllerProducts().'
+            );
+        }
+
+        if (requestParameters['limit'] == null) {
+            throw new runtime.RequiredError(
+                'limit',
+                'Required parameter "limit" was null or undefined when calling adminSupplyControllerProducts().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        if (requestParameters['status'] != null) {
+            queryParameters['status'] = requestParameters['status'];
+        }
+
+        if (requestParameters['limit'] != null) {
+            queryParameters['limit'] = requestParameters['limit'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/admin/supply/products`,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 供货商品列表（平台审核视角）
+     */
+    async adminSupplyControllerProducts(requestParameters: AdminSupplyControllerProductsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<SupplyProductListDto> {
+        const response = await this.adminSupplyControllerProductsRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * 审核供货商品（approve / reject 需原因）
+     */
+    async adminSupplyControllerReviewRaw(requestParameters: AdminSupplyControllerReviewRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<SupplyProductDto>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling adminSupplyControllerReview().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/admin/supply/products/{id}/review`.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id']))),
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 审核供货商品（approve / reject 需原因）
+     */
+    async adminSupplyControllerReview(requestParameters: AdminSupplyControllerReviewRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<SupplyProductDto> {
+        const response = await this.adminSupplyControllerReviewRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * 结算单列表
+     */
+    async adminSupplyControllerSettlementsRaw(requestParameters: AdminSupplyControllerSettlementsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<SettlementListDto>> {
+        if (requestParameters['supplierId'] == null) {
+            throw new runtime.RequiredError(
+                'supplierId',
+                'Required parameter "supplierId" was null or undefined when calling adminSupplyControllerSettlements().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        if (requestParameters['supplierId'] != null) {
+            queryParameters['supplierId'] = requestParameters['supplierId'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/admin/supply/settlements`,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 结算单列表
+     */
+    async adminSupplyControllerSettlements(requestParameters: AdminSupplyControllerSettlementsRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<SettlementListDto> {
+        const response = await this.adminSupplyControllerSettlementsRaw(requestParameters, initOverrides);
         return await response.value();
     }
 
