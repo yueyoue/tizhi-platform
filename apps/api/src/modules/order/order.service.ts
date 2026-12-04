@@ -10,6 +10,7 @@ import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../common/prisma.service';
 import { AuditContext, AuditService } from '../admin/audit.service';
 import {
+  adminOrderListQuerySchema,
   orderCreateSchema,
   orderListQuerySchema,
   orderPreviewSchema,
@@ -184,6 +185,39 @@ export class OrderService {
     const order = await this.requireOrder(id);
     await this.assertOwner(order, userId, 'order.read', ctx);
     return order;
+  }
+
+  /** 后台订单列表（T3.12）：只按订单字段检索，不做 owner 过滤（由 RbacGuard 的 order:read 授权） */
+  async adminList(query: unknown): Promise<{ items: OrderWithItems[]; total: number }> {
+    const parsed = parseOrderBody(adminOrderListQuerySchema, query ?? {});
+    const keyword = parsed.keyword?.trim();
+    const where: Prisma.OrderWhereInput = {
+      ...(parsed.status ? { status: parsed.status } : {}),
+      ...(keyword
+        ? {
+            OR: [
+              { orderNo: { contains: keyword, mode: 'insensitive' } },
+              { receiverName: { contains: keyword, mode: 'insensitive' } },
+              { receiverPhone: { contains: keyword } },
+            ],
+          }
+        : {}),
+    };
+    const [items, total] = await Promise.all([
+      this.prisma.order.findMany({
+        where,
+        orderBy: { createdAt: 'desc' },
+        take: parsed.limit,
+        skip: parsed.offset,
+        include: { items: true },
+      }),
+      this.prisma.order.count({ where }),
+    ]);
+    return { items, total };
+  }
+
+  async adminGet(id: string): Promise<OrderWithItems> {
+    return this.requireOrder(id);
   }
 
   async cancel(userId: string, id: string, ctx: AuditContext): Promise<OrderWithItems> {

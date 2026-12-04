@@ -1,10 +1,12 @@
 import {
   Body,
   Controller,
+  Get,
   HttpCode,
   HttpStatus,
   Param,
   Post,
+  Query,
   Req,
   UseGuards,
 } from '@nestjs/common';
@@ -16,7 +18,7 @@ import { AccessTokenGuard } from '../auth/access-token.guard';
 import { AuthUser } from '../auth/current-user.decorator';
 import { AfterSaleService } from './after-sale.service';
 import { toAfterSaleDto } from './after-sale.mapper';
-import { AfterSaleDto } from './dto/after-sale.dto';
+import { AfterSaleDto, AfterSaleListDto } from './dto/after-sale.dto';
 
 /**
  * 后台售后审核（T3.8）：`order:write` + 审计。
@@ -27,6 +29,25 @@ import { AfterSaleDto } from './dto/after-sale.dto';
 @UseGuards(AccessTokenGuard, RbacGuard)
 export class AdminAfterSaleController {
   constructor(private readonly afterSales: AfterSaleService) {}
+
+  @Get()
+  @RequirePermission('order', 'read')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: '后台售后列表（状态/类型筛选 + 分页）' })
+  @ApiOkResponse({ type: AfterSaleListDto })
+  async list(
+    @Query('status') status?: string,
+    @Query('type') type?: string,
+    @Query('orderId') orderId?: string,
+    @Query('limit') limit?: string,
+    @Query('offset') offset?: string,
+  ): Promise<AfterSaleListDto> {
+    const result = await this.afterSales.listForAdmin({ status, type, orderId, limit, offset });
+    return {
+      items: result.items.map((item) => toAfterSaleDto(item)),
+      total: result.total,
+    };
+  }
 
   @Post(':id/review')
   @HttpCode(HttpStatus.OK)

@@ -22,7 +22,15 @@ const MENU = [
       { key: '/products/catalog', label: <Link to="/products/catalog">分类与标签</Link> },
     ],
   },
-  { key: '/orders', icon: <ShoppingOutlined />, label: <Link to="/orders">订单</Link> },
+  {
+    key: '/orders',
+    icon: <ShoppingOutlined />,
+    label: '订单',
+    children: [
+      { key: '/orders', label: <Link to="/orders">订单列表</Link> },
+      { key: '/orders/after-sales', label: <Link to="/orders/after-sales">售后处理</Link> },
+    ],
+  },
   { key: '/content', icon: <FileTextOutlined />, label: <Link to="/content">内容</Link> },
   {
     key: '/assessment',
@@ -50,7 +58,7 @@ export function MainLayout() {
           theme="dark"
           mode="inline"
           selectedKeys={[selected]}
-          defaultOpenKeys={['/products', '/assessment']}
+          defaultOpenKeys={['/products', '/orders', '/assessment']}
           items={MENU}
         />
       </Sider>

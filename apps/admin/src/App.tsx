@@ -4,6 +4,9 @@ import { MainLayout } from './layouts/MainLayout';
 import { DashboardPage } from './pages/DashboardPage';
 import { LoginPage } from './pages/LoginPage';
 import { NotFoundPage } from './pages/NotFoundPage';
+import { AfterSalePage } from './pages/order/AfterSalePage';
+import { OrderDetailPage } from './pages/order/OrderDetailPage';
+import { OrderListPage } from './pages/order/OrderListPage';
 import { AdvicePage } from './pages/assessment/AdvicePage';
 import { LabelMappingPage } from './pages/assessment/LabelMappingPage';
 import { ReportsPage } from './pages/assessment/ReportsPage';
@@ -22,7 +25,9 @@ export function AppRoutes() {
         <Route path="products/catalog" element={<CatalogPage />} />
         <Route path="products/new" element={<ProductEditPage />} />
         <Route path="products/:id" element={<ProductEditPage />} />
-        <Route path="orders" element={<NotFoundPage />} />
+        <Route path="orders" element={<OrderListPage />} />
+        <Route path="orders/after-sales" element={<AfterSalePage />} />
+        <Route path="orders/:id" element={<OrderDetailPage />} />
         <Route path="content" element={<NotFoundPage />} />
         <Route path="assessment" element={<Navigate to="/assessment/scale" replace />} />
         <Route path="assessment/scale" element={<ScalePage />} />

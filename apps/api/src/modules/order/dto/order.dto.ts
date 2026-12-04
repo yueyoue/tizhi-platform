@@ -30,6 +30,14 @@ export const orderListQuerySchema = z.object({
   offset: z.coerce.number().int().min(0).default(0),
 });
 
+export const adminOrderListQuerySchema = z.object({
+  status: z.enum(ORDER_STATUSES).optional(),
+  /** 订单号 / 收货人 / 收货手机号关键字（后台检索） */
+  keyword: z.string().trim().max(80).optional(),
+  limit: z.coerce.number().int().min(1).max(100).default(20),
+  offset: z.coerce.number().int().min(0).default(0),
+});
+
 export const orderTransitionSchema = z.object({
   status: z.enum(ORDER_STATUSES),
 });

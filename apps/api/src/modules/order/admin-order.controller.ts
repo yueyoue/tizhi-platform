@@ -1,10 +1,12 @@
 import {
   Body,
   Controller,
+  Get,
   HttpCode,
   HttpStatus,
   Param,
   Post,
+  Query,
   Req,
   UseGuards,
 } from '@nestjs/common';
@@ -14,7 +16,7 @@ import { AdminRequest, RbacGuard } from '../admin/rbac.guard';
 import { RequirePermission } from '../admin/require-permission.decorator';
 import { AccessTokenGuard } from '../auth/access-token.guard';
 import { AuthUser } from '../auth/current-user.decorator';
-import { OrderDto } from './dto/order.dto';
+import { OrderDto, OrderListDto } from './dto/order.dto';
 import { toOrderDto } from './order.mapper';
 import { OrderService } from './order.service';
 
@@ -29,6 +31,33 @@ import { OrderService } from './order.service';
 @UseGuards(AccessTokenGuard, RbacGuard)
 export class AdminOrderController {
   constructor(private readonly orders: OrderService) {}
+
+  @Get()
+  @RequirePermission('order', 'read')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: '后台订单列表（状态/订单号/收货人检索 + 分页）' })
+  @ApiOkResponse({ type: OrderListDto })
+  async list(
+    @Query('status') status?: string,
+    @Query('keyword') keyword?: string,
+    @Query('limit') limit?: string,
+    @Query('offset') offset?: string,
+  ): Promise<OrderListDto> {
+    const result = await this.orders.adminList({ status, keyword, limit, offset });
+    return {
+      items: result.items.map((order) => toOrderDto(order)),
+      total: result.total,
+    };
+  }
+
+  @Get(':id')
+  @RequirePermission('order', 'read')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: '后台订单详情（条目快照/金额/收货快照）' })
+  @ApiOkResponse({ type: OrderDto })
+  async detail(@Param('id') id: string): Promise<OrderDto> {
+    return toOrderDto(await this.orders.adminGet(id));
+  }
 
   @Post(':id/status')
   @HttpCode(HttpStatus.OK)

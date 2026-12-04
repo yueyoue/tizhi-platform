@@ -30,6 +30,15 @@ export const afterSaleCreateSchema = z.object({
     .max(50),
 });
 
+/** 后台售后列表（T3.12）：按状态/类型筛选，金额仍只由服务端快照计算 */
+export const adminAfterSaleListQuerySchema = z.object({
+  status: z.enum(AFTER_SALE_STATUSES).optional(),
+  type: z.enum(AFTER_SALE_TYPES).optional(),
+  orderId: z.string().trim().max(64).optional(),
+  limit: z.coerce.number().int().min(1).max(100).default(20),
+  offset: z.coerce.number().int().min(0).default(0),
+});
+
 export const afterSaleReviewSchema = z
   .object({
     action: z.enum(['approve', 'reject']),
