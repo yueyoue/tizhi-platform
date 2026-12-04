@@ -13,7 +13,9 @@ src/apis/ComplianceApi.ts
 src/apis/ConsentApi.ts
 src/apis/OrdersApi.ts
 src/apis/PaymentsApi.ts
+src/apis/ProductsApi.ts
 src/apis/ReportApi.ts
+src/apis/ReviewsApi.ts
 src/apis/ScaleApi.ts
 src/apis/StorefrontApi.ts
 src/apis/SystemApi.ts

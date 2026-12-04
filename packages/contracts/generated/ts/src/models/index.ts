@@ -3884,6 +3884,110 @@ export interface ReportTemplateListDto {
 /**
  * 
  * @export
+ * @interface ReviewDto
+ */
+export interface ReviewDto {
+    /**
+     * 
+     * @type {string}
+     * @memberof ReviewDto
+     */
+    id: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof ReviewDto
+     */
+    reviewNo: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof ReviewDto
+     */
+    orderId: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof ReviewDto
+     */
+    productId: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof ReviewDto
+     */
+    productTitle: string;
+    /**
+     * 评分 1–5
+     * @type {number}
+     * @memberof ReviewDto
+     */
+    rating: number;
+    /**
+     * 
+     * @type {string}
+     * @memberof ReviewDto
+     */
+    content: string;
+    /**
+     * 
+     * @type {object}
+     * @memberof ReviewDto
+     */
+    reply?: object;
+    /**
+     * 
+     * @type {object}
+     * @memberof ReviewDto
+     */
+    replyBy?: object;
+    /**
+     * 
+     * @type {object}
+     * @memberof ReviewDto
+     */
+    replyAt?: object;
+    /**
+     * 
+     * @type {boolean}
+     * @memberof ReviewDto
+     */
+    hidden: boolean;
+    /**
+     * 
+     * @type {string}
+     * @memberof ReviewDto
+     */
+    createdAt: string;
+    /**
+     * 仅后台列表返回
+     * @type {string}
+     * @memberof ReviewDto
+     */
+    userId?: string;
+}
+/**
+ * 
+ * @export
+ * @interface ReviewListDto
+ */
+export interface ReviewListDto {
+    /**
+     * 
+     * @type {Array<ReviewDto>}
+     * @memberof ReviewListDto
+     */
+    items: Array<ReviewDto>;
+    /**
+     * 
+     * @type {number}
+     * @memberof ReviewListDto
+     */
+    total: number;
+}
+/**
+ * 
+ * @export
  * @interface RevokeConsentResponseDto
  */
 export interface RevokeConsentResponseDto {

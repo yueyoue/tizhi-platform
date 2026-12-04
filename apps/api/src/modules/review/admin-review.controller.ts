@@ -1,4 +1,15 @@
-import { Body, Controller, Get, Param, Post, Query, Req, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Post,
+  Query,
+  Req,
+  UseGuards,
+} from '@nestjs/common';
 import { ApiBearerAuth, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 import { AdminRequest, RbacGuard } from '../admin/rbac.guard';
@@ -37,6 +48,7 @@ export class AdminReviewController {
   }
 
   @Post(':id/reply')
+  @HttpCode(HttpStatus.OK)
   @RequirePermission('order', 'write')
   @ApiBearerAuth()
   @ApiOperation({ summary: '商家回复（过合规引擎；命中即拒）' })
@@ -65,6 +77,7 @@ export class AdminReviewController {
   }
 
   @Post(':id/hidden')
+  @HttpCode(HttpStatus.OK)
   @RequirePermission('order', 'write')
   @ApiBearerAuth()
   @ApiOperation({ summary: '隐藏/恢复评价（前台列表只展示未隐藏）' })

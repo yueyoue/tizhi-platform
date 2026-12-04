@@ -48,6 +48,8 @@ import type {
   ProductTagListDto,
   ReportTemplateDto,
   ReportTemplateListDto,
+  ReviewDto,
+  ReviewListDto,
   RoleAssignmentResponseDto,
   RolesResponseDto,
   ScaleVersionDetailDto,
@@ -116,6 +118,22 @@ export interface AdminControllerUpdateScaleLabelRequest {
 }
 
 export interface AdminOrderControllerTransitionRequest {
+    id: string;
+}
+
+export interface AdminReviewControllerListRequest {
+    limit: string;
+    offset: string;
+    hidden: string;
+    productId: string;
+    userId: string;
+}
+
+export interface AdminReviewControllerReplyRequest {
+    id: string;
+}
+
+export interface AdminReviewControllerSetHiddenRequest {
     id: string;
 }
 
@@ -1162,6 +1180,153 @@ export class AdminApi extends runtime.BaseAPI {
      */
     async adminPaymentControllerReconcile(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<PaymentReconcileResultDto> {
         const response = await this.adminPaymentControllerReconcileRaw(initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * 评价列表（按商品/用户/隐藏状态筛选）
+     */
+    async adminReviewControllerListRaw(requestParameters: AdminReviewControllerListRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ReviewListDto>> {
+        if (requestParameters['limit'] == null) {
+            throw new runtime.RequiredError(
+                'limit',
+                'Required parameter "limit" was null or undefined when calling adminReviewControllerList().'
+            );
+        }
+
+        if (requestParameters['offset'] == null) {
+            throw new runtime.RequiredError(
+                'offset',
+                'Required parameter "offset" was null or undefined when calling adminReviewControllerList().'
+            );
+        }
+
+        if (requestParameters['hidden'] == null) {
+            throw new runtime.RequiredError(
+                'hidden',
+                'Required parameter "hidden" was null or undefined when calling adminReviewControllerList().'
+            );
+        }
+
+        if (requestParameters['productId'] == null) {
+            throw new runtime.RequiredError(
+                'productId',
+                'Required parameter "productId" was null or undefined when calling adminReviewControllerList().'
+            );
+        }
+
+        if (requestParameters['userId'] == null) {
+            throw new runtime.RequiredError(
+                'userId',
+                'Required parameter "userId" was null or undefined when calling adminReviewControllerList().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        if (requestParameters['limit'] != null) {
+            queryParameters['limit'] = requestParameters['limit'];
+        }
+
+        if (requestParameters['offset'] != null) {
+            queryParameters['offset'] = requestParameters['offset'];
+        }
+
+        if (requestParameters['hidden'] != null) {
+            queryParameters['hidden'] = requestParameters['hidden'];
+        }
+
+        if (requestParameters['productId'] != null) {
+            queryParameters['productId'] = requestParameters['productId'];
+        }
+
+        if (requestParameters['userId'] != null) {
+            queryParameters['userId'] = requestParameters['userId'];
+        }
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/admin/reviews`,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 评价列表（按商品/用户/隐藏状态筛选）
+     */
+    async adminReviewControllerList(requestParameters: AdminReviewControllerListRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ReviewListDto> {
+        const response = await this.adminReviewControllerListRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * 商家回复（过合规引擎；命中即拒）
+     */
+    async adminReviewControllerReplyRaw(requestParameters: AdminReviewControllerReplyRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ReviewDto>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling adminReviewControllerReply().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/admin/reviews/{id}/reply`.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id']))),
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 商家回复（过合规引擎；命中即拒）
+     */
+    async adminReviewControllerReply(requestParameters: AdminReviewControllerReplyRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ReviewDto> {
+        const response = await this.adminReviewControllerReplyRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * 隐藏/恢复评价（前台列表只展示未隐藏）
+     */
+    async adminReviewControllerSetHiddenRaw(requestParameters: AdminReviewControllerSetHiddenRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ReviewDto>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling adminReviewControllerSetHidden().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/admin/reviews/{id}/hidden`.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id']))),
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 隐藏/恢复评价（前台列表只展示未隐藏）
+     */
+    async adminReviewControllerSetHidden(requestParameters: AdminReviewControllerSetHiddenRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ReviewDto> {
+        const response = await this.adminReviewControllerSetHiddenRaw(requestParameters, initOverrides);
         return await response.value();
     }
 

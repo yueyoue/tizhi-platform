@@ -52,6 +52,8 @@ import org.openapitools.client.models.ProductTagDto
 import org.openapitools.client.models.ProductTagListDto
 import org.openapitools.client.models.ReportTemplateDto
 import org.openapitools.client.models.ReportTemplateListDto
+import org.openapitools.client.models.ReviewDto
+import org.openapitools.client.models.ReviewListDto
 import org.openapitools.client.models.RoleAssignmentResponseDto
 import org.openapitools.client.models.RolesResponseDto
 import org.openapitools.client.models.ScaleVersionDetailDto
@@ -2315,6 +2317,238 @@ class AdminApi(basePath: kotlin.String = defaultBasePath, client: Call.Factory =
         return RequestConfig(
             method = RequestMethod.POST,
             path = "/v1/admin/payments/reconcile",
+            query = localVariableQuery,
+            headers = localVariableHeaders,
+            requiresAuthentication = false,
+            body = localVariableBody
+        )
+    }
+
+    /**
+     * 评价列表（按商品/用户/隐藏状态筛选）
+     * 
+     * @param limit 
+     * @param offset 
+     * @param hidden 
+     * @param productId 
+     * @param userId 
+     * @return ReviewListDto
+     * @throws IllegalStateException If the request is not correctly configured
+     * @throws IOException Rethrows the OkHttp execute method exception
+     * @throws UnsupportedOperationException If the API returns an informational or redirection response
+     * @throws ClientException If the API returns a client error response
+     * @throws ServerException If the API returns a server error response
+     */
+    @Suppress("UNCHECKED_CAST")
+    @Throws(IllegalStateException::class, IOException::class, UnsupportedOperationException::class, ClientException::class, ServerException::class)
+    fun adminReviewControllerList(limit: kotlin.String, offset: kotlin.String, hidden: kotlin.String, productId: kotlin.String, userId: kotlin.String) : ReviewListDto {
+        val localVarResponse = adminReviewControllerListWithHttpInfo(limit = limit, offset = offset, hidden = hidden, productId = productId, userId = userId)
+
+        return when (localVarResponse.responseType) {
+            ResponseType.Success -> (localVarResponse as Success<*>).data as ReviewListDto
+            ResponseType.Informational -> throw UnsupportedOperationException("Client does not support Informational responses.")
+            ResponseType.Redirection -> throw UnsupportedOperationException("Client does not support Redirection responses.")
+            ResponseType.ClientError -> {
+                val localVarError = localVarResponse as ClientError<*>
+                throw ClientException("Client error : ${localVarError.statusCode} ${localVarError.message.orEmpty()}", localVarError.statusCode, localVarResponse)
+            }
+            ResponseType.ServerError -> {
+                val localVarError = localVarResponse as ServerError<*>
+                throw ServerException("Server error : ${localVarError.statusCode} ${localVarError.message.orEmpty()} ${localVarError.body}", localVarError.statusCode, localVarResponse)
+            }
+        }
+    }
+
+    /**
+     * 评价列表（按商品/用户/隐藏状态筛选）
+     * 
+     * @param limit 
+     * @param offset 
+     * @param hidden 
+     * @param productId 
+     * @param userId 
+     * @return ApiResponse<ReviewListDto?>
+     * @throws IllegalStateException If the request is not correctly configured
+     * @throws IOException Rethrows the OkHttp execute method exception
+     */
+    @Suppress("UNCHECKED_CAST")
+    @Throws(IllegalStateException::class, IOException::class)
+    fun adminReviewControllerListWithHttpInfo(limit: kotlin.String, offset: kotlin.String, hidden: kotlin.String, productId: kotlin.String, userId: kotlin.String) : ApiResponse<ReviewListDto?> {
+        val localVariableConfig = adminReviewControllerListRequestConfig(limit = limit, offset = offset, hidden = hidden, productId = productId, userId = userId)
+
+        return request<Unit, ReviewListDto>(
+            localVariableConfig
+        )
+    }
+
+    /**
+     * To obtain the request config of the operation adminReviewControllerList
+     *
+     * @param limit 
+     * @param offset 
+     * @param hidden 
+     * @param productId 
+     * @param userId 
+     * @return RequestConfig
+     */
+    fun adminReviewControllerListRequestConfig(limit: kotlin.String, offset: kotlin.String, hidden: kotlin.String, productId: kotlin.String, userId: kotlin.String) : RequestConfig<Unit> {
+        val localVariableBody = null
+        val localVariableQuery: MultiValueMap = mutableMapOf<kotlin.String, kotlin.collections.List<kotlin.String>>()
+            .apply {
+                put("limit", listOf(limit.toString()))
+                put("offset", listOf(offset.toString()))
+                put("hidden", listOf(hidden.toString()))
+                put("productId", listOf(productId.toString()))
+                put("userId", listOf(userId.toString()))
+            }
+        val localVariableHeaders: MutableMap<String, String> = mutableMapOf()
+        localVariableHeaders["Accept"] = "application/json"
+
+        return RequestConfig(
+            method = RequestMethod.GET,
+            path = "/v1/admin/reviews",
+            query = localVariableQuery,
+            headers = localVariableHeaders,
+            requiresAuthentication = false,
+            body = localVariableBody
+        )
+    }
+
+    /**
+     * 商家回复（过合规引擎；命中即拒）
+     * 
+     * @param id 
+     * @return ReviewDto
+     * @throws IllegalStateException If the request is not correctly configured
+     * @throws IOException Rethrows the OkHttp execute method exception
+     * @throws UnsupportedOperationException If the API returns an informational or redirection response
+     * @throws ClientException If the API returns a client error response
+     * @throws ServerException If the API returns a server error response
+     */
+    @Suppress("UNCHECKED_CAST")
+    @Throws(IllegalStateException::class, IOException::class, UnsupportedOperationException::class, ClientException::class, ServerException::class)
+    fun adminReviewControllerReply(id: kotlin.String) : ReviewDto {
+        val localVarResponse = adminReviewControllerReplyWithHttpInfo(id = id)
+
+        return when (localVarResponse.responseType) {
+            ResponseType.Success -> (localVarResponse as Success<*>).data as ReviewDto
+            ResponseType.Informational -> throw UnsupportedOperationException("Client does not support Informational responses.")
+            ResponseType.Redirection -> throw UnsupportedOperationException("Client does not support Redirection responses.")
+            ResponseType.ClientError -> {
+                val localVarError = localVarResponse as ClientError<*>
+                throw ClientException("Client error : ${localVarError.statusCode} ${localVarError.message.orEmpty()}", localVarError.statusCode, localVarResponse)
+            }
+            ResponseType.ServerError -> {
+                val localVarError = localVarResponse as ServerError<*>
+                throw ServerException("Server error : ${localVarError.statusCode} ${localVarError.message.orEmpty()} ${localVarError.body}", localVarError.statusCode, localVarResponse)
+            }
+        }
+    }
+
+    /**
+     * 商家回复（过合规引擎；命中即拒）
+     * 
+     * @param id 
+     * @return ApiResponse<ReviewDto?>
+     * @throws IllegalStateException If the request is not correctly configured
+     * @throws IOException Rethrows the OkHttp execute method exception
+     */
+    @Suppress("UNCHECKED_CAST")
+    @Throws(IllegalStateException::class, IOException::class)
+    fun adminReviewControllerReplyWithHttpInfo(id: kotlin.String) : ApiResponse<ReviewDto?> {
+        val localVariableConfig = adminReviewControllerReplyRequestConfig(id = id)
+
+        return request<Unit, ReviewDto>(
+            localVariableConfig
+        )
+    }
+
+    /**
+     * To obtain the request config of the operation adminReviewControllerReply
+     *
+     * @param id 
+     * @return RequestConfig
+     */
+    fun adminReviewControllerReplyRequestConfig(id: kotlin.String) : RequestConfig<Unit> {
+        val localVariableBody = null
+        val localVariableQuery: MultiValueMap = mutableMapOf()
+        val localVariableHeaders: MutableMap<String, String> = mutableMapOf()
+        localVariableHeaders["Accept"] = "application/json"
+
+        return RequestConfig(
+            method = RequestMethod.POST,
+            path = "/v1/admin/reviews/{id}/reply".replace("{"+"id"+"}", encodeURIComponent(id.toString())),
+            query = localVariableQuery,
+            headers = localVariableHeaders,
+            requiresAuthentication = false,
+            body = localVariableBody
+        )
+    }
+
+    /**
+     * 隐藏/恢复评价（前台列表只展示未隐藏）
+     * 
+     * @param id 
+     * @return ReviewDto
+     * @throws IllegalStateException If the request is not correctly configured
+     * @throws IOException Rethrows the OkHttp execute method exception
+     * @throws UnsupportedOperationException If the API returns an informational or redirection response
+     * @throws ClientException If the API returns a client error response
+     * @throws ServerException If the API returns a server error response
+     */
+    @Suppress("UNCHECKED_CAST")
+    @Throws(IllegalStateException::class, IOException::class, UnsupportedOperationException::class, ClientException::class, ServerException::class)
+    fun adminReviewControllerSetHidden(id: kotlin.String) : ReviewDto {
+        val localVarResponse = adminReviewControllerSetHiddenWithHttpInfo(id = id)
+
+        return when (localVarResponse.responseType) {
+            ResponseType.Success -> (localVarResponse as Success<*>).data as ReviewDto
+            ResponseType.Informational -> throw UnsupportedOperationException("Client does not support Informational responses.")
+            ResponseType.Redirection -> throw UnsupportedOperationException("Client does not support Redirection responses.")
+            ResponseType.ClientError -> {
+                val localVarError = localVarResponse as ClientError<*>
+                throw ClientException("Client error : ${localVarError.statusCode} ${localVarError.message.orEmpty()}", localVarError.statusCode, localVarResponse)
+            }
+            ResponseType.ServerError -> {
+                val localVarError = localVarResponse as ServerError<*>
+                throw ServerException("Server error : ${localVarError.statusCode} ${localVarError.message.orEmpty()} ${localVarError.body}", localVarError.statusCode, localVarResponse)
+            }
+        }
+    }
+
+    /**
+     * 隐藏/恢复评价（前台列表只展示未隐藏）
+     * 
+     * @param id 
+     * @return ApiResponse<ReviewDto?>
+     * @throws IllegalStateException If the request is not correctly configured
+     * @throws IOException Rethrows the OkHttp execute method exception
+     */
+    @Suppress("UNCHECKED_CAST")
+    @Throws(IllegalStateException::class, IOException::class)
+    fun adminReviewControllerSetHiddenWithHttpInfo(id: kotlin.String) : ApiResponse<ReviewDto?> {
+        val localVariableConfig = adminReviewControllerSetHiddenRequestConfig(id = id)
+
+        return request<Unit, ReviewDto>(
+            localVariableConfig
+        )
+    }
+
+    /**
+     * To obtain the request config of the operation adminReviewControllerSetHidden
+     *
+     * @param id 
+     * @return RequestConfig
+     */
+    fun adminReviewControllerSetHiddenRequestConfig(id: kotlin.String) : RequestConfig<Unit> {
+        val localVariableBody = null
+        val localVariableQuery: MultiValueMap = mutableMapOf()
+        val localVariableHeaders: MutableMap<String, String> = mutableMapOf()
+        localVariableHeaders["Accept"] = "application/json"
+
+        return RequestConfig(
+            method = RequestMethod.POST,
+            path = "/v1/admin/reviews/{id}/hidden".replace("{"+"id"+"}", encodeURIComponent(id.toString())),
             query = localVariableQuery,
             headers = localVariableHeaders,
             requiresAuthentication = false,
