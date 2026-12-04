@@ -388,6 +388,7 @@ export class ContentService {
         where: { status: 'on_sale' },
         orderBy: { createdAt: 'desc' },
         take: 6,
+        include: { skus: true },
       });
       return { scene, ingredientListEntry: false, items: this.fallbackCards(fallback) };
     }
