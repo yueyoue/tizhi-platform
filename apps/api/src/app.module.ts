@@ -24,6 +24,7 @@ import { ReviewModule } from './modules/review/review.module';
 import { ScaleModule } from './modules/scale/scale.module';
 import { ShipmentModule } from './modules/shipment/shipment.module';
 import { StorefrontModule } from './modules/storefront/storefront.module';
+import { SupplyModule } from './modules/supply/supply.module';
 
 @Module({
   imports: [
@@ -48,6 +49,7 @@ import { StorefrontModule } from './modules/storefront/storefront.module';
     ShipmentModule,
     StorefrontModule,
     ReviewModule,
+    SupplyModule,
   ],
   providers: [JsonLogger, { provide: APP_FILTER, useClass: HttpExceptionFilter }],
 })
