@@ -299,36 +299,87 @@
         ]
       }
     },
-    "/v1/account/export": {
+    "/v1/contents": {
       "get": {
-        "operationId": "AccountController_export",
-        "parameters": [],
+        "operationId": "ContentController_list",
+        "parameters": [
+          {
+            "name": "category",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "offset",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AccountExportDto"
+                  "$ref": "#/components/schemas/ContentListDto"
                 }
               }
             }
           }
         },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "导出本人全量数据（查阅/复制权）",
+        "summary": "内容列表（已发布、分页、栏目筛选）",
         "tags": [
-          "account"
+          "contents"
         ]
       }
     },
-    "/v1/account/deletion": {
+    "/v1/contents/{id}": {
       "get": {
-        "operationId": "AccountController_deletionStatus",
+        "operationId": "ContentController_detail",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContentDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "内容详情（仅已发布；无商品挂载）",
+        "tags": [
+          "contents"
+        ]
+      }
+    },
+    "/v1/content-categories": {
+      "get": {
+        "operationId": "ContentCategoryController_list",
         "parameters": [],
         "responses": {
           "200": {
@@ -336,7 +387,49 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/DeletionStatusResponseDto"
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "内容栏目（体质科普/食材百科/四季养生/作息运动）",
+        "tags": [
+          "contents"
+        ]
+      }
+    },
+    "/v1/recommendations": {
+      "get": {
+        "operationId": "RecommendController_get",
+        "parameters": [
+          {
+            "name": "scene",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "contentId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecommendationDto"
                 }
               }
             }
@@ -347,13 +440,93 @@
             "bearer": []
           }
         ],
-        "summary": "查询注销申请状态",
+        "summary": "推荐位（home/report/content；四模式独立开关可全关）",
         "tags": [
-          "account"
+          "recommendations"
+        ]
+      }
+    },
+    "/v1/events": {
+      "post": {
+        "operationId": "EventsController_track",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "记录浏览/点击/下单埋点（不含健康数据）",
+        "tags": [
+          "events"
+        ]
+      }
+    },
+    "/v1/admin/contents": {
+      "get": {
+        "operationId": "AdminContentController_list",
+        "parameters": [
+          {
+            "name": "status",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "category",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "offset",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContentListDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "内容列表（后台，按状态/栏目筛选）",
+        "tags": [
+          "admin"
         ]
       },
       "post": {
-        "operationId": "AccountController_requestDeletion",
+        "operationId": "AdminContentController_create",
         "parameters": [],
         "responses": {
           "200": {
@@ -361,7 +534,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/DeletionRequestDto"
+                  "$ref": "#/components/schemas/ContentDto"
                 }
               }
             }
@@ -372,15 +545,188 @@
             "bearer": []
           }
         ],
-        "summary": "申请注销（立即冻结登录，冷却期内可验证码撤回）",
+        "summary": "撰写内容（标题/摘要/正文过合规预检）",
         "tags": [
-          "account"
+          "admin"
         ]
       }
     },
-    "/v1/account/deletion/cancel": {
+    "/v1/admin/contents/{id}/submit": {
       "post": {
-        "operationId": "AccountController_cancelDeletion",
+        "operationId": "AdminContentController_submit",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContentDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "提交复核",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/contents/{id}/review": {
+      "post": {
+        "operationId": "AdminContentController_review",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContentDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "人工复核（approve 标记审核人；reject 需原因）",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/contents/{id}/publish": {
+      "post": {
+        "operationId": "AdminContentController_publish",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContentDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "发布（仅已复核内容；版本号递增并留痕）",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/contents/{id}/versions": {
+      "get": {
+        "operationId": "AdminContentController_versions",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContentVersionListDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "版本留痕（作者/审核人/时间）",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/contents/{id}/products": {
+      "post": {
+        "operationId": "AdminContentController_attachProduct",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "挂相关商品（仅食材科普内容；卡片只给名/规格/价）",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/feature-switches": {
+      "get": {
+        "operationId": "AdminFeatureSwitchController_list",
         "parameters": [],
         "responses": {
           "200": {
@@ -388,15 +734,49 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CancelDeletionResponseDto"
+                  "$ref": "#/components/schemas/FeatureSwitchListDto"
                 }
               }
             }
           }
         },
-        "summary": "撤回注销（手机号 + 验证码；注销后无法登录，故不要求会话）",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "四模式开关状态",
         "tags": [
-          "account"
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/feature-switches/{key}": {
+      "put": {
+        "operationId": "AdminFeatureSwitchController_update",
+        "parameters": [
+          {
+            "name": "key",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "切换单个模式开关",
+        "tags": [
+          "admin"
         ]
       }
     },
@@ -1635,6 +2015,225 @@
         ]
       }
     },
+    "/v1/compliance/check": {
+      "post": {
+        "operationId": "ComplianceController_check",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ComplianceCheckRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComplianceCheckResultDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "内容合规预检（命中即拦截；命中写命中记录，不存原文）",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
+    "/v1/admin/compliance/rules": {
+      "get": {
+        "operationId": "ComplianceAdminController_rules",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComplianceRuleListDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "合规规则目录（规则 ID / 适用场景 / 规则集版本与指纹，只读）",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/compliance/hits": {
+      "get": {
+        "operationId": "ComplianceAdminController_hits",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComplianceHitLogListDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "命中日志（按场景/规则/业务对象过滤，只读、不存原文）",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/compliance/stats": {
+      "get": {
+        "operationId": "ComplianceAdminController_stats",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComplianceStatsDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "拦截统计（窗口内按规则/按场景的命中数）",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/account/export": {
+      "get": {
+        "operationId": "AccountController_export",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountExportDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "导出本人全量数据（查阅/复制权）",
+        "tags": [
+          "account"
+        ]
+      }
+    },
+    "/v1/account/deletion": {
+      "get": {
+        "operationId": "AccountController_deletionStatus",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeletionStatusResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "查询注销申请状态",
+        "tags": [
+          "account"
+        ]
+      },
+      "post": {
+        "operationId": "AccountController_requestDeletion",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeletionRequestDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "申请注销（立即冻结登录，冷却期内可验证码撤回）",
+        "tags": [
+          "account"
+        ]
+      }
+    },
+    "/v1/account/deletion/cancel": {
+      "post": {
+        "operationId": "AccountController_cancelDeletion",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CancelDeletionResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "撤回注销（手机号 + 验证码；注销后无法登录，故不要求会话）",
+        "tags": [
+          "account"
+        ]
+      }
+    },
     "/v1/assessments": {
       "post": {
         "operationId": "AssessmentController_create",
@@ -1975,124 +2574,6 @@
           }
         ],
         "summary": "审核售后（approve 触发退款；reject 需填原因并回退订单状态）",
-        "tags": [
-          "admin"
-        ]
-      }
-    },
-    "/v1/compliance/check": {
-      "post": {
-        "operationId": "ComplianceController_check",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ComplianceCheckRequestDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ComplianceCheckResultDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "内容合规预检（命中即拦截；命中写命中记录，不存原文）",
-        "tags": [
-          "compliance"
-        ]
-      }
-    },
-    "/v1/admin/compliance/rules": {
-      "get": {
-        "operationId": "ComplianceAdminController_rules",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ComplianceRuleListDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "合规规则目录（规则 ID / 适用场景 / 规则集版本与指纹，只读）",
-        "tags": [
-          "admin"
-        ]
-      }
-    },
-    "/v1/admin/compliance/hits": {
-      "get": {
-        "operationId": "ComplianceAdminController_hits",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ComplianceHitLogListDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "命中日志（按场景/规则/业务对象过滤，只读、不存原文）",
-        "tags": [
-          "admin"
-        ]
-      }
-    },
-    "/v1/admin/compliance/stats": {
-      "get": {
-        "operationId": "ComplianceAdminController_stats",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ComplianceStatsDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "拦截统计（窗口内按规则/按场景的命中数）",
         "tags": [
           "admin"
         ]
@@ -4704,104 +5185,229 @@
           "revoked"
         ]
       },
-      "AccountExportDto": {
+      "ContentDto": {
         "type": "object",
         "properties": {
-          "exportedAt": {
-            "type": "string",
-            "description": "导出时间（ISO8601）",
-            "example": "2026-11-29T00:00:00.000Z"
+          "id": {
+            "type": "string"
           },
-          "sections": {
-            "type": "object",
-            "description": "按数据域组织的全量数据：profile / identities / sessions / consents / deletionRequests；健康与评测数据域（T2.4 建表后）并入同一 sections，不另开接口。会话域不含 refresh 令牌哈希。",
-            "additionalProperties": true
-          }
-        },
-        "required": [
-          "exportedAt",
-          "sections"
-        ]
-      },
-      "DeletionRequestDto": {
-        "type": "object",
-        "properties": {
+          "contentNo": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "constitution",
+              "ingredient",
+              "season",
+              "lifestyle"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "coverKey": {
+            "type": "object"
+          },
           "status": {
             "type": "string",
-            "description": "注销申请状态",
             "enum": [
-              "pending",
-              "cancelled",
-              "completed"
+              "draft",
+              "review",
+              "published",
+              "rejected"
             ]
           },
-          "reason": {
-            "type": "string",
-            "description": "申请原因（用户填写，可为 null）",
-            "nullable": true
+          "version": {
+            "type": "number"
           },
-          "requestedAt": {
-            "type": "string",
-            "description": "申请时间（ISO8601）"
+          "rejectReason": {
+            "type": "object"
           },
-          "coolingOffUntil": {
-            "type": "string",
-            "description": "冷却期截止时间（ISO8601，期内可撤回）"
+          "publishedAt": {
+            "type": "object"
           },
-          "cancelledAt": {
-            "type": "string",
-            "description": "撤回时间（ISO8601，未撤回为 null）",
-            "nullable": true
-          },
-          "completedAt": {
-            "type": "string",
-            "description": "清理完成时间（ISO8601，未完成为 null）",
-            "nullable": true
+          "createdAt": {
+            "type": "string"
           }
         },
         "required": [
+          "id",
+          "contentNo",
+          "category",
+          "title",
+          "summary",
+          "body",
           "status",
-          "reason",
-          "requestedAt",
-          "coolingOffUntil",
-          "cancelledAt",
-          "completedAt"
+          "version",
+          "createdAt"
         ]
       },
-      "DeletionStatusResponseDto": {
+      "ContentListDto": {
         "type": "object",
         "properties": {
-          "item": {
-            "description": "最近一次注销申请（从未申请为 null）",
-            "nullable": true,
-            "type": "object",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/DeletionRequestDto"
-              }
-            ]
-          }
-        },
-        "required": [
-          "item"
-        ]
-      },
-      "CancelDeletionResponseDto": {
-        "type": "object",
-        "properties": {
-          "ok": {
-            "type": "boolean",
-            "description": "是否撤回成功",
-            "example": true
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ContentDto"
+            }
           },
-          "coolingOffUntil": {
-            "type": "string",
-            "description": "原冷却期截止时间（ISO8601）"
+          "total": {
+            "type": "number"
           }
         },
         "required": [
-          "ok",
-          "coolingOffUntil"
+          "items",
+          "total"
+        ]
+      },
+      "ProductCardDto": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string",
+            "description": "只显示商品名、规格、价格，不带功效话术"
+          },
+          "spec": {
+            "type": "object"
+          },
+          "priceCents": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "productId",
+          "title",
+          "priceCents"
+        ]
+      },
+      "RecommendationDto": {
+        "type": "object",
+        "properties": {
+          "scene": {
+            "type": "string",
+            "enum": [
+              "home",
+              "report",
+              "content"
+            ]
+          },
+          "ingredientListEntry": {
+            "type": "boolean",
+            "description": "模式 1：报告底部食材清单文字入口，不含商品卡片"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductCardDto"
+            }
+          }
+        },
+        "required": [
+          "scene",
+          "ingredientListEntry",
+          "items"
+        ]
+      },
+      "ContentVersionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "version": {
+            "type": "number"
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string"
+          },
+          "authorId": {
+            "type": "string"
+          },
+          "reviewerId": {
+            "type": "object"
+          },
+          "note": {
+            "type": "object"
+          },
+          "createdAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "title",
+          "summary",
+          "body",
+          "authorId",
+          "createdAt"
+        ]
+      },
+      "ContentVersionListDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ContentVersionDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ]
+      },
+      "FeatureSwitchDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "enabled",
+          "updatedAt"
+        ]
+      },
+      "FeatureSwitchListDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FeatureSwitchDto"
+            }
+          }
+        },
+        "required": [
+          "items"
         ]
       },
       "AdminMeDto": {
@@ -6372,259 +6978,6 @@
           "total"
         ]
       },
-      "AssessmentSessionDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "description": "会话 ID"
-          },
-          "status": {
-            "type": "string",
-            "description": "会话状态",
-            "enum": [
-              "in_progress",
-              "submitted"
-            ]
-          },
-          "version": {
-            "type": "string",
-            "description": "锁定的量表版本",
-            "example": "0.1.0"
-          },
-          "questionCount": {
-            "type": "number",
-            "description": "题目总数",
-            "example": 27
-          },
-          "answeredCount": {
-            "type": "number",
-            "description": "已答题数",
-            "example": 7
-          },
-          "answeredSeqs": {
-            "description": "已答题序（升序）",
-            "example": [
-              1,
-              2,
-              3
-            ],
-            "type": "array",
-            "items": {
-              "type": "number"
-            }
-          },
-          "answers": {
-            "type": "object",
-            "description": "作答快照：题序 → 分值（1-5）",
-            "additionalProperties": {
-              "type": "number"
-            },
-            "example": {
-              "1": 3,
-              "2": 5
-            }
-          },
-          "createdAt": {
-            "type": "string",
-            "description": "创建时间（ISO8601）"
-          },
-          "updatedAt": {
-            "type": "string",
-            "description": "最后更新时间（ISO8601）"
-          },
-          "submittedAt": {
-            "type": "string",
-            "description": "提交时间（ISO8601，未提交为 null）",
-            "nullable": true
-          }
-        },
-        "required": [
-          "id",
-          "status",
-          "version",
-          "questionCount",
-          "answeredCount",
-          "answeredSeqs",
-          "answers",
-          "createdAt",
-          "updatedAt",
-          "submittedAt"
-        ]
-      },
-      "AssessmentResultDto": {
-        "type": "object",
-        "properties": {
-          "sessionId": {
-            "type": "string",
-            "description": "会话 ID"
-          },
-          "status": {
-            "type": "string",
-            "description": "会话状态",
-            "enum": [
-              "in_progress",
-              "submitted"
-            ]
-          },
-          "submittedAt": {
-            "type": "string",
-            "description": "提交时间（ISO8601）",
-            "nullable": true
-          },
-          "result": {
-            "type": "object",
-            "description": "结构化判定结果（各维度分、阈值档位、主体质、兼夹；与 T2.2 纯函数输出一致）",
-            "additionalProperties": true
-          },
-          "conclusion": {
-            "type": "string",
-            "description": "结论文案",
-            "example": "主体质：气虚质；兼夹倾向：痰湿质（倾向）"
-          }
-        },
-        "required": [
-          "sessionId",
-          "status",
-          "submittedAt",
-          "result",
-          "conclusion"
-        ]
-      },
-      "AfterSaleItemDto": {
-        "type": "object",
-        "properties": {
-          "orderItemId": {
-            "type": "string"
-          },
-          "skuId": {
-            "type": "string"
-          },
-          "productTitle": {
-            "type": "string",
-            "description": "下单时的商品标题快照"
-          },
-          "spec": {
-            "type": "string",
-            "description": "下单时的规格快照"
-          },
-          "unitPriceCents": {
-            "type": "number",
-            "description": "下单时的单价快照（分）"
-          },
-          "quantity": {
-            "type": "number"
-          },
-          "amountCents": {
-            "type": "number"
-          }
-        },
-        "required": [
-          "orderItemId",
-          "skuId",
-          "productTitle",
-          "spec",
-          "unitPriceCents",
-          "quantity",
-          "amountCents"
-        ]
-      },
-      "AfterSaleDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "afterSaleNo": {
-            "type": "string"
-          },
-          "orderId": {
-            "type": "string"
-          },
-          "type": {
-            "type": "string",
-            "enum": [
-              "refund_only",
-              "return_refund"
-            ]
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "applied",
-              "approved",
-              "refunding",
-              "refunded",
-              "rejected"
-            ]
-          },
-          "reason": {
-            "type": "string"
-          },
-          "description": {
-            "type": "object"
-          },
-          "amountCents": {
-            "type": "number",
-            "description": "申请退款金额（分），服务端计算（S1）"
-          },
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/AfterSaleItemDto"
-            }
-          },
-          "fromStatus": {
-            "type": "string",
-            "description": "申请时的订单状态（拒绝/部分退后回退到该状态）"
-          },
-          "rejectReason": {
-            "type": "object"
-          },
-          "failReason": {
-            "type": "object"
-          },
-          "appliedAt": {
-            "type": "string"
-          },
-          "reviewedAt": {
-            "type": "object"
-          },
-          "refundedAt": {
-            "type": "object"
-          }
-        },
-        "required": [
-          "id",
-          "afterSaleNo",
-          "orderId",
-          "type",
-          "status",
-          "reason",
-          "amountCents",
-          "items",
-          "fromStatus",
-          "appliedAt"
-        ]
-      },
-      "AfterSaleListDto": {
-        "type": "object",
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/AfterSaleDto"
-            }
-          },
-          "total": {
-            "type": "number"
-          }
-        },
-        "required": [
-          "items",
-          "total"
-        ]
-      },
       "ComplianceCheckRequestDto": {
         "type": "object",
         "properties": {
@@ -7085,6 +7438,359 @@
           "totalHits",
           "byRule",
           "byScene"
+        ]
+      },
+      "AccountExportDto": {
+        "type": "object",
+        "properties": {
+          "exportedAt": {
+            "type": "string",
+            "description": "导出时间（ISO8601）",
+            "example": "2026-11-29T00:00:00.000Z"
+          },
+          "sections": {
+            "type": "object",
+            "description": "按数据域组织的全量数据：profile / identities / sessions / consents / deletionRequests；健康与评测数据域（T2.4 建表后）并入同一 sections，不另开接口。会话域不含 refresh 令牌哈希。",
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "exportedAt",
+          "sections"
+        ]
+      },
+      "DeletionRequestDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "description": "注销申请状态",
+            "enum": [
+              "pending",
+              "cancelled",
+              "completed"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "description": "申请原因（用户填写，可为 null）",
+            "nullable": true
+          },
+          "requestedAt": {
+            "type": "string",
+            "description": "申请时间（ISO8601）"
+          },
+          "coolingOffUntil": {
+            "type": "string",
+            "description": "冷却期截止时间（ISO8601，期内可撤回）"
+          },
+          "cancelledAt": {
+            "type": "string",
+            "description": "撤回时间（ISO8601，未撤回为 null）",
+            "nullable": true
+          },
+          "completedAt": {
+            "type": "string",
+            "description": "清理完成时间（ISO8601，未完成为 null）",
+            "nullable": true
+          }
+        },
+        "required": [
+          "status",
+          "reason",
+          "requestedAt",
+          "coolingOffUntil",
+          "cancelledAt",
+          "completedAt"
+        ]
+      },
+      "DeletionStatusResponseDto": {
+        "type": "object",
+        "properties": {
+          "item": {
+            "description": "最近一次注销申请（从未申请为 null）",
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DeletionRequestDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "item"
+        ]
+      },
+      "CancelDeletionResponseDto": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "description": "是否撤回成功",
+            "example": true
+          },
+          "coolingOffUntil": {
+            "type": "string",
+            "description": "原冷却期截止时间（ISO8601）"
+          }
+        },
+        "required": [
+          "ok",
+          "coolingOffUntil"
+        ]
+      },
+      "AssessmentSessionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "会话 ID"
+          },
+          "status": {
+            "type": "string",
+            "description": "会话状态",
+            "enum": [
+              "in_progress",
+              "submitted"
+            ]
+          },
+          "version": {
+            "type": "string",
+            "description": "锁定的量表版本",
+            "example": "0.1.0"
+          },
+          "questionCount": {
+            "type": "number",
+            "description": "题目总数",
+            "example": 27
+          },
+          "answeredCount": {
+            "type": "number",
+            "description": "已答题数",
+            "example": 7
+          },
+          "answeredSeqs": {
+            "description": "已答题序（升序）",
+            "example": [
+              1,
+              2,
+              3
+            ],
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "answers": {
+            "type": "object",
+            "description": "作答快照：题序 → 分值（1-5）",
+            "additionalProperties": {
+              "type": "number"
+            },
+            "example": {
+              "1": 3,
+              "2": 5
+            }
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "创建时间（ISO8601）"
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "最后更新时间（ISO8601）"
+          },
+          "submittedAt": {
+            "type": "string",
+            "description": "提交时间（ISO8601，未提交为 null）",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "version",
+          "questionCount",
+          "answeredCount",
+          "answeredSeqs",
+          "answers",
+          "createdAt",
+          "updatedAt",
+          "submittedAt"
+        ]
+      },
+      "AssessmentResultDto": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "description": "会话 ID"
+          },
+          "status": {
+            "type": "string",
+            "description": "会话状态",
+            "enum": [
+              "in_progress",
+              "submitted"
+            ]
+          },
+          "submittedAt": {
+            "type": "string",
+            "description": "提交时间（ISO8601）",
+            "nullable": true
+          },
+          "result": {
+            "type": "object",
+            "description": "结构化判定结果（各维度分、阈值档位、主体质、兼夹；与 T2.2 纯函数输出一致）",
+            "additionalProperties": true
+          },
+          "conclusion": {
+            "type": "string",
+            "description": "结论文案",
+            "example": "主体质：气虚质；兼夹倾向：痰湿质（倾向）"
+          }
+        },
+        "required": [
+          "sessionId",
+          "status",
+          "submittedAt",
+          "result",
+          "conclusion"
+        ]
+      },
+      "AfterSaleItemDto": {
+        "type": "object",
+        "properties": {
+          "orderItemId": {
+            "type": "string"
+          },
+          "skuId": {
+            "type": "string"
+          },
+          "productTitle": {
+            "type": "string",
+            "description": "下单时的商品标题快照"
+          },
+          "spec": {
+            "type": "string",
+            "description": "下单时的规格快照"
+          },
+          "unitPriceCents": {
+            "type": "number",
+            "description": "下单时的单价快照（分）"
+          },
+          "quantity": {
+            "type": "number"
+          },
+          "amountCents": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "orderItemId",
+          "skuId",
+          "productTitle",
+          "spec",
+          "unitPriceCents",
+          "quantity",
+          "amountCents"
+        ]
+      },
+      "AfterSaleDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "afterSaleNo": {
+            "type": "string"
+          },
+          "orderId": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "refund_only",
+              "return_refund"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "applied",
+              "approved",
+              "refunding",
+              "refunded",
+              "rejected"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "description": {
+            "type": "object"
+          },
+          "amountCents": {
+            "type": "number",
+            "description": "申请退款金额（分），服务端计算（S1）"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AfterSaleItemDto"
+            }
+          },
+          "fromStatus": {
+            "type": "string",
+            "description": "申请时的订单状态（拒绝/部分退后回退到该状态）"
+          },
+          "rejectReason": {
+            "type": "object"
+          },
+          "failReason": {
+            "type": "object"
+          },
+          "appliedAt": {
+            "type": "string"
+          },
+          "reviewedAt": {
+            "type": "object"
+          },
+          "refundedAt": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "afterSaleNo",
+          "orderId",
+          "type",
+          "status",
+          "reason",
+          "amountCents",
+          "items",
+          "fromStatus",
+          "appliedAt"
+        ]
+      },
+      "AfterSaleListDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AfterSaleDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total"
         ]
       },
       "ProductCategoryDto": {

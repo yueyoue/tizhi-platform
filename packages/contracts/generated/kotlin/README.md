@@ -51,6 +51,13 @@ All URIs are relative to *http://localhost*
 | *AccountApi* | [**accountControllerRequestDeletion**](docs/AccountApi.md#accountcontrollerrequestdeletion) | **POST** /v1/account/deletion | 申请注销（立即冻结登录，冷却期内可验证码撤回） |
 | *AdminApi* | [**adminAfterSaleControllerList**](docs/AdminApi.md#adminaftersalecontrollerlist) | **GET** /v1/admin/after-sales | 后台售后列表（状态/类型筛选 + 分页） |
 | *AdminApi* | [**adminAfterSaleControllerReview**](docs/AdminApi.md#adminaftersalecontrollerreview) | **POST** /v1/admin/after-sales/{id}/review | 审核售后（approve 触发退款；reject 需填原因并回退订单状态） |
+| *AdminApi* | [**adminContentControllerAttachProduct**](docs/AdminApi.md#admincontentcontrollerattachproduct) | **POST** /v1/admin/contents/{id}/products | 挂相关商品（仅食材科普内容；卡片只给名/规格/价） |
+| *AdminApi* | [**adminContentControllerCreate**](docs/AdminApi.md#admincontentcontrollercreate) | **POST** /v1/admin/contents | 撰写内容（标题/摘要/正文过合规预检） |
+| *AdminApi* | [**adminContentControllerList**](docs/AdminApi.md#admincontentcontrollerlist) | **GET** /v1/admin/contents | 内容列表（后台，按状态/栏目筛选） |
+| *AdminApi* | [**adminContentControllerPublish**](docs/AdminApi.md#admincontentcontrollerpublish) | **POST** /v1/admin/contents/{id}/publish | 发布（仅已复核内容；版本号递增并留痕） |
+| *AdminApi* | [**adminContentControllerReview**](docs/AdminApi.md#admincontentcontrollerreview) | **POST** /v1/admin/contents/{id}/review | 人工复核（approve 标记审核人；reject 需原因） |
+| *AdminApi* | [**adminContentControllerSubmit**](docs/AdminApi.md#admincontentcontrollersubmit) | **POST** /v1/admin/contents/{id}/submit | 提交复核 |
+| *AdminApi* | [**adminContentControllerVersions**](docs/AdminApi.md#admincontentcontrollerversions) | **GET** /v1/admin/contents/{id}/versions | 版本留痕（作者/审核人/时间） |
 | *AdminApi* | [**adminControllerAdminReport**](docs/AdminApi.md#admincontrolleradminreport) | **GET** /v1/admin/reports/{id} | 后台快照明细（含 HTML 与作答明细；写读审计） |
 | *AdminApi* | [**adminControllerAdminReports**](docs/AdminApi.md#admincontrolleradminreports) | **GET** /v1/admin/reports | 后台快照检索（手机号脱敏、列表不含 HTML；写读审计） |
 | *AdminApi* | [**adminControllerAdviceVersion**](docs/AdminApi.md#admincontrolleradviceversion) | **GET** /v1/admin/advice/versions/{version} | 建议库版本明细（条目 + 食材名） |
@@ -80,6 +87,8 @@ All URIs are relative to *http://localhost*
 | *AdminApi* | [**adminControllerUpdateAdviceEntry**](docs/AdminApi.md#admincontrollerupdateadviceentry) | **PUT** /v1/admin/advice/entries/{id} | 修改建议条目（仅 draft 版本；写审计含前后值） |
 | *AdminApi* | [**adminControllerUpdateScaleLabel**](docs/AdminApi.md#admincontrollerupdatescalelabel) | **PUT** /v1/admin/scale/questions/{seq}/label | 更新单题标签映射（部位/短语限定枚举，写审计含前后值） |
 | *AdminApi* | [**adminControllerUsers**](docs/AdminApi.md#admincontrollerusers) | **GET** /v1/admin/users | 用户列表（手机号服务端脱敏，不含健康内容） |
+| *AdminApi* | [**adminFeatureSwitchControllerList**](docs/AdminApi.md#adminfeatureswitchcontrollerlist) | **GET** /v1/admin/feature-switches | 四模式开关状态 |
+| *AdminApi* | [**adminFeatureSwitchControllerUpdate**](docs/AdminApi.md#adminfeatureswitchcontrollerupdate) | **PUT** /v1/admin/feature-switches/{key} | 切换单个模式开关 |
 | *AdminApi* | [**adminOrderControllerDetail**](docs/AdminApi.md#adminordercontrollerdetail) | **GET** /v1/admin/orders/{id} | 后台订单详情（条目快照/金额/收货快照） |
 | *AdminApi* | [**adminOrderControllerList**](docs/AdminApi.md#adminordercontrollerlist) | **GET** /v1/admin/orders | 后台订单列表（状态/订单号/收货人检索 + 分页） |
 | *AdminApi* | [**adminOrderControllerTransition**](docs/AdminApi.md#adminordercontrollertransition) | **POST** /v1/admin/orders/{id}/status | 订单状态流转（白名单校验；非法跳转 409） |
@@ -142,6 +151,10 @@ All URIs are relative to *http://localhost*
 | *ConsentApi* | [**consentControllerGrant**](docs/ConsentApi.md#consentcontrollergrant) | **POST** /v1/consents/grant | 授予同意（健康数据必须单独提交，不得与其他协议打包） |
 | *ConsentApi* | [**consentControllerRevoke**](docs/ConsentApi.md#consentcontrollerrevoke) | **POST** /v1/consents/revoke | 撤回同意（只置撤回时间，历史留痕不删除） |
 | *ConsentApi* | [**consentControllerStatus**](docs/ConsentApi.md#consentcontrollerstatus) | **GET** /v1/consents/status | 当前用户各协议的同意状态 |
+| *ContentsApi* | [**contentCategoryControllerList**](docs/ContentsApi.md#contentcategorycontrollerlist) | **GET** /v1/content-categories | 内容栏目（体质科普/食材百科/四季养生/作息运动） |
+| *ContentsApi* | [**contentControllerDetail**](docs/ContentsApi.md#contentcontrollerdetail) | **GET** /v1/contents/{id} | 内容详情（仅已发布；无商品挂载） |
+| *ContentsApi* | [**contentControllerList**](docs/ContentsApi.md#contentcontrollerlist) | **GET** /v1/contents | 内容列表（已发布、分页、栏目筛选） |
+| *EventsApi* | [**eventsControllerTrack**](docs/EventsApi.md#eventscontrollertrack) | **POST** /v1/events | 记录浏览/点击/下单埋点（不含健康数据） |
 | *OrdersApi* | [**afterSaleControllerApply**](docs/OrdersApi.md#aftersalecontrollerapply) | **POST** /v1/orders/{id}/after-sales | 申请售后（按订单项数量；completed 需在 7 天内；金额服务端计算） |
 | *OrdersApi* | [**afterSaleControllerList**](docs/OrdersApi.md#aftersalecontrollerlist) | **GET** /v1/orders/{id}/after-sales | 本人订单的售后记录（他人订单 403 + denied 审计） |
 | *OrdersApi* | [**invoiceControllerApply**](docs/OrdersApi.md#invoicecontrollerapply) | **POST** /v1/orders/{id}/invoice | 申请电子发票（一单一票；同参数重复申请幂等） |
@@ -159,6 +172,7 @@ All URIs are relative to *http://localhost*
 | *PaymentsApi* | [**paymentControllerDetail**](docs/PaymentsApi.md#paymentcontrollerdetail) | **GET** /v1/payments/{id} | 支付单详情（仅本人；他人支付单 403 且写审计） |
 | *PaymentsApi* | [**paymentControllerMockResult**](docs/PaymentsApi.md#paymentcontrollermockresult) | **POST** /v1/payments/{id}/mock-result | Mock 支付结果注入（仅 mock 通道）：success 推进订单已支付，fail 保留待支付 |
 | *ProductsApi* | [**productReviewControllerList**](docs/ProductsApi.md#productreviewcontrollerlist) | **GET** /v1/products/{id}/reviews | 商品评价列表（公开；未隐藏，含商家回复） |
+| *RecommendationsApi* | [**recommendControllerGet**](docs/RecommendationsApi.md#recommendcontrollerget) | **GET** /v1/recommendations | 推荐位（home/report/content；四模式独立开关可全关） |
 | *ReportApi* | [**reportControllerCreate**](docs/ReportApi.md#reportcontrollercreate) | **POST** /v1/assessments/{id}/report | 渲染并落报告快照（会话须已提交；同模板重复请求幂等） |
 | *ReportApi* | [**reportControllerDetail**](docs/ReportApi.md#reportcontrollerdetail) | **GET** /v1/reports/{snapshotId} | 单条报告快照（本人；历史快照只读） |
 | *ReportApi* | [**reportControllerLatest**](docs/ReportApi.md#reportcontrollerlatest) | **GET** /v1/assessments/{id}/report | 会话最新报告（默认 JSON；format=html 直接给 WebView） |
@@ -233,8 +247,14 @@ All URIs are relative to *http://localhost*
  - [org.openapitools.client.models.ComplianceStatsDto](docs/ComplianceStatsDto.md)
  - [org.openapitools.client.models.ConsentStatusItemDto](docs/ConsentStatusItemDto.md)
  - [org.openapitools.client.models.ConsentStatusResponseDto](docs/ConsentStatusResponseDto.md)
+ - [org.openapitools.client.models.ContentDto](docs/ContentDto.md)
+ - [org.openapitools.client.models.ContentListDto](docs/ContentListDto.md)
+ - [org.openapitools.client.models.ContentVersionDto](docs/ContentVersionDto.md)
+ - [org.openapitools.client.models.ContentVersionListDto](docs/ContentVersionListDto.md)
  - [org.openapitools.client.models.DeletionRequestDto](docs/DeletionRequestDto.md)
  - [org.openapitools.client.models.DeletionStatusResponseDto](docs/DeletionStatusResponseDto.md)
+ - [org.openapitools.client.models.FeatureSwitchDto](docs/FeatureSwitchDto.md)
+ - [org.openapitools.client.models.FeatureSwitchListDto](docs/FeatureSwitchListDto.md)
  - [org.openapitools.client.models.FoodDto](docs/FoodDto.md)
  - [org.openapitools.client.models.FoodListDto](docs/FoodListDto.md)
  - [org.openapitools.client.models.HealthResponseDto](docs/HealthResponseDto.md)
@@ -260,6 +280,7 @@ All URIs are relative to *http://localhost*
  - [org.openapitools.client.models.PaymentReconcileErrorDto](docs/PaymentReconcileErrorDto.md)
  - [org.openapitools.client.models.PaymentReconcileMismatchDto](docs/PaymentReconcileMismatchDto.md)
  - [org.openapitools.client.models.PaymentReconcileResultDto](docs/PaymentReconcileResultDto.md)
+ - [org.openapitools.client.models.ProductCardDto](docs/ProductCardDto.md)
  - [org.openapitools.client.models.ProductCategoryDto](docs/ProductCategoryDto.md)
  - [org.openapitools.client.models.ProductCategoryListDto](docs/ProductCategoryListDto.md)
  - [org.openapitools.client.models.ProductDto](docs/ProductDto.md)
@@ -269,6 +290,7 @@ All URIs are relative to *http://localhost*
  - [org.openapitools.client.models.ProductTagDto](docs/ProductTagDto.md)
  - [org.openapitools.client.models.ProductTagListDto](docs/ProductTagListDto.md)
  - [org.openapitools.client.models.ProductTagRefDto](docs/ProductTagRefDto.md)
+ - [org.openapitools.client.models.RecommendationDto](docs/RecommendationDto.md)
  - [org.openapitools.client.models.ReportListDto](docs/ReportListDto.md)
  - [org.openapitools.client.models.ReportSnapshotDetailDto](docs/ReportSnapshotDetailDto.md)
  - [org.openapitools.client.models.ReportSnapshotDto](docs/ReportSnapshotDto.md)

@@ -14,6 +14,7 @@ import { CartModule } from './modules/cart/cart.module';
 import { CatalogModule } from './modules/catalog/catalog.module';
 import { ComplianceModule } from './modules/compliance/compliance.module';
 import { ConsentModule } from './modules/consent/consent.module';
+import { ContentModule } from './modules/content/content.module';
 import { HealthModule } from './modules/health/health.module';
 import { InvoiceModule } from './modules/invoice/invoice.module';
 import { OrderModule } from './modules/order/order.module';
@@ -32,6 +33,7 @@ import { SupplyModule } from './modules/supply/supply.module';
     CapabilitiesModule,
     AuthModule,
     ConsentModule,
+    ContentModule,
     AccountModule,
     AdminModule,
     ScaleModule,
