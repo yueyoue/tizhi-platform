@@ -18,6 +18,7 @@ src/apis/ReportApi.ts
 src/apis/ReviewsApi.ts
 src/apis/ScaleApi.ts
 src/apis/StorefrontApi.ts
+src/apis/SupplierApi.ts
 src/apis/SystemApi.ts
 src/apis/index.ts
 src/index.ts

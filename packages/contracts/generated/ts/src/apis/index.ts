@@ -16,4 +16,5 @@ export * from './ReportApi';
 export * from './ReviewsApi';
 export * from './ScaleApi';
 export * from './StorefrontApi';
+export * from './SupplierApi';
 export * from './SystemApi';

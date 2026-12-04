@@ -1048,3 +1048,116 @@ model Review {
   @@index([userId, createdAt])
   @@map("reviews")
 }
+
+/// 供货商状态（T3.13）：只供货，不对外经营；档案绑定一个后台账号
+enum SupplierStatus {
+  active
+  disabled
+}
+
+/// 供货商品状态（T3.13）：供货商提交 → 平台审核；前台售价始终由平台决定
+enum SupplyProductStatus {
+  draft
+  submitted
+  approved
+  rejected
+}
+
+/// 供货单状态（T3.13）：平台采购单，供货商只看到自己的采购与物流
+enum SupplyOrderStatus {
+  created
+  shipped
+  completed
+  cancelled
+}
+
+/// 结算状态（T3.13）：采购对账结算单，不提供提现/收款账户
+enum SettlementStatus {
+  confirmed
+  paid
+}
+
+/// 供货商档案（T3.13，需求 §5.2）：账号与档案一一对应，self 数据域按 userId 隔离
+model Supplier {
+  id           String            @id @default(cuid())
+  /// 对外供货商编号
+  supplierNo   String            @unique @map("supplier_no")
+  name         String
+  /// 绑定后台账号（supplier 角色），不出现在任何对外 DTO
+  userId       String            @unique @map("user_id")
+  contactName  String?           @map("contact_name")
+  contactPhone String?           @map("contact_phone")
+  status       SupplierStatus    @default(active)
+  createdAt    DateTime          @default(now()) @map("created_at")
+  updatedAt    DateTime          @updatedAt @map("updated_at")
+  products     SupplyProduct[]
+  orders       SupplyOrder[]
+  settlements  Settlement[]
+
+  @@map("suppliers")
+}
+
+/// 供货商品（T3.13）：供货价与可供库存由供货商报，前台售价由平台定
+model SupplyProduct {
+  id                String             @id @default(cuid())
+  supplierId        String             @map("supplier_id")
+  /// 平台商品 id（快照引用，不建外键：商品删除不抹供货记录）
+  productId         String             @map("product_id")
+  supplyPriceCents  Int                @map("supply_price_cents")
+  availableStock    Int                @map("available_stock")
+  status            SupplyProductStatus @default(submitted)
+  rejectReason      String?            @map("reject_reason")
+  /// 资质文件对象 key（私有桶，平台审核可查）
+  qualificationKeys String[]           @default([]) @map("qualification_keys")
+  createdAt         DateTime           @default(now()) @map("created_at")
+  updatedAt         DateTime           @updatedAt @map("updated_at")
+  supplier          Supplier           @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+
+  @@unique([supplierId, productId])
+  @@index([status, createdAt])
+  @@map("supply_products")
+}
+
+/// 供货单（T3.13）：平台向供货商采购；不含任何消费者订单/收货信息（S7）
+model SupplyOrder {
+  id               String            @id @default(cuid())
+  supplyOrderNo    String            @unique @map("supply_order_no")
+  supplierId       String            @map("supplier_id")
+  supplyProductId  String            @map("supply_product_id")
+  productId        String            @map("product_id")
+  /// 商品标题快照，避免平台商品改名影响对账
+  productTitle     String            @map("product_title")
+  quantity         Int
+  supplyPriceCents Int               @map("supply_price_cents")
+  amountCents      Int               @map("amount_cents")
+  status           SupplyOrderStatus @default(created)
+  carrier          String?
+  trackingNo       String?           @map("tracking_no")
+  createdAt        DateTime          @default(now()) @map("created_at")
+  shippedAt        DateTime?         @map("shipped_at")
+  completedAt      DateTime?         @map("completed_at")
+  supplier         Supplier          @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+
+  @@index([supplierId, createdAt])
+  @@index([status, createdAt])
+  @@map("supply_orders")
+}
+
+/// 结算单（T3.13）：金额只由服务端按完成供货单汇总，客户端金额字段丢弃（S1）
+model Settlement {
+  id             String           @id @default(cuid())
+  statementNo    String           @unique @map("statement_no")
+  supplierId     String           @map("supplier_id")
+  periodStart    DateTime         @map("period_start")
+  periodEnd      DateTime         @map("period_end")
+  amountCents    Int              @map("amount_cents")
+  deductionCents Int              @default(0) @map("deduction_cents")
+  invoiceNo      String?          @map("invoice_no")
+  status         SettlementStatus @default(confirmed)
+  createdAt      DateTime         @default(now()) @map("created_at")
+  supplier       Supplier         @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+
+  @@unique([supplierId, periodStart, periodEnd])
+  @@index([supplierId, createdAt])
+  @@map("settlements")
+}

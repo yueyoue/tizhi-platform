@@ -4312,6 +4312,103 @@ export interface SendSmsResponseDto {
 /**
  * 
  * @export
+ * @interface SettlementDto
+ */
+export interface SettlementDto {
+    /**
+     * 
+     * @type {string}
+     * @memberof SettlementDto
+     */
+    id: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof SettlementDto
+     */
+    statementNo: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof SettlementDto
+     */
+    supplierId: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof SettlementDto
+     */
+    periodStart: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof SettlementDto
+     */
+    periodEnd: string;
+    /**
+     * 结算金额（分），服务端按完成供货单汇总
+     * @type {number}
+     * @memberof SettlementDto
+     */
+    amountCents: number;
+    /**
+     * 
+     * @type {number}
+     * @memberof SettlementDto
+     */
+    deductionCents: number;
+    /**
+     * 
+     * @type {object}
+     * @memberof SettlementDto
+     */
+    invoiceNo?: object;
+    /**
+     * 
+     * @type {string}
+     * @memberof SettlementDto
+     */
+    status: SettlementDtoStatusEnum;
+    /**
+     * 
+     * @type {string}
+     * @memberof SettlementDto
+     */
+    createdAt: string;
+}
+
+
+/**
+ * @export
+ */
+export const SettlementDtoStatusEnum = {
+    Confirmed: 'confirmed',
+    Paid: 'paid'
+} as const;
+export type SettlementDtoStatusEnum = typeof SettlementDtoStatusEnum[keyof typeof SettlementDtoStatusEnum];
+
+/**
+ * 
+ * @export
+ * @interface SettlementListDto
+ */
+export interface SettlementListDto {
+    /**
+     * 
+     * @type {Array<SettlementDto>}
+     * @memberof SettlementListDto
+     */
+    items: Array<SettlementDto>;
+    /**
+     * 
+     * @type {number}
+     * @memberof SettlementListDto
+     */
+    total: number;
+}
+/**
+ * 
+ * @export
  * @interface ShipmentDto
  */
 export interface ShipmentDto {
@@ -4769,6 +4866,282 @@ export interface StorefrontTagListDto {
      * @memberof StorefrontTagListDto
      */
     items: Array<StorefrontTagDto>;
+}
+/**
+ * 
+ * @export
+ * @interface SupplierDto
+ */
+export interface SupplierDto {
+    /**
+     * 
+     * @type {string}
+     * @memberof SupplierDto
+     */
+    id: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof SupplierDto
+     */
+    supplierNo: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof SupplierDto
+     */
+    name: string;
+    /**
+     * 
+     * @type {object}
+     * @memberof SupplierDto
+     */
+    contactName?: object;
+    /**
+     * 
+     * @type {object}
+     * @memberof SupplierDto
+     */
+    contactPhone?: object;
+    /**
+     * 
+     * @type {string}
+     * @memberof SupplierDto
+     */
+    status: SupplierDtoStatusEnum;
+}
+
+
+/**
+ * @export
+ */
+export const SupplierDtoStatusEnum = {
+    Active: 'active',
+    Disabled: 'disabled'
+} as const;
+export type SupplierDtoStatusEnum = typeof SupplierDtoStatusEnum[keyof typeof SupplierDtoStatusEnum];
+
+/**
+ * 
+ * @export
+ * @interface SupplyOrderDto
+ */
+export interface SupplyOrderDto {
+    /**
+     * 
+     * @type {string}
+     * @memberof SupplyOrderDto
+     */
+    id: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof SupplyOrderDto
+     */
+    supplyOrderNo: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof SupplyOrderDto
+     */
+    supplierId: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof SupplyOrderDto
+     */
+    supplyProductId: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof SupplyOrderDto
+     */
+    productId: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof SupplyOrderDto
+     */
+    productTitle: string;
+    /**
+     * 
+     * @type {number}
+     * @memberof SupplyOrderDto
+     */
+    quantity: number;
+    /**
+     * 
+     * @type {number}
+     * @memberof SupplyOrderDto
+     */
+    supplyPriceCents: number;
+    /**
+     * 采购金额（分），服务端按供货价快照 × 数量计算
+     * @type {number}
+     * @memberof SupplyOrderDto
+     */
+    amountCents: number;
+    /**
+     * 
+     * @type {string}
+     * @memberof SupplyOrderDto
+     */
+    status: SupplyOrderDtoStatusEnum;
+    /**
+     * 
+     * @type {object}
+     * @memberof SupplyOrderDto
+     */
+    carrier?: object;
+    /**
+     * 
+     * @type {object}
+     * @memberof SupplyOrderDto
+     */
+    trackingNo?: object;
+    /**
+     * 
+     * @type {string}
+     * @memberof SupplyOrderDto
+     */
+    createdAt: string;
+    /**
+     * 
+     * @type {object}
+     * @memberof SupplyOrderDto
+     */
+    shippedAt?: object;
+    /**
+     * 
+     * @type {object}
+     * @memberof SupplyOrderDto
+     */
+    completedAt?: object;
+}
+
+
+/**
+ * @export
+ */
+export const SupplyOrderDtoStatusEnum = {
+    Created: 'created',
+    Shipped: 'shipped',
+    Completed: 'completed',
+    Cancelled: 'cancelled'
+} as const;
+export type SupplyOrderDtoStatusEnum = typeof SupplyOrderDtoStatusEnum[keyof typeof SupplyOrderDtoStatusEnum];
+
+/**
+ * 
+ * @export
+ * @interface SupplyOrderListDto
+ */
+export interface SupplyOrderListDto {
+    /**
+     * 
+     * @type {Array<SupplyOrderDto>}
+     * @memberof SupplyOrderListDto
+     */
+    items: Array<SupplyOrderDto>;
+    /**
+     * 
+     * @type {number}
+     * @memberof SupplyOrderListDto
+     */
+    total: number;
+}
+/**
+ * 
+ * @export
+ * @interface SupplyProductDto
+ */
+export interface SupplyProductDto {
+    /**
+     * 
+     * @type {string}
+     * @memberof SupplyProductDto
+     */
+    id: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof SupplyProductDto
+     */
+    supplierId: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof SupplyProductDto
+     */
+    productId: string;
+    /**
+     * 供货价（分），不对外展示
+     * @type {number}
+     * @memberof SupplyProductDto
+     */
+    supplyPriceCents: number;
+    /**
+     * 
+     * @type {number}
+     * @memberof SupplyProductDto
+     */
+    availableStock: number;
+    /**
+     * 
+     * @type {string}
+     * @memberof SupplyProductDto
+     */
+    status: SupplyProductDtoStatusEnum;
+    /**
+     * 
+     * @type {object}
+     * @memberof SupplyProductDto
+     */
+    rejectReason?: object;
+    /**
+     * 
+     * @type {Array<string>}
+     * @memberof SupplyProductDto
+     */
+    qualificationKeys: Array<string>;
+    /**
+     * 
+     * @type {string}
+     * @memberof SupplyProductDto
+     */
+    createdAt: string;
+}
+
+
+/**
+ * @export
+ */
+export const SupplyProductDtoStatusEnum = {
+    Draft: 'draft',
+    Submitted: 'submitted',
+    Approved: 'approved',
+    Rejected: 'rejected'
+} as const;
+export type SupplyProductDtoStatusEnum = typeof SupplyProductDtoStatusEnum[keyof typeof SupplyProductDtoStatusEnum];
+
+/**
+ * 
+ * @export
+ * @interface SupplyProductListDto
+ */
+export interface SupplyProductListDto {
+    /**
+     * 
+     * @type {Array<SupplyProductDto>}
+     * @memberof SupplyProductListDto
+     */
+    items: Array<SupplyProductDto>;
+    /**
+     * 
+     * @type {number}
+     * @memberof SupplyProductListDto
+     */
+    total: number;
 }
 /**
  * 

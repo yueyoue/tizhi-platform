@@ -3862,6 +3862,527 @@
           "admin"
         ]
       }
+    },
+    "/v1/supplier/profile": {
+      "get": {
+        "operationId": "SupplierController_profile",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplierDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "我的供货商档案",
+        "tags": [
+          "supplier"
+        ]
+      }
+    },
+    "/v1/supplier/products": {
+      "get": {
+        "operationId": "SupplierController_products",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "offset",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplyProductListDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "我的供货商品",
+        "tags": [
+          "supplier"
+        ]
+      },
+      "post": {
+        "operationId": "SupplierController_createProduct",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplyProductDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "提交供货商品（供货价/可供库存/资质）",
+        "tags": [
+          "supplier"
+        ]
+      }
+    },
+    "/v1/supplier/products/{id}": {
+      "get": {
+        "operationId": "SupplierController_product",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplyProductDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "供货商品详情（仅自己的）",
+        "tags": [
+          "supplier"
+        ]
+      }
+    },
+    "/v1/supplier/orders": {
+      "get": {
+        "operationId": "SupplierController_orders",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "offset",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplyOrderListDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "我的供货单（不含消费者信息）",
+        "tags": [
+          "supplier"
+        ]
+      }
+    },
+    "/v1/supplier/orders/{id}": {
+      "get": {
+        "operationId": "SupplierController_order",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplyOrderDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "供货单详情（仅自己的）",
+        "tags": [
+          "supplier"
+        ]
+      }
+    },
+    "/v1/supplier/orders/{id}/ship": {
+      "post": {
+        "operationId": "SupplierController_ship",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplyOrderDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "供货单发货（填承运商与物流单号）",
+        "tags": [
+          "supplier"
+        ]
+      }
+    },
+    "/v1/supplier/settlements": {
+      "get": {
+        "operationId": "SupplierController_settlements",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettlementListDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "我的结算单（金额服务端汇总）",
+        "tags": [
+          "supplier"
+        ]
+      }
+    },
+    "/v1/admin/supply/products": {
+      "get": {
+        "operationId": "AdminSupplyController_products",
+        "parameters": [
+          {
+            "name": "status",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplyProductListDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "供货商品列表（平台审核视角）",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/supply/products/{id}/review": {
+      "post": {
+        "operationId": "AdminSupplyController_review",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplyProductDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "审核供货商品（approve / reject 需原因）",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/supply/orders": {
+      "post": {
+        "operationId": "AdminSupplyController_createOrder",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplyOrderDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "创建采购供货单（供货价快照，扣可供库存）",
+        "tags": [
+          "admin"
+        ]
+      },
+      "get": {
+        "operationId": "AdminSupplyController_orders",
+        "parameters": [
+          {
+            "name": "status",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplyOrderListDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "供货单列表",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/supply/orders/{id}/complete": {
+      "post": {
+        "operationId": "AdminSupplyController_completeOrder",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplyOrderDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "确认供货单完成（仅已发货，进入结算周期）",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/supply/settlements": {
+      "post": {
+        "operationId": "AdminSupplyController_createSettlement",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettlementDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "生成结算单（金额按周期内完成供货单服务端汇总）",
+        "tags": [
+          "admin"
+        ]
+      },
+      "get": {
+        "operationId": "AdminSupplyController_settlements",
+        "parameters": [
+          {
+            "name": "supplierId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettlementListDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "结算单列表",
+        "tags": [
+          "admin"
+        ]
+      }
     }
   },
   "info": {
@@ -7865,6 +8386,266 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ReviewDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ]
+      },
+      "SupplierDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "supplierNo": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "contactName": {
+            "type": "object"
+          },
+          "contactPhone": {
+            "type": "object"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "disabled"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "supplierNo",
+          "name",
+          "status"
+        ]
+      },
+      "SupplyProductDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "supplierId": {
+            "type": "string"
+          },
+          "productId": {
+            "type": "string"
+          },
+          "supplyPriceCents": {
+            "type": "number",
+            "description": "供货价（分），不对外展示"
+          },
+          "availableStock": {
+            "type": "number"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "submitted",
+              "approved",
+              "rejected"
+            ]
+          },
+          "rejectReason": {
+            "type": "object"
+          },
+          "qualificationKeys": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "createdAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "supplierId",
+          "productId",
+          "supplyPriceCents",
+          "availableStock",
+          "status",
+          "qualificationKeys",
+          "createdAt"
+        ]
+      },
+      "SupplyProductListDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SupplyProductDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ]
+      },
+      "SupplyOrderDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "supplyOrderNo": {
+            "type": "string"
+          },
+          "supplierId": {
+            "type": "string"
+          },
+          "supplyProductId": {
+            "type": "string"
+          },
+          "productId": {
+            "type": "string"
+          },
+          "productTitle": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "number"
+          },
+          "supplyPriceCents": {
+            "type": "number"
+          },
+          "amountCents": {
+            "type": "number",
+            "description": "采购金额（分），服务端按供货价快照 × 数量计算"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "created",
+              "shipped",
+              "completed",
+              "cancelled"
+            ]
+          },
+          "carrier": {
+            "type": "object"
+          },
+          "trackingNo": {
+            "type": "object"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "shippedAt": {
+            "type": "object"
+          },
+          "completedAt": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "supplyOrderNo",
+          "supplierId",
+          "supplyProductId",
+          "productId",
+          "productTitle",
+          "quantity",
+          "supplyPriceCents",
+          "amountCents",
+          "status",
+          "createdAt"
+        ]
+      },
+      "SupplyOrderListDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SupplyOrderDto"
+            }
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ]
+      },
+      "SettlementDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "statementNo": {
+            "type": "string"
+          },
+          "supplierId": {
+            "type": "string"
+          },
+          "periodStart": {
+            "type": "string"
+          },
+          "periodEnd": {
+            "type": "string"
+          },
+          "amountCents": {
+            "type": "number",
+            "description": "结算金额（分），服务端按完成供货单汇总"
+          },
+          "deductionCents": {
+            "type": "number"
+          },
+          "invoiceNo": {
+            "type": "object"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "confirmed",
+              "paid"
+            ]
+          },
+          "createdAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "statementNo",
+          "supplierId",
+          "periodStart",
+          "periodEnd",
+          "amountCents",
+          "deductionCents",
+          "status",
+          "createdAt"
+        ]
+      },
+      "SettlementListDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SettlementDto"
             }
           },
           "total": {
