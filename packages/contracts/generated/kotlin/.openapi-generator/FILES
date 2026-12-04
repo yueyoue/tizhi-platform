@@ -61,6 +61,7 @@ docs/DeletionStatusResponseDto.md
 docs/FoodDto.md
 docs/FoodListDto.md
 docs/HealthResponseDto.md
+docs/InvoiceDto.md
 docs/LabelGroupDto.md
 docs/LabelGroupsDto.md
 docs/LabelItemDto.md
@@ -215,6 +216,7 @@ src/main/kotlin/org/openapitools/client/models/DeletionStatusResponseDto.kt
 src/main/kotlin/org/openapitools/client/models/FoodDto.kt
 src/main/kotlin/org/openapitools/client/models/FoodListDto.kt
 src/main/kotlin/org/openapitools/client/models/HealthResponseDto.kt
+src/main/kotlin/org/openapitools/client/models/InvoiceDto.kt
 src/main/kotlin/org/openapitools/client/models/LabelGroupDto.kt
 src/main/kotlin/org/openapitools/client/models/LabelGroupsDto.kt
 src/main/kotlin/org/openapitools/client/models/LabelItemDto.kt

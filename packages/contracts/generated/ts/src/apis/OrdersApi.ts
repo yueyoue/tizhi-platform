@@ -17,6 +17,7 @@ import * as runtime from '../runtime';
 import type {
   AfterSaleDto,
   AfterSaleListDto,
+  InvoiceDto,
   LogisticsDto,
   OrderDto,
   OrderListDto,
@@ -28,6 +29,14 @@ export interface AfterSaleControllerApplyRequest {
 }
 
 export interface AfterSaleControllerListRequest {
+    id: string;
+}
+
+export interface InvoiceControllerApplyRequest {
+    id: string;
+}
+
+export interface InvoiceControllerGetRequest {
     id: string;
 }
 
@@ -115,6 +124,72 @@ export class OrdersApi extends runtime.BaseAPI {
      */
     async afterSaleControllerList(requestParameters: AfterSaleControllerListRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<AfterSaleListDto> {
         const response = await this.afterSaleControllerListRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * 申请电子发票（一单一票；同参数重复申请幂等）
+     */
+    async invoiceControllerApplyRaw(requestParameters: InvoiceControllerApplyRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<InvoiceDto>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling invoiceControllerApply().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/orders/{id}/invoice`.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id']))),
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 申请电子发票（一单一票；同参数重复申请幂等）
+     */
+    async invoiceControllerApply(requestParameters: InvoiceControllerApplyRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<InvoiceDto> {
+        const response = await this.invoiceControllerApplyRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * 查询发票申请状态（仅本人订单）
+     */
+    async invoiceControllerGetRaw(requestParameters: InvoiceControllerGetRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<InvoiceDto>> {
+        if (requestParameters['id'] == null) {
+            throw new runtime.RequiredError(
+                'id',
+                'Required parameter "id" was null or undefined when calling invoiceControllerGet().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/orders/{id}/invoice`.replace(`{${"id"}}`, encodeURIComponent(String(requestParameters['id']))),
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 查询发票申请状态（仅本人订单）
+     */
+    async invoiceControllerGet(requestParameters: InvoiceControllerGetRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<InvoiceDto> {
+        const response = await this.invoiceControllerGetRaw(requestParameters, initOverrides);
         return await response.value();
     }
 

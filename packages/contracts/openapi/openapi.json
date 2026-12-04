@@ -2648,6 +2648,76 @@
         ]
       }
     },
+    "/v1/orders/{id}/invoice": {
+      "post": {
+        "operationId": "InvoiceController_apply",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvoiceDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "申请电子发票（一单一票；同参数重复申请幂等）",
+        "tags": [
+          "orders"
+        ]
+      },
+      "get": {
+        "operationId": "InvoiceController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvoiceDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "查询发票申请状态（仅本人订单）",
+        "tags": [
+          "orders"
+        ]
+      }
+    },
     "/v1/payments": {
       "post": {
         "operationId": "PaymentController_create",
@@ -6546,6 +6616,83 @@
         "required": [
           "items",
           "total"
+        ]
+      },
+      "InvoiceDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "invoiceNo": {
+            "type": "string"
+          },
+          "orderId": {
+            "type": "string"
+          },
+          "titleType": {
+            "type": "string",
+            "enum": [
+              "personal",
+              "company"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "taxNo": {
+            "type": "object"
+          },
+          "email": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "object"
+          },
+          "amountCents": {
+            "type": "number",
+            "description": "开票金额（分），服务端计算（S1）"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "applied",
+              "issuing",
+              "issued",
+              "failed",
+              "cancelled"
+            ]
+          },
+          "provider": {
+            "type": "string"
+          },
+          "providerInvoiceNo": {
+            "type": "object"
+          },
+          "downloadUrl": {
+            "type": "object"
+          },
+          "failReason": {
+            "type": "object"
+          },
+          "appliedAt": {
+            "type": "string"
+          },
+          "issuedAt": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "invoiceNo",
+          "orderId",
+          "titleType",
+          "title",
+          "email",
+          "amountCents",
+          "status",
+          "provider",
+          "appliedAt"
         ]
       },
       "PaymentDto": {

@@ -6,6 +6,8 @@ All URIs are relative to *http://localhost*
 | ------------- | ------------- | ------------- |
 | [**afterSaleControllerApply**](OrdersApi.md#afterSaleControllerApply) | **POST** /v1/orders/{id}/after-sales | 申请售后（按订单项数量；completed 需在 7 天内；金额服务端计算） |
 | [**afterSaleControllerList**](OrdersApi.md#afterSaleControllerList) | **GET** /v1/orders/{id}/after-sales | 本人订单的售后记录（他人订单 403 + denied 审计） |
+| [**invoiceControllerApply**](OrdersApi.md#invoiceControllerApply) | **POST** /v1/orders/{id}/invoice | 申请电子发票（一单一票；同参数重复申请幂等） |
+| [**invoiceControllerGet**](OrdersApi.md#invoiceControllerGet) | **GET** /v1/orders/{id}/invoice | 查询发票申请状态（仅本人订单） |
 | [**orderControllerCancel**](OrdersApi.md#orderControllerCancel) | **POST** /v1/orders/{id}/cancel | 取消订单（仅待支付；取消回补库存） |
 | [**orderControllerConfirm**](OrdersApi.md#orderControllerConfirm) | **POST** /v1/orders/{id}/confirm | 确认收货（仅已发货 → 已完成） |
 | [**orderControllerCreate**](OrdersApi.md#orderControllerCreate) | **POST** /v1/orders | 下单（服务端重算金额、事务扣库存、幂等键防重复下单） |
@@ -93,6 +95,94 @@ try {
 ### Return type
 
 [**AfterSaleListDto**](AfterSaleListDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a id="invoiceControllerApply"></a>
+# **invoiceControllerApply**
+> InvoiceDto invoiceControllerApply(id)
+
+申请电子发票（一单一票；同参数重复申请幂等）
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = OrdersApi()
+val id : kotlin.String = id_example // kotlin.String | 
+try {
+    val result : InvoiceDto = apiInstance.invoiceControllerApply(id)
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling OrdersApi#invoiceControllerApply")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling OrdersApi#invoiceControllerApply")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **id** | **kotlin.String**|  | |
+
+### Return type
+
+[**InvoiceDto**](InvoiceDto.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a id="invoiceControllerGet"></a>
+# **invoiceControllerGet**
+> InvoiceDto invoiceControllerGet(id)
+
+查询发票申请状态（仅本人订单）
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = OrdersApi()
+val id : kotlin.String = id_example // kotlin.String | 
+try {
+    val result : InvoiceDto = apiInstance.invoiceControllerGet(id)
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling OrdersApi#invoiceControllerGet")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling OrdersApi#invoiceControllerGet")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+| Name | Type | Description  | Notes |
+| ------------- | ------------- | ------------- | ------------- |
+| **id** | **kotlin.String**|  | |
+
+### Return type
+
+[**InvoiceDto**](InvoiceDto.md)
 
 ### Authorization
 

@@ -67,21 +67,25 @@ export class InvoiceService {
 
     const existing = await this.prisma.invoice.findUnique({ where: { orderId } });
     if (existing) {
+      const same = this.fingerprintOf(existing) === key;
       if (existing.status === 'failed') {
-        // 失败票允许用新参数重提：先取消旧票，再按新申请创建
+        // 失败票同参数重试沿用原单号（不新建行），不同参数按冲突处理
+        if (!same) {
+          throw new ConflictException('该订单已有发票申请，抬头或金额与本次申请不一致');
+        }
         await this.prisma.invoice.update({
           where: { id: existing.id },
-          data: { status: 'cancelled', failReason: null },
+          data: { status: 'issuing', failReason: null },
         });
-      } else if (this.fingerprintOf(existing) === key) {
-        return existing;
-      } else {
-        throw new ConflictException('该订单已申请发票，抬头或金额与本次申请不一致');
+        return this.issue(existing, order, input, amountCents);
       }
+      if (same) {
+        return existing;
+      }
+      throw new ConflictException('该订单已申请发票，抬头或金额与本次申请不一致');
     }
 
-    const created = await this.createInvoice(userId, order, input, amountCents, key, ctx);
-    return created;
+    return this.createInvoice(userId, order, input, amountCents, key, ctx);
   }
 
   async getForUser(userId: string, orderId: string, ctx: AuditContext): Promise<Invoice> {
@@ -165,9 +169,19 @@ export class InvoiceService {
       after: { orderId: order.id, invoiceNo, amountCents, titleType: input.titleType },
     });
 
+    return this.issue(created, order, input, amountCents);
+  }
+
+  /** 调开票通道并落回执；失败落 failed 与原因，供同参数重试 */
+  private async issue(
+    invoice: Invoice,
+    order: Order,
+    input: ApplyInput,
+    amountCents: number,
+  ): Promise<Invoice> {
     try {
       const result = await this.provider.issue({
-        invoiceNo,
+        invoiceNo: invoice.invoiceNo,
         orderNo: order.orderNo,
         amountCents,
         titleType: input.titleType,
@@ -177,7 +191,7 @@ export class InvoiceService {
         phone: input.phone ?? null,
       });
       return await this.prisma.invoice.update({
-        where: { id: created.id },
+        where: { id: invoice.id },
         data: {
           status: 'issued',
           providerInvoiceNo: result.providerInvoiceNo,
@@ -188,7 +202,7 @@ export class InvoiceService {
       });
     } catch (error) {
       await this.prisma.invoice.update({
-        where: { id: created.id },
+        where: { id: invoice.id },
         data: {
           status: 'failed',
           failReason: error instanceof Error ? error.message.slice(0, 200) : '开票通道异常',

@@ -131,6 +131,8 @@ All URIs are relative to *http://localhost*
 | *ConsentApi* | [**consentControllerStatus**](docs/ConsentApi.md#consentcontrollerstatus) | **GET** /v1/consents/status | 当前用户各协议的同意状态 |
 | *OrdersApi* | [**afterSaleControllerApply**](docs/OrdersApi.md#aftersalecontrollerapply) | **POST** /v1/orders/{id}/after-sales | 申请售后（按订单项数量；completed 需在 7 天内；金额服务端计算） |
 | *OrdersApi* | [**afterSaleControllerList**](docs/OrdersApi.md#aftersalecontrollerlist) | **GET** /v1/orders/{id}/after-sales | 本人订单的售后记录（他人订单 403 + denied 审计） |
+| *OrdersApi* | [**invoiceControllerApply**](docs/OrdersApi.md#invoicecontrollerapply) | **POST** /v1/orders/{id}/invoice | 申请电子发票（一单一票；同参数重复申请幂等） |
+| *OrdersApi* | [**invoiceControllerGet**](docs/OrdersApi.md#invoicecontrollerget) | **GET** /v1/orders/{id}/invoice | 查询发票申请状态（仅本人订单） |
 | *OrdersApi* | [**orderControllerCancel**](docs/OrdersApi.md#ordercontrollercancel) | **POST** /v1/orders/{id}/cancel | 取消订单（仅待支付；取消回补库存） |
 | *OrdersApi* | [**orderControllerConfirm**](docs/OrdersApi.md#ordercontrollerconfirm) | **POST** /v1/orders/{id}/confirm | 确认收货（仅已发货 → 已完成） |
 | *OrdersApi* | [**orderControllerCreate**](docs/OrdersApi.md#ordercontrollercreate) | **POST** /v1/orders | 下单（服务端重算金额、事务扣库存、幂等键防重复下单） |
@@ -213,6 +215,7 @@ All URIs are relative to *http://localhost*
  - [org.openapitools.client.models.FoodDto](docs/FoodDto.md)
  - [org.openapitools.client.models.FoodListDto](docs/FoodListDto.md)
  - [org.openapitools.client.models.HealthResponseDto](docs/HealthResponseDto.md)
+ - [org.openapitools.client.models.InvoiceDto](docs/InvoiceDto.md)
  - [org.openapitools.client.models.LabelGroupDto](docs/LabelGroupDto.md)
  - [org.openapitools.client.models.LabelGroupsDto](docs/LabelGroupsDto.md)
  - [org.openapitools.client.models.LabelItemDto](docs/LabelItemDto.md)
