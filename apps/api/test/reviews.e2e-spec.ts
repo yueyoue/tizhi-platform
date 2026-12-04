@@ -4,9 +4,9 @@ import request from 'supertest';
 
 import { createApp } from '../src/app';
 
-const OPS_PHONE = '13988883901';
-const BUYER_PHONE = '13988883902';
-const OTHER_PHONE = '13988883903';
+const OPS_PHONE = '13988884201';
+const BUYER_PHONE = '13988884202';
+const OTHER_PHONE = '13988884203';
 const PHONES = [OPS_PHONE, BUYER_PHONE, OTHER_PHONE];
 const DEVICE = 'device-e2e-t310';
 const PREFIX = 'T310E2E';

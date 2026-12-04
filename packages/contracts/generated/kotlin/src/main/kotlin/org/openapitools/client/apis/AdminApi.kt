@@ -29,6 +29,7 @@ import org.openapitools.client.models.AdviceVersionDetailDto
 import org.openapitools.client.models.AdviceVersionDto
 import org.openapitools.client.models.AdviceVersionListDto
 import org.openapitools.client.models.AfterSaleDto
+import org.openapitools.client.models.AfterSaleListDto
 import org.openapitools.client.models.AiCachePurgeDto
 import org.openapitools.client.models.AiHealthDto
 import org.openapitools.client.models.AiInvocationListDto
@@ -42,6 +43,7 @@ import org.openapitools.client.models.LabelGroupsDto
 import org.openapitools.client.models.LabelPhraseListDto
 import org.openapitools.client.models.LabelUpdateResponseDto
 import org.openapitools.client.models.OrderDto
+import org.openapitools.client.models.OrderListDto
 import org.openapitools.client.models.PaymentReconcileResultDto
 import org.openapitools.client.models.ProductCategoryDto
 import org.openapitools.client.models.ProductCategoryListDto
@@ -83,6 +85,96 @@ class AdminApi(basePath: kotlin.String = defaultBasePath, client: Call.Factory =
         val defaultBasePath: String by lazy {
             System.getProperties().getProperty(ApiClient.baseUrlKey, "http://localhost")
         }
+    }
+
+    /**
+     * 后台售后列表（状态/类型筛选 + 分页）
+     * 
+     * @param status 
+     * @param type 
+     * @param orderId 
+     * @param limit 
+     * @param offset 
+     * @return AfterSaleListDto
+     * @throws IllegalStateException If the request is not correctly configured
+     * @throws IOException Rethrows the OkHttp execute method exception
+     * @throws UnsupportedOperationException If the API returns an informational or redirection response
+     * @throws ClientException If the API returns a client error response
+     * @throws ServerException If the API returns a server error response
+     */
+    @Suppress("UNCHECKED_CAST")
+    @Throws(IllegalStateException::class, IOException::class, UnsupportedOperationException::class, ClientException::class, ServerException::class)
+    fun adminAfterSaleControllerList(status: kotlin.String, type: kotlin.String, orderId: kotlin.String, limit: kotlin.String, offset: kotlin.String) : AfterSaleListDto {
+        val localVarResponse = adminAfterSaleControllerListWithHttpInfo(status = status, type = type, orderId = orderId, limit = limit, offset = offset)
+
+        return when (localVarResponse.responseType) {
+            ResponseType.Success -> (localVarResponse as Success<*>).data as AfterSaleListDto
+            ResponseType.Informational -> throw UnsupportedOperationException("Client does not support Informational responses.")
+            ResponseType.Redirection -> throw UnsupportedOperationException("Client does not support Redirection responses.")
+            ResponseType.ClientError -> {
+                val localVarError = localVarResponse as ClientError<*>
+                throw ClientException("Client error : ${localVarError.statusCode} ${localVarError.message.orEmpty()}", localVarError.statusCode, localVarResponse)
+            }
+            ResponseType.ServerError -> {
+                val localVarError = localVarResponse as ServerError<*>
+                throw ServerException("Server error : ${localVarError.statusCode} ${localVarError.message.orEmpty()} ${localVarError.body}", localVarError.statusCode, localVarResponse)
+            }
+        }
+    }
+
+    /**
+     * 后台售后列表（状态/类型筛选 + 分页）
+     * 
+     * @param status 
+     * @param type 
+     * @param orderId 
+     * @param limit 
+     * @param offset 
+     * @return ApiResponse<AfterSaleListDto?>
+     * @throws IllegalStateException If the request is not correctly configured
+     * @throws IOException Rethrows the OkHttp execute method exception
+     */
+    @Suppress("UNCHECKED_CAST")
+    @Throws(IllegalStateException::class, IOException::class)
+    fun adminAfterSaleControllerListWithHttpInfo(status: kotlin.String, type: kotlin.String, orderId: kotlin.String, limit: kotlin.String, offset: kotlin.String) : ApiResponse<AfterSaleListDto?> {
+        val localVariableConfig = adminAfterSaleControllerListRequestConfig(status = status, type = type, orderId = orderId, limit = limit, offset = offset)
+
+        return request<Unit, AfterSaleListDto>(
+            localVariableConfig
+        )
+    }
+
+    /**
+     * To obtain the request config of the operation adminAfterSaleControllerList
+     *
+     * @param status 
+     * @param type 
+     * @param orderId 
+     * @param limit 
+     * @param offset 
+     * @return RequestConfig
+     */
+    fun adminAfterSaleControllerListRequestConfig(status: kotlin.String, type: kotlin.String, orderId: kotlin.String, limit: kotlin.String, offset: kotlin.String) : RequestConfig<Unit> {
+        val localVariableBody = null
+        val localVariableQuery: MultiValueMap = mutableMapOf<kotlin.String, kotlin.collections.List<kotlin.String>>()
+            .apply {
+                put("status", listOf(status.toString()))
+                put("type", listOf(type.toString()))
+                put("orderId", listOf(orderId.toString()))
+                put("limit", listOf(limit.toString()))
+                put("offset", listOf(offset.toString()))
+            }
+        val localVariableHeaders: MutableMap<String, String> = mutableMapOf()
+        localVariableHeaders["Accept"] = "application/json"
+
+        return RequestConfig(
+            method = RequestMethod.GET,
+            path = "/v1/admin/after-sales",
+            query = localVariableQuery,
+            headers = localVariableHeaders,
+            requiresAuthentication = false,
+            body = localVariableBody
+        )
     }
 
     /**
@@ -2178,6 +2270,163 @@ class AdminApi(basePath: kotlin.String = defaultBasePath, client: Call.Factory =
         return RequestConfig(
             method = RequestMethod.GET,
             path = "/v1/admin/users",
+            query = localVariableQuery,
+            headers = localVariableHeaders,
+            requiresAuthentication = false,
+            body = localVariableBody
+        )
+    }
+
+    /**
+     * 后台订单详情（条目快照/金额/收货快照）
+     * 
+     * @param id 
+     * @return OrderDto
+     * @throws IllegalStateException If the request is not correctly configured
+     * @throws IOException Rethrows the OkHttp execute method exception
+     * @throws UnsupportedOperationException If the API returns an informational or redirection response
+     * @throws ClientException If the API returns a client error response
+     * @throws ServerException If the API returns a server error response
+     */
+    @Suppress("UNCHECKED_CAST")
+    @Throws(IllegalStateException::class, IOException::class, UnsupportedOperationException::class, ClientException::class, ServerException::class)
+    fun adminOrderControllerDetail(id: kotlin.String) : OrderDto {
+        val localVarResponse = adminOrderControllerDetailWithHttpInfo(id = id)
+
+        return when (localVarResponse.responseType) {
+            ResponseType.Success -> (localVarResponse as Success<*>).data as OrderDto
+            ResponseType.Informational -> throw UnsupportedOperationException("Client does not support Informational responses.")
+            ResponseType.Redirection -> throw UnsupportedOperationException("Client does not support Redirection responses.")
+            ResponseType.ClientError -> {
+                val localVarError = localVarResponse as ClientError<*>
+                throw ClientException("Client error : ${localVarError.statusCode} ${localVarError.message.orEmpty()}", localVarError.statusCode, localVarResponse)
+            }
+            ResponseType.ServerError -> {
+                val localVarError = localVarResponse as ServerError<*>
+                throw ServerException("Server error : ${localVarError.statusCode} ${localVarError.message.orEmpty()} ${localVarError.body}", localVarError.statusCode, localVarResponse)
+            }
+        }
+    }
+
+    /**
+     * 后台订单详情（条目快照/金额/收货快照）
+     * 
+     * @param id 
+     * @return ApiResponse<OrderDto?>
+     * @throws IllegalStateException If the request is not correctly configured
+     * @throws IOException Rethrows the OkHttp execute method exception
+     */
+    @Suppress("UNCHECKED_CAST")
+    @Throws(IllegalStateException::class, IOException::class)
+    fun adminOrderControllerDetailWithHttpInfo(id: kotlin.String) : ApiResponse<OrderDto?> {
+        val localVariableConfig = adminOrderControllerDetailRequestConfig(id = id)
+
+        return request<Unit, OrderDto>(
+            localVariableConfig
+        )
+    }
+
+    /**
+     * To obtain the request config of the operation adminOrderControllerDetail
+     *
+     * @param id 
+     * @return RequestConfig
+     */
+    fun adminOrderControllerDetailRequestConfig(id: kotlin.String) : RequestConfig<Unit> {
+        val localVariableBody = null
+        val localVariableQuery: MultiValueMap = mutableMapOf()
+        val localVariableHeaders: MutableMap<String, String> = mutableMapOf()
+        localVariableHeaders["Accept"] = "application/json"
+
+        return RequestConfig(
+            method = RequestMethod.GET,
+            path = "/v1/admin/orders/{id}".replace("{"+"id"+"}", encodeURIComponent(id.toString())),
+            query = localVariableQuery,
+            headers = localVariableHeaders,
+            requiresAuthentication = false,
+            body = localVariableBody
+        )
+    }
+
+    /**
+     * 后台订单列表（状态/订单号/收货人检索 + 分页）
+     * 
+     * @param status 
+     * @param keyword 
+     * @param limit 
+     * @param offset 
+     * @return OrderListDto
+     * @throws IllegalStateException If the request is not correctly configured
+     * @throws IOException Rethrows the OkHttp execute method exception
+     * @throws UnsupportedOperationException If the API returns an informational or redirection response
+     * @throws ClientException If the API returns a client error response
+     * @throws ServerException If the API returns a server error response
+     */
+    @Suppress("UNCHECKED_CAST")
+    @Throws(IllegalStateException::class, IOException::class, UnsupportedOperationException::class, ClientException::class, ServerException::class)
+    fun adminOrderControllerList(status: kotlin.String, keyword: kotlin.String, limit: kotlin.String, offset: kotlin.String) : OrderListDto {
+        val localVarResponse = adminOrderControllerListWithHttpInfo(status = status, keyword = keyword, limit = limit, offset = offset)
+
+        return when (localVarResponse.responseType) {
+            ResponseType.Success -> (localVarResponse as Success<*>).data as OrderListDto
+            ResponseType.Informational -> throw UnsupportedOperationException("Client does not support Informational responses.")
+            ResponseType.Redirection -> throw UnsupportedOperationException("Client does not support Redirection responses.")
+            ResponseType.ClientError -> {
+                val localVarError = localVarResponse as ClientError<*>
+                throw ClientException("Client error : ${localVarError.statusCode} ${localVarError.message.orEmpty()}", localVarError.statusCode, localVarResponse)
+            }
+            ResponseType.ServerError -> {
+                val localVarError = localVarResponse as ServerError<*>
+                throw ServerException("Server error : ${localVarError.statusCode} ${localVarError.message.orEmpty()} ${localVarError.body}", localVarError.statusCode, localVarResponse)
+            }
+        }
+    }
+
+    /**
+     * 后台订单列表（状态/订单号/收货人检索 + 分页）
+     * 
+     * @param status 
+     * @param keyword 
+     * @param limit 
+     * @param offset 
+     * @return ApiResponse<OrderListDto?>
+     * @throws IllegalStateException If the request is not correctly configured
+     * @throws IOException Rethrows the OkHttp execute method exception
+     */
+    @Suppress("UNCHECKED_CAST")
+    @Throws(IllegalStateException::class, IOException::class)
+    fun adminOrderControllerListWithHttpInfo(status: kotlin.String, keyword: kotlin.String, limit: kotlin.String, offset: kotlin.String) : ApiResponse<OrderListDto?> {
+        val localVariableConfig = adminOrderControllerListRequestConfig(status = status, keyword = keyword, limit = limit, offset = offset)
+
+        return request<Unit, OrderListDto>(
+            localVariableConfig
+        )
+    }
+
+    /**
+     * To obtain the request config of the operation adminOrderControllerList
+     *
+     * @param status 
+     * @param keyword 
+     * @param limit 
+     * @param offset 
+     * @return RequestConfig
+     */
+    fun adminOrderControllerListRequestConfig(status: kotlin.String, keyword: kotlin.String, limit: kotlin.String, offset: kotlin.String) : RequestConfig<Unit> {
+        val localVariableBody = null
+        val localVariableQuery: MultiValueMap = mutableMapOf<kotlin.String, kotlin.collections.List<kotlin.String>>()
+            .apply {
+                put("status", listOf(status.toString()))
+                put("keyword", listOf(keyword.toString()))
+                put("limit", listOf(limit.toString()))
+                put("offset", listOf(offset.toString()))
+            }
+        val localVariableHeaders: MutableMap<String, String> = mutableMapOf()
+        localVariableHeaders["Accept"] = "application/json"
+
+        return RequestConfig(
+            method = RequestMethod.GET,
+            path = "/v1/admin/orders",
             query = localVariableQuery,
             headers = localVariableHeaders,
             requiresAuthentication = false,

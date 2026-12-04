@@ -14,6 +14,7 @@ import { AuditContext, AuditService } from '../admin/audit.service';
 import { statusLabel } from '../order/order-state';
 import { PAYMENT_PROVIDER, PaymentProvider } from '../payment/payment-provider';
 import {
+  adminAfterSaleListQuerySchema,
   afterSaleCreateSchema,
   afterSaleReviewSchema,
   parseAfterSaleBody,
@@ -160,6 +161,26 @@ export class AfterSaleService {
       orderBy: { createdAt: 'desc' },
     });
     return { items, total: items.length };
+  }
+
+  /** 后台售后列表（T3.12）：状态/类型筛选 + 分页，供运营审核入口使用 */
+  async listForAdmin(query: unknown): Promise<{ items: AfterSale[]; total: number }> {
+    const parsed = parseAfterSaleBody(adminAfterSaleListQuerySchema, query ?? {});
+    const where: Prisma.AfterSaleWhereInput = {
+      ...(parsed.status ? { status: parsed.status } : {}),
+      ...(parsed.type ? { type: parsed.type } : {}),
+      ...(parsed.orderId ? { orderId: parsed.orderId } : {}),
+    };
+    const [items, total] = await Promise.all([
+      this.prisma.afterSale.findMany({
+        where,
+        orderBy: { createdAt: 'desc' },
+        take: parsed.limit,
+        skip: parsed.offset,
+      }),
+      this.prisma.afterSale.count({ where }),
+    ]);
+    return { items, total };
   }
 
   async review(
