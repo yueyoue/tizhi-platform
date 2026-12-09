@@ -6,7 +6,6 @@ import { AuthModule } from '../auth/auth.module';
 import { ComplianceAdminController } from './compliance-admin.controller';
 import { ComplianceCoreModule } from './compliance-core.module';
 import { ComplianceController } from './compliance.controller';
-import { ComplianceService } from './compliance.service';
 
 /**
  * 合规引擎（T2.8，需求 §4.3.2 / §4.4 / §5.1）。
@@ -22,6 +21,7 @@ import { ComplianceService } from './compliance.service';
   imports: [AuthModule, AdminModule, ComplianceCoreModule],
   controllers: [ComplianceController, ComplianceAdminController],
   providers: [PrismaService],
-  exports: [ComplianceService],
+  // 重导出整个内核模块：Nest 不允许直接 export 未列入本模块 providers 的服务 token
+  exports: [ComplianceCoreModule],
 })
 export class ComplianceModule {}
