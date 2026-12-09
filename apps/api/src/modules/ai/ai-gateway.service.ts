@@ -3,6 +3,7 @@ import {
   fallbackInterpretation,
   primaryRejectReason,
   validateAiOutput,
+  type AiOutput,
   type AiRejectReason,
   type AgeBand,
   type ScoringResult,
@@ -10,6 +11,7 @@ import {
 import type { Prisma } from '@prisma/client';
 import { createHash } from 'node:crypto';
 
+import { ComplianceService, type ComplianceCheckView } from '../compliance/compliance.service';
 import { AiService, type AiCachePayload } from './ai.service';
 import {
   LLM_PROVIDER,
@@ -92,7 +94,9 @@ export function conclusionDigest(conclusion: ScoringResult): string {
 /**
  * AI 网关编排（T2.7，需求 §4.1.7 三道校验 + §8.2 缓存与降级，验收 A10）。
  *
- * 调用顺序：取提示词 → 查缓存 → 调模型（硬超时）→ 校验 → 写缓存/回落。
+ * 调用顺序：取提示词 → 查缓存 → 调模型（硬超时）→ V1–V9 契约校验 → 合规词库校验
+ * （T5.1 `ai_output` 场景）→ 写缓存/回落。两层校验共用同一份词库但职责不同：前者防
+ * 模型乱写结构，后者统一出规则 ID 与不可篡改的命中留痕；命中任一即整包回落预置文案。
  * 无论走哪条分支都会写一条留痕；任何失败都**不抛错**，只返回 fallback，
  * 保证「模型故障不影响报告生成」。
  */
@@ -100,6 +104,7 @@ export function conclusionDigest(conclusion: ScoringResult): string {
 export class AiGatewayService {
   constructor(
     private readonly ai: AiService,
+    private readonly compliance: ComplianceService,
     @Inject(LLM_PROVIDER) private readonly provider: LlmProvider,
   ) {}
 
@@ -258,6 +263,32 @@ export class AiGatewayService {
       return fallback('rejected', reason, prompt.version);
     }
 
+    // T5.1：V1–V9 通过后仍要过统一合规引擎（如 C3「祛湿」不在 AI 疗效词表内）。
+    // 命中即整包拒绝并写命中日志，不把违规文案写进缓存或报告。
+    const blocked = await this.firstComplianceBlock(input, validation.output);
+    if (blocked) {
+      await this.ai.recordInvocation({
+        userId: input.userId,
+        assessmentSessionId: input.assessmentSessionId,
+        provider: completion.provider,
+        model: completion.model,
+        modelVersion: completion.modelVersion,
+        promptVersion: prompt.version,
+        status: 'rejected',
+        reasonCode: 'banned_word',
+        latencyMs: completion.latencyMs,
+        inputDigest: digest,
+        requestSummary,
+        responseRaw: completion.text,
+        validationErrors: {
+          source: 'compliance',
+          ruleSetVersion: blocked.ruleSetVersion,
+          hits: blocked.hits.map((hit) => ({ ruleId: hit.ruleId, term: hit.term })),
+        } as unknown as Prisma.InputJsonValue,
+      });
+      return fallback('rejected', 'banned_word', prompt.version);
+    }
+
     const payload: AiCachePayload = {
       interpretation: validation.output.interpretation,
       adviceBodies: Object.fromEntries(
@@ -295,6 +326,36 @@ export class AiGatewayService {
       status: 'success',
       reason: null,
     };
+  }
+
+  /**
+   * T5.1 六入口之一：模型输出逐字段过 `ai_output` 场景。
+   * 命中即返回第一条拦截结果；`ComplianceService.check` 已把每次命中写入 append-only 日志。
+   */
+  private async firstComplianceBlock(
+    input: AiRewriteInput,
+    output: AiOutput,
+  ): Promise<ComplianceCheckView | null> {
+    const fields = [
+      { name: 'interpretation', text: output.interpretation },
+      ...output.suggestions.map((suggestion, index) => ({
+        name: `suggestions.${index}.body`,
+        text: suggestion.body,
+      })),
+    ];
+    for (const field of fields) {
+      const check = await this.compliance.check({
+        scene: 'ai_output',
+        text: field.text,
+        field: field.name,
+        subjectType: 'ai_output',
+        subjectId: input.assessmentSessionId,
+        actorId: input.userId,
+        clientType: 'app',
+      });
+      if (check.verdict === 'block') return check;
+    }
+    return null;
   }
 
   /** 送模型的结论段：只有维度、档位、分数与年龄段，不含作答明细与身份信息 */
