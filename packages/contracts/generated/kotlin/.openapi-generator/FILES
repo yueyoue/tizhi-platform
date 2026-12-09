@@ -61,6 +61,7 @@ docs/ContentListDto.md
 docs/ContentVersionDto.md
 docs/ContentVersionListDto.md
 docs/ContentsApi.md
+docs/CsReplyCheckRequestDto.md
 docs/DeletionRequestDto.md
 docs/DeletionStatusResponseDto.md
 docs/EventsApi.md
@@ -244,6 +245,7 @@ src/main/kotlin/org/openapitools/client/models/ContentDto.kt
 src/main/kotlin/org/openapitools/client/models/ContentListDto.kt
 src/main/kotlin/org/openapitools/client/models/ContentVersionDto.kt
 src/main/kotlin/org/openapitools/client/models/ContentVersionListDto.kt
+src/main/kotlin/org/openapitools/client/models/CsReplyCheckRequestDto.kt
 src/main/kotlin/org/openapitools/client/models/DeletionRequestDto.kt
 src/main/kotlin/org/openapitools/client/models/DeletionStatusResponseDto.kt
 src/main/kotlin/org/openapitools/client/models/FeatureSwitchDto.kt

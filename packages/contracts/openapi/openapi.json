@@ -2052,6 +2052,43 @@
         ]
       }
     },
+    "/v1/compliance/cs-reply": {
+      "post": {
+        "operationId": "ComplianceController_checkCsReply",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CsReplyCheckRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComplianceCheckResultDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "客服话术预检（命中即拒；cs_reply 场景统一留痕）",
+        "tags": [
+          "compliance"
+        ]
+      }
+    },
     "/v1/admin/compliance/rules": {
       "get": {
         "operationId": "ComplianceAdminController_rules",
@@ -7138,6 +7175,22 @@
           "textDigest",
           "textLength",
           "hits"
+        ]
+      },
+      "CsReplyCheckRequestDto": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "客服话术原文（1–20000 字，原文不落库）"
+          },
+          "subjectId": {
+            "type": "string",
+            "description": "工单/订单等业务对象 ID（用于命中记录复核）"
+          }
+        },
+        "required": [
+          "text"
         ]
       },
       "ComplianceSceneDto": {

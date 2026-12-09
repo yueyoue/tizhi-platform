@@ -2368,6 +2368,25 @@ export interface ContentVersionListDto {
 /**
  * 
  * @export
+ * @interface CsReplyCheckRequestDto
+ */
+export interface CsReplyCheckRequestDto {
+    /**
+     * 客服话术原文（1–20000 字，原文不落库）
+     * @type {string}
+     * @memberof CsReplyCheckRequestDto
+     */
+    text: string;
+    /**
+     * 工单/订单等业务对象 ID（用于命中记录复核）
+     * @type {string}
+     * @memberof CsReplyCheckRequestDto
+     */
+    subjectId?: string;
+}
+/**
+ * 
+ * @export
  * @interface DeletionRequestDto
  */
 export interface DeletionRequestDto {

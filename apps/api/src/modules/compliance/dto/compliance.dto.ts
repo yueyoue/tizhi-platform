@@ -27,6 +27,16 @@ export const complianceCheckBodySchema = z.object({
   subjectId: z.string().min(1).max(64).optional(),
 });
 
+/** T5.1 客服话术预检：场景由服务端固定为 cs_reply，调用方只能提交话术与业务对象 ID */
+export const csReplyCheckSchema = z
+  .object({
+    text: z.string().min(1, 'text 必填').max(20000, 'text 不得超过 20000 字'),
+    subjectId: z.string().min(1).max(64).optional(),
+  })
+  .strict();
+
+export type CsReplyCheckBody = z.infer<typeof csReplyCheckSchema>;
+
 export const complianceHitQuerySchema = z.object({
   scene: z.enum(COMPLIANCE_SCENES).optional(),
   ruleId: z.enum(COMPLIANCE_RULE_IDS).optional(),
@@ -69,6 +79,14 @@ export class ComplianceCheckRequestDto {
   subjectType?: string;
 
   @ApiPropertyOptional({ description: '业务对象 ID（复核时按它回业务表取原文）' })
+  subjectId?: string;
+}
+
+export class CsReplyCheckRequestDto {
+  @ApiProperty({ description: '客服话术原文（1–20000 字，原文不落库）' })
+  text!: string;
+
+  @ApiPropertyOptional({ description: '工单/订单等业务对象 ID（用于命中记录复核）' })
   subjectId?: string;
 }
 

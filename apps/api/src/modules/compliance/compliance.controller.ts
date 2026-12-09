@@ -1,6 +1,16 @@
-import { Body, Controller, HttpCode, HttpStatus, Post, Req, UseGuards } from '@nestjs/common';
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  HttpCode,
+  HttpStatus,
+  Post,
+  Req,
+  UseGuards,
+} from '@nestjs/common';
 import { ApiBearerAuth, ApiBody, ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 
+import { AuditService } from '../admin/audit.service';
 import { AdminRequest, RbacGuard } from '../admin/rbac.guard';
 import { RequirePermission } from '../admin/require-permission.decorator';
 import { AccessTokenGuard } from '../auth/access-token.guard';
@@ -9,7 +19,9 @@ import { ComplianceService } from './compliance.service';
 import {
   ComplianceCheckRequestDto,
   ComplianceCheckResultDto,
+  CsReplyCheckRequestDto,
   complianceCheckBodySchema,
+  csReplyCheckSchema,
   parseComplianceBody,
   toCheckDto,
 } from './dto/compliance.dto';
@@ -29,7 +41,10 @@ interface ComplianceRequest extends AdminRequest {
 @Controller('compliance')
 @UseGuards(AccessTokenGuard, RbacGuard)
 export class ComplianceController {
-  constructor(private readonly compliance: ComplianceService) {}
+  constructor(
+    private readonly compliance: ComplianceService,
+    private readonly audit: AuditService,
+  ) {}
 
   @Post('check')
   @HttpCode(HttpStatus.OK)
@@ -49,6 +64,53 @@ export class ComplianceController {
       actorId: user.userId,
       clientType: req.client,
     });
+    return toCheckDto(result);
+  }
+
+  /**
+   * T5.1 六入口之一：客服话术发送前的统一预检。
+   * 场景由服务端固定（不接受调用方传 scene），命中即 400 并写命中日志与审计；
+   * 客服角色按 §6.2 矩阵拥有 order:write，无需额外开 compliance 权限。
+   */
+  @Post('cs-reply')
+  @HttpCode(HttpStatus.OK)
+  @RequirePermission('order', 'write')
+  @ApiBearerAuth()
+  @ApiOperation({ summary: '客服话术预检（命中即拒；cs_reply 场景统一留痕）' })
+  @ApiBody({ type: CsReplyCheckRequestDto })
+  @ApiOkResponse({ type: ComplianceCheckResultDto })
+  async checkCsReply(
+    @AuthUser() user: { userId: string },
+    @Body() body: unknown,
+    @Req() req: ComplianceRequest,
+  ): Promise<ComplianceCheckResultDto> {
+    const input = parseComplianceBody(csReplyCheckSchema, body ?? {});
+    const result = await this.compliance.check({
+      scene: 'cs_reply',
+      text: input.text,
+      field: 'reply',
+      subjectType: 'cs_reply',
+      subjectId: input.subjectId,
+      actorId: user.userId,
+      clientType: req.client,
+    });
+    await this.audit.record({
+      actorId: user.userId,
+      actorRole: req.adminRole ?? null,
+      action: 'compliance.cs_reply.check',
+      resource: 'compliance',
+      resourceId: input.subjectId ?? null,
+      result: result.verdict === 'block' ? 'denied' : 'success',
+      method: req.method ?? 'POST',
+      path: req.url ?? '',
+      ip: req.ip,
+      userAgent:
+        typeof req.headers['user-agent'] === 'string' ? req.headers['user-agent'] : undefined,
+    });
+    if (result.verdict === 'block') {
+      const terms = result.hits.map((hit) => hit.term).join('、');
+      throw new BadRequestException(`客服话术命中禁用词（${terms}），请改写后再发送`);
+    }
     return toCheckDto(result);
   }
 }

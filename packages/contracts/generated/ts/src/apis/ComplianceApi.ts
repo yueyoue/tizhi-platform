@@ -17,10 +17,15 @@ import * as runtime from '../runtime';
 import type {
   ComplianceCheckRequestDto,
   ComplianceCheckResultDto,
+  CsReplyCheckRequestDto,
 } from '../models/index';
 
 export interface ComplianceControllerCheckRequest {
     complianceCheckRequestDto: ComplianceCheckRequestDto;
+}
+
+export interface ComplianceControllerCheckCsReplyRequest {
+    csReplyCheckRequestDto: CsReplyCheckRequestDto;
 }
 
 /**
@@ -61,6 +66,42 @@ export class ComplianceApi extends runtime.BaseAPI {
      */
     async complianceControllerCheck(requestParameters: ComplianceControllerCheckRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ComplianceCheckResultDto> {
         const response = await this.complianceControllerCheckRaw(requestParameters, initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * 客服话术预检（命中即拒；cs_reply 场景统一留痕）
+     */
+    async complianceControllerCheckCsReplyRaw(requestParameters: ComplianceControllerCheckCsReplyRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ComplianceCheckResultDto>> {
+        if (requestParameters['csReplyCheckRequestDto'] == null) {
+            throw new runtime.RequiredError(
+                'csReplyCheckRequestDto',
+                'Required parameter "csReplyCheckRequestDto" was null or undefined when calling complianceControllerCheckCsReply().'
+            );
+        }
+
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        headerParameters['Content-Type'] = 'application/json';
+
+        const response = await this.request({
+            path: `/v1/compliance/cs-reply`,
+            method: 'POST',
+            headers: headerParameters,
+            query: queryParameters,
+            body: requestParameters['csReplyCheckRequestDto'],
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 客服话术预检（命中即拒；cs_reply 场景统一留痕）
+     */
+    async complianceControllerCheckCsReply(requestParameters: ComplianceControllerCheckCsReplyRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ComplianceCheckResultDto> {
+        const response = await this.complianceControllerCheckCsReplyRaw(requestParameters, initOverrides);
         return await response.value();
     }
 
