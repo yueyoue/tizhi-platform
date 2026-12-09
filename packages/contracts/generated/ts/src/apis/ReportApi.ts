@@ -114,7 +114,7 @@ export class ReportApi extends runtime.BaseAPI {
     }
 
     /**
-     * 会话最新报告（默认 JSON；format=html 直接给 WebView）
+     * 会话最新报告（默认 JSON；format=html/card 直接给 WebView）
      */
     async reportControllerLatestRaw(requestParameters: ReportControllerLatestRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ReportSnapshotDetailDto>> {
         if (requestParameters['id'] == null) {
@@ -143,7 +143,7 @@ export class ReportApi extends runtime.BaseAPI {
     }
 
     /**
-     * 会话最新报告（默认 JSON；format=html 直接给 WebView）
+     * 会话最新报告（默认 JSON；format=html/card 直接给 WebView）
      */
     async reportControllerLatest(requestParameters: ReportControllerLatestRequest, initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ReportSnapshotDetailDto> {
         const response = await this.reportControllerLatestRaw(requestParameters, initOverrides);

@@ -176,7 +176,7 @@ All URIs are relative to *http://localhost*
 | *RecommendationsApi* | [**recommendControllerGet**](docs/RecommendationsApi.md#recommendcontrollerget) | **GET** /v1/recommendations | 推荐位（home/report/content；四模式独立开关可全关） |
 | *ReportApi* | [**reportControllerCreate**](docs/ReportApi.md#reportcontrollercreate) | **POST** /v1/assessments/{id}/report | 渲染并落报告快照（会话须已提交；同模板重复请求幂等） |
 | *ReportApi* | [**reportControllerDetail**](docs/ReportApi.md#reportcontrollerdetail) | **GET** /v1/reports/{snapshotId} | 单条报告快照（本人；历史快照只读） |
-| *ReportApi* | [**reportControllerLatest**](docs/ReportApi.md#reportcontrollerlatest) | **GET** /v1/assessments/{id}/report | 会话最新报告（默认 JSON；format=html 直接给 WebView） |
+| *ReportApi* | [**reportControllerLatest**](docs/ReportApi.md#reportcontrollerlatest) | **GET** /v1/assessments/{id}/report | 会话最新报告（默认 JSON；format=html/card 直接给 WebView） |
 | *ReportApi* | [**reportControllerList**](docs/ReportApi.md#reportcontrollerlist) | **GET** /v1/reports | 本人历史报告列表（只返回元信息，不含 HTML） |
 | *ReviewsApi* | [**reviewControllerCreate**](docs/ReviewsApi.md#reviewcontrollercreate) | **POST** /v1/reviews | 提交商品评价（购买校验 + 合规词库校验；一单一商品一评） |
 | *ScaleApi* | [**scaleControllerCurrent**](docs/ScaleApi.md#scalecontrollercurrent) | **GET** /v1/scale/current | 当前生效量表（27 题结构 + 5 级选项） |

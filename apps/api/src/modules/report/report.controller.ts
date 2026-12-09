@@ -28,6 +28,9 @@ interface HtmlResponse {
   type(value: string): unknown;
 }
 
+// 可导出的 HTML 载体：html = 报告页（导出长图复用同一份 HTML）；card = 分享卡。
+// 只识别这两个字面量，未知 format 走 JSON——避免把调用方参数当成关闭标识的开关。
+
 function parsePageParam(raw: string | undefined, name: string, max: number): number | undefined {
   if (raw === undefined || raw === '') {
     return undefined;
@@ -66,8 +69,12 @@ export class ReportController {
   @Get('assessments/:id/report')
   @UseGuards(AccessTokenGuard, HealthConsentGuard)
   @ApiBearerAuth()
-  @ApiQuery({ name: 'format', required: false, description: 'html = 直接返回 text/html' })
-  @ApiOperation({ summary: '会话最新报告（默认 JSON；format=html 直接给 WebView）' })
+  @ApiQuery({
+    name: 'format',
+    required: false,
+    description: 'html = 报告页 HTML（导出长图复用同一份）；card = 分享卡 HTML；AI 标识三处恒在',
+  })
+  @ApiOperation({ summary: '会话最新报告（默认 JSON；format=html/card 直接给 WebView）' })
   @ApiOkResponse({ type: ReportSnapshotDetailDto })
   async latest(
     @AuthUser() user: { userId: string },
@@ -76,9 +83,9 @@ export class ReportController {
     @Res({ passthrough: true }) res: HtmlResponse,
   ): Promise<ReportSnapshotDetailDto | string> {
     const detail = await this.reports.latest(user.userId, id);
-    if (format === 'html') {
+    if (format === 'html' || format === 'card') {
       res.type('text/html; charset=utf-8');
-      return detail.html;
+      return format === 'card' ? this.reports.shareCardOf(detail) : detail.html;
     }
     return toReportDetailDto(detail);
   }
@@ -104,7 +111,11 @@ export class ReportController {
   @Get('reports/:snapshotId')
   @UseGuards(AccessTokenGuard, HealthConsentGuard)
   @ApiBearerAuth()
-  @ApiQuery({ name: 'format', required: false, description: 'html = 直接返回 text/html' })
+  @ApiQuery({
+    name: 'format',
+    required: false,
+    description: 'html = 报告页 HTML（导出长图复用同一份）；card = 分享卡 HTML；AI 标识三处恒在',
+  })
   @ApiOperation({ summary: '单条报告快照（本人；历史快照只读）' })
   @ApiOkResponse({ type: ReportSnapshotDetailDto })
   async detail(
@@ -114,9 +125,9 @@ export class ReportController {
     @Res({ passthrough: true }) res: HtmlResponse,
   ): Promise<ReportSnapshotDetailDto | string> {
     const detail = await this.reports.getById(user.userId, snapshotId);
-    if (format === 'html') {
+    if (format === 'html' || format === 'card') {
       res.type('text/html; charset=utf-8');
-      return detail.html;
+      return format === 'card' ? this.reports.shareCardOf(detail) : detail.html;
     }
     return toReportDetailDto(detail);
   }

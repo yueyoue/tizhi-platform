@@ -15,7 +15,9 @@ import { LabelService } from '../scale/label.service';
 import {
   assertReportInvariants,
   computeTemplateChecksum,
+  conclusionHeadline,
   renderReport,
+  renderShareCard,
   type ReportAdviceGroup,
   type ReportAnswerRow,
   type ReportLayout,
@@ -392,6 +394,25 @@ export class ReportService {
       throw new NotFoundException('尚未生成报告，请先请求生成');
     }
     return toDetailView(row);
+  }
+
+  /**
+   * 分享卡 HTML（T5.2）：从已落库快照的结论与版本实时渲染，与报告页共用同一标识函数。
+   * 只读、不落新快照、不重算判定——历史快照的分享卡随其结论固定，不随模板升级漂移。
+   */
+  shareCardOf(detail: ReportSnapshotDetailView): string {
+    const html = renderShareCard({
+      headline: conclusionHeadline(detail.conclusion.scoring),
+      generatedAt: detail.generatedAt,
+      versions: {
+        scale: detail.scaleVersion,
+        mapping: detail.mappingVersion,
+        advice: detail.adviceVersion,
+        template: detail.templateVersion,
+      },
+    });
+    assertReportInvariants(html);
+    return html;
   }
 
   /** 本人历史快照列表（只返回元信息，不含 HTML 正文） */
