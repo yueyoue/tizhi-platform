@@ -174,6 +174,53 @@ describe('报告渲染与快照（T2.6 验收）', () => {
     expect(answersBlock).not.toContain('<details');
   });
 
+  it('T5.2 A2：报告页 / 导出长图（同一 HTML）/ 分享卡三处均有 AI 标识且无关闭入口', async () => {
+    // ① 报告页：页头徽标 + 页脚说明都带显式标识
+    const page = await request(app.getHttpServer())
+      .get(`/v1/reports/${firstSnapshot.id}?format=html`)
+      .set(as(user.accessToken))
+      .expect(200);
+    expect(page.text).toContain('AI 评测');
+    expect(page.text).toContain('AI 评测说明');
+    expect(page.text).toContain('本报告解读文案由 AI 辅助生成');
+
+    // ② 导出长图复用同一 HTML：同一端点同一份内容，标识自然继承
+    const exported = await request(app.getHttpServer())
+      .get(`/v1/assessments/${submittedId}/report?format=html`)
+      .set(as(user.accessToken))
+      .expect(200);
+    expect(exported.text).toBe(page.text);
+
+    // ③ 分享卡：同样带徽标、说明与非诊断声明，且无脚本外链折叠层
+    const card = await request(app.getHttpServer())
+      .get(`/v1/reports/${firstSnapshot.id}?format=card`)
+      .set(as(user.accessToken))
+      .expect(200);
+    expect(String(card.headers['content-type'])).toContain('text/html');
+    expect(card.text).toContain('AI 评测');
+    expect(card.text).toContain('AI 评测说明');
+    expect(card.text).toContain('本报告解读文案由 AI 辅助生成');
+    expect(card.text).toContain('不构成医学诊断');
+    expect(card.text).toContain('体质倾向：');
+    expect(card.text).not.toMatch(/<script/i);
+    expect(card.text).not.toMatch(/https?:\/\//i);
+    expect(card.text).not.toContain('<details');
+
+    // 无关闭入口：未知 format 只回 JSON（不产生「去标识」的 HTML），布局上传参也不能关标识
+    const unknown = await request(app.getHttpServer())
+      .get(`/v1/reports/${firstSnapshot.id}?format=hide-ai`)
+      .set(as(user.accessToken))
+      .expect(200);
+    expect(String(unknown.headers['content-type'])).toContain('application/json');
+    expect(unknown.body.html).toContain('AI 评测');
+    const withHideParam = await request(app.getHttpServer())
+      .get(`/v1/reports/${firstSnapshot.id}?format=html&hideAiIdentity=true`)
+      .set(as(user.accessToken))
+      .expect(200);
+    expect(withHideParam.text).toContain('AI 评测');
+    expect(withHideParam.text).toContain('AI 评测说明');
+  });
+
   it('结果页标签来自映射配置：HTML 标签与 /v1/scale/labels 文案一致', async () => {
     const groups = await request(app.getHttpServer()).get('/v1/scale/labels').expect(200);
     const labelTexts = (groups.body.groups as Array<{ items: Array<{ labelText: string }> }>)

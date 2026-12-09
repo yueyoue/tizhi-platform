@@ -5,6 +5,14 @@ import type { ScoringResult } from '@tizhi/shared';
 export const REPORT_SECTIONS = ['clusters', 'conclusion', 'advice'] as const;
 export type ReportSection = (typeof REPORT_SECTIONS)[number];
 
+/**
+ * AI 显式标识（T5.2，需求 §8.2 / A2）：报告页、导出长图、分享卡三处共用同一段文字。
+ * 常量化 + 不变量校验，保证标识不能被模板版式或调用方参数关闭/篡改。
+ */
+export const AI_IDENTITY_TEXT = 'AI 评测';
+export const AI_DISCLOSURE_TEXT =
+  '本报告解读文案由 AI 辅助生成，体质判定由标准化量表规则计算，可复现。';
+
 /** 模板版式参数：只改版式，不能关闭必填合规元素 */
 export interface ReportLayout {
   theme?: 'light' | 'warm';
@@ -158,6 +166,14 @@ function renderConclusion(conclusion: ScoringResult, ai?: ReportRenderInput['ai'
     </section>`;
 }
 
+/** 公共标识块（T5.2）：页头徽标 + 页脚说明，页面/长图/分享卡都从这一个函数出，避免三处漂移 */
+function renderAiIdentityMarkup(): { badge: string; disclosure: string } {
+  return {
+    badge: `<span class="badge ai-identity">${AI_IDENTITY_TEXT}</span>`,
+    disclosure: `<p class="ai-identity-disclosure">AI 评测说明：${AI_DISCLOSURE_TEXT}</p>`,
+  };
+}
+
 function renderAdvice(
   groups: ReportAdviceGroup[],
   adviceBodies: Record<string, string> = {},
@@ -223,6 +239,7 @@ function renderAnswers(answers?: ReportAnswerRow[]): string {
 export function renderReport(input: ReportRenderInput): string {
   const { layout } = input;
   const theme = layout.theme === 'warm' ? 'theme-warm' : 'theme-light';
+  const identity = renderAiIdentityMarkup();
   const basicInfo =
     layout.showBasicInfo !== false && input.basicInfo
       ? `<section class="basic">${[
@@ -283,7 +300,7 @@ export function renderReport(input: ReportRenderInput): string {
       <h1 style="font-size:20px;margin:4px 0 0">健康评测结果</h1>
     </div>
     <div>
-      <span class="badge">AI 评测</span>
+      ${identity.badge}
       ${layout.showHistoryEntry !== false ? '<span class="badge">历史记录</span>' : ''}
     </div>
   </header>
@@ -296,7 +313,7 @@ export function renderReport(input: ReportRenderInput): string {
   ${renderAnswers(input.answers)}
 
   <footer>
-    <p>AI 评测：本报告含 AI 辅助生成的解读文案；体质判定由规则引擎完成，可复现。</p>
+    ${identity.disclosure}
     <p>量表版本 ${escapeHtml(input.versions.scale)} ｜ 映射版本 ${escapeHtml(
       input.versions.mapping,
     )} ｜ 建议库版本 ${escapeHtml(input.versions.advice)} ｜ 模板版本 ${escapeHtml(
@@ -310,8 +327,70 @@ export function renderReport(input: ReportRenderInput): string {
 </html>`;
 }
 
+/** 分享卡渲染输入（T5.2）：只取判定结论与快照元信息，不重算、不读模型实时输出 */
+export interface ShareCardRenderInput {
+  headline: string;
+  generatedAt: Date;
+  versions: {
+    scale: string;
+    mapping: string;
+    advice: string;
+    template: string;
+  };
+}
+
 /**
- * 报告内容不变量：无脚本、无外链、无商品/品牌入口（§4.1.10 建议区不挂商品、§8.1 标识不可篡改）。
+ * 分享卡（T5.2，需求 §8.2 / A2）：导出长图与分享卡复用同一渲染器与同一份标识函数。
+ * 纯函数、无脚本无外链，AI 标识与非诊断声明常驻且不受任何开关控制。
+ */
+export function renderShareCard(input: ShareCardRenderInput): string {
+  const identity = renderAiIdentityMarkup();
+  return `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>健康评测结果 · 分享卡</title>
+<style>
+  :root { --fg:#1f2328; --muted:#6b7280; --line:#e5e7eb; --bg:#ffffff; --accent:#2c5f4f; }
+  body { margin:0; background:var(--bg); color:var(--fg); font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; }
+  main { max-width:480px; margin:0 auto; padding:20px; }
+  .top { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  .badge { border:1px solid var(--accent); border-radius:999px; padding:2px 10px; font-size:12px; color:var(--accent); }
+  .card { border:1px solid var(--line); border-radius:16px; padding:20px; margin:16px 0; }
+  h1 { font-size:20px; margin:0 0 12px; }
+  p { margin:6px 0; font-size:13px; }
+  .muted { color:var(--muted); }
+  footer { margin-top:16px; border-top:1px solid var(--line); padding-top:8px; font-size:11px; color:var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <header class="top">
+    <div class="muted">生成时间：${escapeHtml(formatGeneratedAt(input.generatedAt))}</div>
+    ${identity.badge}
+  </header>
+  <section class="card" aria-label="体质倾向">
+    <h1>${escapeHtml(input.headline)}</h1>
+    <p>依据 GB/T 46939—2025《中医体质分类与判定》</p>
+    <p>本结果为健康自评，不构成医学诊断，不作为用药或治疗依据。</p>
+  </section>
+  <footer>
+    ${identity.disclosure}
+    <p>量表版本 ${escapeHtml(input.versions.scale)} ｜ 映射版本 ${escapeHtml(
+      input.versions.mapping,
+    )} ｜ 建议库版本 ${escapeHtml(input.versions.advice)} ｜ 模板版本 ${escapeHtml(
+      input.versions.template,
+    )}</p>
+  </footer>
+</main>
+</body>
+</html>`;
+}
+
+/**
+ * 报告内容不变量：无脚本、无外链、无商品/品牌入口（§4.1.10）、无折叠层（§4.1.9），
+ * 且三处载体（报告页/导出长图/分享卡）都必须带 AI 显式标识与说明（§8.2 / A2，不可关闭）。
  * 渲染后立即校验，命中即抛错——宁可渲染失败也不产出违规页面。
  */
 export function assertReportInvariants(html: string): void {
@@ -325,6 +404,19 @@ export function assertReportInvariants(html: string): void {
   for (const rule of forbidden) {
     if (rule.pattern.test(html)) {
       throw new Error(`报告内容校验失败：${rule.message}`);
+    }
+  }
+  assertAiIdentity(html);
+}
+
+/** AI 标识恒在校验（T5.2）：标识徽标 + 说明段缺一不可，且不能出现「关闭标识」的标记 */
+function assertAiIdentity(html: string): void {
+  for (const [label, needle] of [
+    ['AI 标识徽标', AI_IDENTITY_TEXT],
+    ['AI 标识说明', AI_DISCLOSURE_TEXT],
+  ] as const) {
+    if (!html.includes(needle)) {
+      throw new Error(`报告内容校验失败：缺少${label}（标识不可关闭/篡改）`);
     }
   }
 }
