@@ -213,7 +213,8 @@ describe('商品评价（T3.10 验收）', () => {
     expect(denied?.action).toBe('order.read');
 
     const list = await request(app.getHttpServer())
-      .get('/v1/admin/reviews')
+      // 按本用例商品过滤，避免与并行 e2e 新增的评价串扰总数
+      .get(`/v1/admin/reviews?productId=${productId}`)
       .set(as(ops.accessToken))
       .expect(200);
     expect(list.body.total).toBe(1);
@@ -264,7 +265,7 @@ describe('商品评价（T3.10 验收）', () => {
     expect(publicList.body.total).toBe(0);
 
     const adminList = await request(app.getHttpServer())
-      .get('/v1/admin/reviews?hidden=true')
+      .get(`/v1/admin/reviews?hidden=true&productId=${productId}`)
       .set(as(ops.accessToken))
       .expect(200);
     expect(adminList.body.total).toBe(1);
