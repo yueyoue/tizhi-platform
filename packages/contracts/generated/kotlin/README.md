@@ -147,6 +147,7 @@ All URIs are relative to *http://localhost*
 | *CartApi* | [**cartControllerUpdateQuantity**](docs/CartApi.md#cartcontrollerupdatequantity) | **PUT** /v1/cart/items/{id} | 修改数量（1–99，仅本人条目） |
 | *ClientApi* | [**capabilitiesControllerGet**](docs/ClientApi.md#capabilitiescontrollerget) | **GET** /v1/client/capabilities | 端能力开关（按 x-client 返回） |
 | *ComplianceApi* | [**complianceControllerCheck**](docs/ComplianceApi.md#compliancecontrollercheck) | **POST** /v1/compliance/check | 内容合规预检（命中即拦截；命中写命中记录，不存原文） |
+| *ComplianceApi* | [**complianceControllerCheckCsReply**](docs/ComplianceApi.md#compliancecontrollercheckcsreply) | **POST** /v1/compliance/cs-reply | 客服话术预检（命中即拒；cs_reply 场景统一留痕） |
 | *ConsentApi* | [**consentControllerAgreements**](docs/ConsentApi.md#consentcontrolleragreements) | **GET** /v1/consents/agreements | 当前生效协议清单（首启弹窗用；公开接口） |
 | *ConsentApi* | [**consentControllerGrant**](docs/ConsentApi.md#consentcontrollergrant) | **POST** /v1/consents/grant | 授予同意（健康数据必须单独提交，不得与其他协议打包） |
 | *ConsentApi* | [**consentControllerRevoke**](docs/ConsentApi.md#consentcontrollerrevoke) | **POST** /v1/consents/revoke | 撤回同意（只置撤回时间，历史留痕不删除） |
@@ -251,6 +252,7 @@ All URIs are relative to *http://localhost*
  - [org.openapitools.client.models.ContentListDto](docs/ContentListDto.md)
  - [org.openapitools.client.models.ContentVersionDto](docs/ContentVersionDto.md)
  - [org.openapitools.client.models.ContentVersionListDto](docs/ContentVersionListDto.md)
+ - [org.openapitools.client.models.CsReplyCheckRequestDto](docs/CsReplyCheckRequestDto.md)
  - [org.openapitools.client.models.DeletionRequestDto](docs/DeletionRequestDto.md)
  - [org.openapitools.client.models.DeletionStatusResponseDto](docs/DeletionStatusResponseDto.md)
  - [org.openapitools.client.models.FeatureSwitchDto](docs/FeatureSwitchDto.md)
