@@ -2986,6 +2986,37 @@ export interface MeResponseDto {
 /**
  * 
  * @export
+ * @interface ModelRegistrationDto
+ */
+export interface ModelRegistrationDto {
+    /**
+     * 所使用模型名称
+     * @type {string}
+     * @memberof ModelRegistrationDto
+     */
+    modelName: string;
+    /**
+     * 模型备案号或上线编号
+     * @type {string}
+     * @memberof ModelRegistrationDto
+     */
+    filingNo: string;
+    /**
+     * 生成式AI应用登记信息
+     * @type {string}
+     * @memberof ModelRegistrationDto
+     */
+    registrationNo: string;
+    /**
+     * 登记说明
+     * @type {string}
+     * @memberof ModelRegistrationDto
+     */
+    note: string;
+}
+/**
+ * 
+ * @export
  * @interface OrderDto
  */
 export interface OrderDto {
@@ -3933,6 +3964,74 @@ export const ProductTagRefDtoTypeEnum = {
 } as const;
 export type ProductTagRefDtoTypeEnum = typeof ProductTagRefDtoTypeEnum[keyof typeof ProductTagRefDtoTypeEnum];
 
+/**
+ * 
+ * @export
+ * @interface QualificationDocDto
+ */
+export interface QualificationDocDto {
+    /**
+     * 证照标识（稳定 key）
+     * @type {string}
+     * @memberof QualificationDocDto
+     */
+    key: string;
+    /**
+     * 证照名称
+     * @type {string}
+     * @memberof QualificationDocDto
+     */
+    title: string;
+    /**
+     * 证照/备案号（演示占位）
+     * @type {string}
+     * @memberof QualificationDocDto
+     */
+    number: string;
+    /**
+     * 证照图占位标识（mock 图，非真实图片地址）
+     * @type {string}
+     * @memberof QualificationDocDto
+     */
+    image: string;
+    /**
+     * 公示说明
+     * @type {string}
+     * @memberof QualificationDocDto
+     */
+    note: string;
+}
+/**
+ * 
+ * @export
+ * @interface QualificationsResponseDto
+ */
+export interface QualificationsResponseDto {
+    /**
+     * 固定四项证照/备案：营业执照、食品经营许可、ICP、APP 备案
+     * @type {Array<QualificationDocDto>}
+     * @memberof QualificationsResponseDto
+     */
+    docs: Array<QualificationDocDto>;
+    /**
+     * 生成式AI模型登记与公示
+     * @type {ModelRegistrationDto}
+     * @memberof QualificationsResponseDto
+     */
+    modelRegistration: ModelRegistrationDto;
+    /**
+     * 判定标准依据（关于页与报告页均展示）
+     * @type {string}
+     * @memberof QualificationsResponseDto
+     */
+    standard: string;
+    /**
+     * 演示占位声明
+     * @type {string}
+     * @memberof QualificationsResponseDto
+     */
+    disclaimer: string;
+}
 /**
  * 
  * @export

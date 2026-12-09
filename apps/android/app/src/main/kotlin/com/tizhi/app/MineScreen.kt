@@ -21,9 +21,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.tizhi.core.design.TizhiIcons
 
-/** 我的（UI v2）：演示账号 + 订单入口 + 未开放项标注 */
+/** 我的（UI v2）：演示账号 + 订单入口 + 关于与资质公示 + 未开放项标注 */
 @Composable
-fun MineScreen(onOpenOrders: () -> Unit) {
+fun MineScreen(onOpenOrders: () -> Unit, onOpenAbout: () -> Unit) {
     Column(modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         Text(text = "我的", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(top = 12.dp))
         Surface(
@@ -68,6 +68,8 @@ fun MineScreen(onOpenOrders: () -> Unit) {
         ) {
             Column {
                 MineRow(TizhiIcons.Knowledge, "我的订单", "查看", enabled = true, onClick = onOpenOrders)
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                MineRow(TizhiIcons.Check, "关于与资质公示", "查看", enabled = true, onClick = onOpenAbout)
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 MineRow(TizhiIcons.Check, "体质档案", "完成评测后查看", enabled = false, onClick = {})
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)

@@ -43,6 +43,7 @@ fun ProductDetailScreen(
     productId: String,
     onBack: () -> Unit,
     onOpenCart: () -> Unit,
+    onOpenQualifications: () -> Unit,
 ) {
     var product by remember { mutableStateOf<StoreProduct?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -96,6 +97,7 @@ fun ProductDetailScreen(
                 addMessage = addMessage,
                 onAddToCart = { skuId -> addToCart(skuId) },
                 onOpenCart = onOpenCart,
+                onOpenQualifications = onOpenQualifications,
             )
         }
     }
@@ -110,6 +112,7 @@ private fun ProductBody(
     addMessage: String?,
     onAddToCart: (String) -> Unit,
     onOpenCart: () -> Unit,
+    onOpenQualifications: () -> Unit,
 ) {
     val selected = product.skus.firstOrNull { sku -> sku.id == selectedSkuId } ?: product.skus.firstOrNull()
 
@@ -140,6 +143,20 @@ private fun ProductBody(
         )
     }
     TextButton(onClick = onOpenCart) { Text(text = "去购物车结算 →") }
+    QualificationsEntry(onOpen = onOpenQualifications)
+}
+
+/** 商品详情页底部资质公示入口（§4.3.3）：列出五类资质名称，点击进关于页看完整信息 */
+@Composable
+private fun QualificationsEntry(onOpen: () -> Unit) {
+    Spacer(modifier = Modifier.height(12.dp))
+    Text(text = "资质公示", style = MaterialTheme.typography.titleSmall)
+    Text(
+        text = "营业执照 · 食品经营许可证 · ICP 备案 · APP 备案 · 生成式AI应用登记",
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    TextButton(onClick = onOpen) { Text(text = "查看资质详情 →") }
 }
 
 @Composable

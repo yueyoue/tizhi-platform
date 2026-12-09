@@ -16,6 +16,7 @@
 import * as runtime from '../runtime';
 import type {
   HealthResponseDto,
+  QualificationsResponseDto,
 } from '../models/index';
 
 /**
@@ -46,6 +47,32 @@ export class SystemApi extends runtime.BaseAPI {
      */
     async healthControllerCheck(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<HealthResponseDto> {
         const response = await this.healthControllerCheckRaw(initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * 关于页资质公示（营业执照/食品经营许可/ICP/APP 备案/模型登记）
+     */
+    async qualificationsControllerGetRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<QualificationsResponseDto>> {
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/site/qualifications`,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 关于页资质公示（营业执照/食品经营许可/ICP/APP 备案/模型登记）
+     */
+    async qualificationsControllerGet(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<QualificationsResponseDto> {
+        const response = await this.qualificationsControllerGetRaw(initOverrides);
         return await response.value();
     }
 

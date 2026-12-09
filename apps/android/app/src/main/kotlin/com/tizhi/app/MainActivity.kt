@@ -48,10 +48,12 @@ import com.tizhi.core.network.HttpCartApi
 import com.tizhi.core.network.HttpLogisticsApi
 import com.tizhi.core.network.HttpOrderApi
 import com.tizhi.core.network.HttpPaymentApi
+import com.tizhi.core.network.HttpQualificationsApi
 import com.tizhi.core.network.HttpStorefrontApi
 import com.tizhi.core.network.LogisticsApi
 import com.tizhi.core.network.OrderApi
 import com.tizhi.core.network.PaymentApi
+import com.tizhi.core.network.QualificationsApi
 import com.tizhi.core.network.StorefrontApi
 import com.tizhi.feature.advice.AdviceScreen
 import com.tizhi.feature.advice.FoodListScreen
@@ -98,6 +100,7 @@ class MainActivity : ComponentActivity() {
         val orderApi = HttpOrderApi(http)
         val paymentApi = HttpPaymentApi(http)
         val logisticsApi = HttpLogisticsApi(http)
+        val qualificationsApi = HttpQualificationsApi(http)
         setContent {
             TizhiTheme {
                 Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -109,6 +112,7 @@ class MainActivity : ComponentActivity() {
                         orderApi = orderApi,
                         paymentApi = paymentApi,
                         logisticsApi = logisticsApi,
+                        qualificationsApi = qualificationsApi,
                     )
                 }
             }
@@ -133,6 +137,7 @@ private fun DemoRoot(
     orderApi: OrderApi,
     paymentApi: PaymentApi,
     logisticsApi: LogisticsApi,
+    qualificationsApi: QualificationsApi,
 ) {
     var state by remember { mutableStateOf<SessionState>(SessionState.Loading) }
     val scope = rememberCoroutineScope()
@@ -171,6 +176,7 @@ private fun DemoRoot(
             orderApi = orderApi,
             paymentApi = paymentApi,
             logisticsApi = logisticsApi,
+            qualificationsApi = qualificationsApi,
             accessToken = session.accessToken(),
         )
     }
@@ -203,6 +209,7 @@ fun TizhiNavHost(
     orderApi: OrderApi,
     paymentApi: PaymentApi,
     logisticsApi: LogisticsApi,
+    qualificationsApi: QualificationsApi,
     accessToken: String?,
 ) {
     val navController = rememberNavController()
@@ -275,6 +282,7 @@ fun TizhiNavHost(
                     productId = entry.arguments?.getString("productId").orEmpty(),
                     onBack = { navController.popBackStack() },
                     onOpenCart = { navController.navigate("cart") },
+                    onOpenQualifications = { navController.navigate("about") },
                 )
             }
             composable("cart") {
@@ -339,7 +347,13 @@ fun TizhiNavHost(
                 )
             }
             composable("mine") {
-                MineScreen(onOpenOrders = { navController.navigate("orders") })
+                MineScreen(
+                    onOpenOrders = { navController.navigate("orders") },
+                    onOpenAbout = { navController.navigate("about") },
+                )
+            }
+            composable("about") {
+                AboutScreen(api = qualificationsApi, onBack = { navController.popBackStack() })
             }
             composable(
                 route = "result/{sessionId}",
