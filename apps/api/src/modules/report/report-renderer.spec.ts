@@ -69,7 +69,10 @@ describe('AI 标识注入（T5.2 / A2）', () => {
 
   it('不变量校验：缺少任一标识即抛错', () => {
     const full = renderShareCard({ headline: '体质倾向：以气虚质为主', generatedAt, versions });
-    expect(() => assertReportInvariants(full.replace(AI_IDENTITY_TEXT, ''))).toThrow(/AI 标识徽标/);
+    // 徽标文案在页脚「AI 评测说明」中也出现，须全部移除才能触发徽标缺失校验
+    expect(() => assertReportInvariants(full.split(AI_IDENTITY_TEXT).join(''))).toThrow(
+      /AI 标识徽标/,
+    );
     expect(() => assertReportInvariants(full.replace(AI_DISCLOSURE_TEXT, ''))).toThrow(
       /AI 标识说明/,
     );
