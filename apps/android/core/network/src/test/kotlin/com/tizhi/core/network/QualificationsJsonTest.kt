@@ -36,6 +36,6 @@ class QualificationsJsonTest {
 
     @Test
     fun `qualifications path is versioned`() {
-        assertEquals("/v1/site/qualifications", QualificationsQuery.path)
+        assertEquals("/v1/site/qualifications", QualificationsQuery.PATH)
     }
 }

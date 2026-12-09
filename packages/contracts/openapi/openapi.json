@@ -3962,6 +3962,28 @@
         ]
       }
     },
+    "/v1/site/qualifications": {
+      "get": {
+        "operationId": "QualificationsController_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QualificationsResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "关于页资质公示（营业执照/食品经营许可/ICP/APP 备案/模型登记）",
+        "tags": [
+          "system"
+        ]
+      }
+    },
     "/v1/admin/orders/{id}/ship": {
       "post": {
         "operationId": "AdminShipmentController_ship",
@@ -8737,6 +8759,110 @@
           "url",
           "size",
           "contentType"
+        ]
+      },
+      "QualificationDocDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "example": "business_license",
+            "description": "证照标识（稳定 key）"
+          },
+          "title": {
+            "type": "string",
+            "example": "营业执照",
+            "description": "证照名称"
+          },
+          "number": {
+            "type": "string",
+            "example": "示例-91330100MA2XXXXXXX",
+            "description": "证照/备案号（演示占位）"
+          },
+          "image": {
+            "type": "string",
+            "example": "mock://business-license",
+            "description": "证照图占位标识（mock 图，非真实图片地址）"
+          },
+          "note": {
+            "type": "string",
+            "example": "经营范围含食品销售、中医养生保健服务（非医疗）",
+            "description": "公示说明"
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "number",
+          "image",
+          "note"
+        ]
+      },
+      "ModelRegistrationDto": {
+        "type": "object",
+        "properties": {
+          "modelName": {
+            "type": "string",
+            "example": "演示大模型（示例）",
+            "description": "所使用模型名称"
+          },
+          "filingNo": {
+            "type": "string",
+            "example": "示例-备案号",
+            "description": "模型备案号或上线编号"
+          },
+          "registrationNo": {
+            "type": "string",
+            "example": "示例-网信办生成式AI应用登记号",
+            "description": "生成式AI应用登记信息"
+          },
+          "note": {
+            "type": "string",
+            "example": "本应用通过 API 调用已备案模型，已完成属地网信办应用登记",
+            "description": "登记说明"
+          }
+        },
+        "required": [
+          "modelName",
+          "filingNo",
+          "registrationNo",
+          "note"
+        ]
+      },
+      "QualificationsResponseDto": {
+        "type": "object",
+        "properties": {
+          "docs": {
+            "description": "固定四项证照/备案：营业执照、食品经营许可、ICP、APP 备案",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QualificationDocDto"
+            }
+          },
+          "modelRegistration": {
+            "description": "生成式AI模型登记与公示",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ModelRegistrationDto"
+              }
+            ]
+          },
+          "standard": {
+            "type": "string",
+            "example": "GB/T 46939—2025《中医体质分类与判定》",
+            "description": "判定标准依据（关于页与报告页均展示）"
+          },
+          "disclaimer": {
+            "type": "string",
+            "example": "演示数据：证照与备案信息为占位，正式版以真实证照替换",
+            "description": "演示占位声明"
+          }
+        },
+        "required": [
+          "docs",
+          "modelRegistration",
+          "standard",
+          "disclaimer"
         ]
       },
       "ShipmentDto": {

@@ -36,12 +36,12 @@ interface QualificationsApi {
 
 class HttpQualificationsApi(private val http: ApiHttp) : QualificationsApi {
     override suspend fun qualifications(): Qualifications = withContext(Dispatchers.IO) {
-        QualificationsJson.parse(http.getJson(QualificationsQuery.path))
+        QualificationsJson.parse(http.getJson(QualificationsQuery.PATH))
     }
 }
 
 object QualificationsQuery {
-    const val path: String = "/v1/site/qualifications"
+    const val PATH: String = "/v1/site/qualifications"
 }
 
 object QualificationsJson {

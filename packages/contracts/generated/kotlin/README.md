@@ -196,6 +196,7 @@ All URIs are relative to *http://localhost*
 | *SupplierApi* | [**supplierControllerSettlements**](docs/SupplierApi.md#suppliercontrollersettlements) | **GET** /v1/supplier/settlements | 我的结算单（金额服务端汇总） |
 | *SupplierApi* | [**supplierControllerShip**](docs/SupplierApi.md#suppliercontrollership) | **POST** /v1/supplier/orders/{id}/ship | 供货单发货（填承运商与物流单号） |
 | *SystemApi* | [**healthControllerCheck**](docs/SystemApi.md#healthcontrollercheck) | **GET** /v1/health | 健康检查 |
+| *SystemApi* | [**qualificationsControllerGet**](docs/SystemApi.md#qualificationscontrollerget) | **GET** /v1/site/qualifications | 关于页资质公示（营业执照/食品经营许可/ICP/APP 备案/模型登记） |
 
 
 <a id="documentation-for-models"></a>
@@ -272,6 +273,7 @@ All URIs are relative to *http://localhost*
  - [org.openapitools.client.models.LogisticsEventDto](docs/LogisticsEventDto.md)
  - [org.openapitools.client.models.LogoutResponseDto](docs/LogoutResponseDto.md)
  - [org.openapitools.client.models.MeResponseDto](docs/MeResponseDto.md)
+ - [org.openapitools.client.models.ModelRegistrationDto](docs/ModelRegistrationDto.md)
  - [org.openapitools.client.models.OrderDto](docs/OrderDto.md)
  - [org.openapitools.client.models.OrderItemDto](docs/OrderItemDto.md)
  - [org.openapitools.client.models.OrderListDto](docs/OrderListDto.md)
@@ -292,6 +294,8 @@ All URIs are relative to *http://localhost*
  - [org.openapitools.client.models.ProductTagDto](docs/ProductTagDto.md)
  - [org.openapitools.client.models.ProductTagListDto](docs/ProductTagListDto.md)
  - [org.openapitools.client.models.ProductTagRefDto](docs/ProductTagRefDto.md)
+ - [org.openapitools.client.models.QualificationDocDto](docs/QualificationDocDto.md)
+ - [org.openapitools.client.models.QualificationsResponseDto](docs/QualificationsResponseDto.md)
  - [org.openapitools.client.models.RecommendationDto](docs/RecommendationDto.md)
  - [org.openapitools.client.models.ReportListDto](docs/ReportListDto.md)
  - [org.openapitools.client.models.ReportSnapshotDetailDto](docs/ReportSnapshotDetailDto.md)
