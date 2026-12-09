@@ -20,6 +20,7 @@ import { InvoiceModule } from './modules/invoice/invoice.module';
 import { OrderModule } from './modules/order/order.module';
 import { PaymentModule } from './modules/payment/payment.module';
 import { ProductModule } from './modules/product/product.module';
+import { QualificationsModule } from './modules/qualifications/qualifications.module';
 import { ReportModule } from './modules/report/report.module';
 import { ReviewModule } from './modules/review/review.module';
 import { ScaleModule } from './modules/scale/scale.module';
@@ -48,6 +49,7 @@ import { SupplyModule } from './modules/supply/supply.module';
     InvoiceModule,
     PaymentModule,
     ProductModule,
+    QualificationsModule,
     ShipmentModule,
     StorefrontModule,
     ReviewModule,
