@@ -31,6 +31,7 @@ describe('AI 网关（T2.7 验收）', () => {
   let app: INestApplication;
   let prisma: PrismaClient;
   const createdUserIds: string[] = [];
+  const createdSessionIds: string[] = [];
   let user: { userId: string; accessToken: string };
   let ops: { userId: string; accessToken: string };
   let admin: { userId: string; accessToken: string };
@@ -54,6 +55,7 @@ describe('AI 网关（T2.7 验收）', () => {
     process.env.AI_MOCK_MODE = 'ok';
     delete process.env.LLM_TIMEOUT_MS;
     await prisma.aiInvocation.deleteMany({ where: { userId: { in: createdUserIds } } });
+    await prisma.complianceHitLog.deleteMany({ where: { subjectId: { in: createdSessionIds } } });
     await prisma.aiCacheEntry.deleteMany({});
     await prisma.aiPromptVersion.deleteMany({
       where: { version: { in: [TEST_PROMPT_VERSION, '1.2'] } },
@@ -108,6 +110,7 @@ describe('AI 网关（T2.7 验收）', () => {
       .set(as(user.accessToken))
       .expect(201);
     const sessionId = created.body.id as string;
+    createdSessionIds.push(sessionId);
     await request(app.getHttpServer())
       .put(`/v1/assessments/${sessionId}/answers`)
       .set(as(user.accessToken))
@@ -208,6 +211,36 @@ describe('AI 网关（T2.7 验收）', () => {
       expect(invocation?.status).toBe('rejected');
       expect(invocation?.reasonCode).toBe(reason);
       expect(invocation?.validationErrors).toBeTruthy();
+    } finally {
+      process.env.AI_MOCK_MODE = 'ok';
+    }
+  });
+
+  it('T5.1 AI 入口：V1–V9 通过但命中合规词库时整包回落，命中留痕带规则 ID', async () => {
+    await clearCache();
+    process.env.AI_MOCK_MODE = 'compliance';
+    try {
+      const sessionId = await submittedSession();
+      const snapshot = await generateReport(sessionId);
+
+      expect(snapshot.conclusion.ai.source).toBe('fallback');
+      expect(snapshot.html).toContain(FALLBACK_TEXT);
+      expect(snapshot.html).not.toContain('祛湿');
+
+      const hits = await prisma.complianceHitLog.findMany({
+        where: { scene: 'ai_output', subjectId: sessionId },
+      });
+      expect(hits.some((hit) => hit.ruleId === 'C3' && hit.term === '祛湿')).toBe(true);
+      expect(hits.every((hit) => hit.subjectType === 'ai_output')).toBe(true);
+      expect(JSON.stringify(hits)).not.toContain('以气虚质为主');
+
+      const invocation = await prisma.aiInvocation.findFirst({
+        where: { assessmentSessionId: sessionId },
+        orderBy: { createdAt: 'desc' },
+      });
+      expect(invocation?.status).toBe('rejected');
+      expect(invocation?.reasonCode).toBe('banned_word');
+      expect(JSON.stringify(invocation?.validationErrors)).toContain('compliance');
     } finally {
       process.env.AI_MOCK_MODE = 'ok';
     }

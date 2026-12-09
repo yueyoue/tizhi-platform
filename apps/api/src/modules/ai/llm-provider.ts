@@ -37,6 +37,8 @@ export const AI_MOCK_MODES = [
   'link',
   'unknown_entry',
   'new_conclusion',
+  // T5.1：V1–V9 能过、但 C 词库会拦（C3 功效词），用于验证 AI 入口的合规校验
+  'compliance',
 ] as const;
 export type AiMockMode = (typeof AI_MOCK_MODES)[number];
 
@@ -118,6 +120,9 @@ function buildMockText(mode: AiMockMode, request: LlmCompleteRequest): string {
       break;
     case 'new_conclusion':
       payload.interpretation = '你可能还有肾虚，建议进一步检查。';
+      break;
+    case 'compliance':
+      payload.interpretation = '以气虚质为主，日常注意祛湿与作息规律。';
       break;
     default:
       break;
