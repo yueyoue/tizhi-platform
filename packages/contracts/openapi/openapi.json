@@ -1899,7 +1899,7 @@
             "name": "format",
             "required": false,
             "in": "query",
-            "description": "html = 直接返回 text/html",
+            "description": "html = 报告页 HTML（导出长图复用同一份）；card = 分享卡 HTML；AI 标识三处恒在",
             "schema": {}
           }
         ],
@@ -1920,7 +1920,7 @@
             "bearer": []
           }
         ],
-        "summary": "会话最新报告（默认 JSON；format=html 直接给 WebView）",
+        "summary": "会话最新报告（默认 JSON；format=html/card 直接给 WebView）",
         "tags": [
           "report"
         ]
@@ -1988,7 +1988,7 @@
             "name": "format",
             "required": false,
             "in": "query",
-            "description": "html = 直接返回 text/html",
+            "description": "html = 报告页 HTML（导出长图复用同一份）；card = 分享卡 HTML；AI 标识三处恒在",
             "schema": {}
           }
         ],

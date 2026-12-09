@@ -121,7 +121,7 @@ class ReportApi(basePath: kotlin.String = defaultBasePath, client: Call.Factory 
      * 单条报告快照（本人；历史快照只读）
      * 
      * @param snapshotId 
-     * @param format html &#x3D; 直接返回 text/html (optional)
+     * @param format html &#x3D; 报告页 HTML（导出长图复用同一份）；card &#x3D; 分享卡 HTML；AI 标识三处恒在 (optional)
      * @return ReportSnapshotDetailDto
      * @throws IllegalStateException If the request is not correctly configured
      * @throws IOException Rethrows the OkHttp execute method exception
@@ -153,7 +153,7 @@ class ReportApi(basePath: kotlin.String = defaultBasePath, client: Call.Factory 
      * 单条报告快照（本人；历史快照只读）
      * 
      * @param snapshotId 
-     * @param format html &#x3D; 直接返回 text/html (optional)
+     * @param format html &#x3D; 报告页 HTML（导出长图复用同一份）；card &#x3D; 分享卡 HTML；AI 标识三处恒在 (optional)
      * @return ApiResponse<ReportSnapshotDetailDto?>
      * @throws IllegalStateException If the request is not correctly configured
      * @throws IOException Rethrows the OkHttp execute method exception
@@ -172,7 +172,7 @@ class ReportApi(basePath: kotlin.String = defaultBasePath, client: Call.Factory 
      * To obtain the request config of the operation reportControllerDetail
      *
      * @param snapshotId 
-     * @param format html &#x3D; 直接返回 text/html (optional)
+     * @param format html &#x3D; 报告页 HTML（导出长图复用同一份）；card &#x3D; 分享卡 HTML；AI 标识三处恒在 (optional)
      * @return RequestConfig
      */
     fun reportControllerDetailRequestConfig(snapshotId: kotlin.String, format: kotlin.Any?) : RequestConfig<Unit> {
@@ -197,10 +197,10 @@ class ReportApi(basePath: kotlin.String = defaultBasePath, client: Call.Factory 
     }
 
     /**
-     * 会话最新报告（默认 JSON；format&#x3D;html 直接给 WebView）
+     * 会话最新报告（默认 JSON；format&#x3D;html/card 直接给 WebView）
      * 
      * @param id 
-     * @param format html &#x3D; 直接返回 text/html (optional)
+     * @param format html &#x3D; 报告页 HTML（导出长图复用同一份）；card &#x3D; 分享卡 HTML；AI 标识三处恒在 (optional)
      * @return ReportSnapshotDetailDto
      * @throws IllegalStateException If the request is not correctly configured
      * @throws IOException Rethrows the OkHttp execute method exception
@@ -229,10 +229,10 @@ class ReportApi(basePath: kotlin.String = defaultBasePath, client: Call.Factory 
     }
 
     /**
-     * 会话最新报告（默认 JSON；format&#x3D;html 直接给 WebView）
+     * 会话最新报告（默认 JSON；format&#x3D;html/card 直接给 WebView）
      * 
      * @param id 
-     * @param format html &#x3D; 直接返回 text/html (optional)
+     * @param format html &#x3D; 报告页 HTML（导出长图复用同一份）；card &#x3D; 分享卡 HTML；AI 标识三处恒在 (optional)
      * @return ApiResponse<ReportSnapshotDetailDto?>
      * @throws IllegalStateException If the request is not correctly configured
      * @throws IOException Rethrows the OkHttp execute method exception
@@ -251,7 +251,7 @@ class ReportApi(basePath: kotlin.String = defaultBasePath, client: Call.Factory 
      * To obtain the request config of the operation reportControllerLatest
      *
      * @param id 
-     * @param format html &#x3D; 直接返回 text/html (optional)
+     * @param format html &#x3D; 报告页 HTML（导出长图复用同一份）；card &#x3D; 分享卡 HTML；AI 标识三处恒在 (optional)
      * @return RequestConfig
      */
     fun reportControllerLatestRequestConfig(id: kotlin.String, format: kotlin.Any?) : RequestConfig<Unit> {

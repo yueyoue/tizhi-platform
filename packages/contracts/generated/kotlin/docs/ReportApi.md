@@ -6,7 +6,7 @@ All URIs are relative to *http://localhost*
 | ------------- | ------------- | ------------- |
 | [**reportControllerCreate**](ReportApi.md#reportControllerCreate) | **POST** /v1/assessments/{id}/report | 渲染并落报告快照（会话须已提交；同模板重复请求幂等） |
 | [**reportControllerDetail**](ReportApi.md#reportControllerDetail) | **GET** /v1/reports/{snapshotId} | 单条报告快照（本人；历史快照只读） |
-| [**reportControllerLatest**](ReportApi.md#reportControllerLatest) | **GET** /v1/assessments/{id}/report | 会话最新报告（默认 JSON；format&#x3D;html 直接给 WebView） |
+| [**reportControllerLatest**](ReportApi.md#reportControllerLatest) | **GET** /v1/assessments/{id}/report | 会话最新报告（默认 JSON；format&#x3D;html/card 直接给 WebView） |
 | [**reportControllerList**](ReportApi.md#reportControllerList) | **GET** /v1/reports | 本人历史报告列表（只返回元信息，不含 HTML） |
 
 
@@ -68,7 +68,7 @@ No authorization required
 
 val apiInstance = ReportApi()
 val snapshotId : kotlin.String = snapshotId_example // kotlin.String | 
-val format : kotlin.Any =  // kotlin.Any | html = 直接返回 text/html
+val format : kotlin.Any =  // kotlin.Any | html = 报告页 HTML（导出长图复用同一份）；card = 分享卡 HTML；AI 标识三处恒在
 try {
     val result : ReportSnapshotDetailDto = apiInstance.reportControllerDetail(snapshotId, format)
     println(result)
@@ -85,7 +85,7 @@ try {
 | **snapshotId** | **kotlin.String**|  | |
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **format** | [**kotlin.Any**](.md)| html &#x3D; 直接返回 text/html | [optional] |
+| **format** | [**kotlin.Any**](.md)| html &#x3D; 报告页 HTML（导出长图复用同一份）；card &#x3D; 分享卡 HTML；AI 标识三处恒在 | [optional] |
 
 ### Return type
 
@@ -104,7 +104,7 @@ No authorization required
 # **reportControllerLatest**
 > ReportSnapshotDetailDto reportControllerLatest(id, format)
 
-会话最新报告（默认 JSON；format&#x3D;html 直接给 WebView）
+会话最新报告（默认 JSON；format&#x3D;html/card 直接给 WebView）
 
 ### Example
 ```kotlin
@@ -114,7 +114,7 @@ No authorization required
 
 val apiInstance = ReportApi()
 val id : kotlin.String = id_example // kotlin.String | 
-val format : kotlin.Any =  // kotlin.Any | html = 直接返回 text/html
+val format : kotlin.Any =  // kotlin.Any | html = 报告页 HTML（导出长图复用同一份）；card = 分享卡 HTML；AI 标识三处恒在
 try {
     val result : ReportSnapshotDetailDto = apiInstance.reportControllerLatest(id, format)
     println(result)
@@ -131,7 +131,7 @@ try {
 | **id** | **kotlin.String**|  | |
 | Name | Type | Description  | Notes |
 | ------------- | ------------- | ------------- | ------------- |
-| **format** | [**kotlin.Any**](.md)| html &#x3D; 直接返回 text/html | [optional] |
+| **format** | [**kotlin.Any**](.md)| html &#x3D; 报告页 HTML（导出长图复用同一份）；card &#x3D; 分享卡 HTML；AI 标识三处恒在 | [optional] |
 
 ### Return type
 
