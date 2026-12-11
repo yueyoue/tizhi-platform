@@ -54,7 +54,7 @@ fun PrivacyPolicyScreen(api: PrivacyPolicyApi, onBack: () -> Unit) {
 }
 
 @Composable
-private fun PrivacyPolicyBody(policy: PrivacyPolicy) {
+fun PrivacyPolicyBody(policy: PrivacyPolicy) {
     Text(
         text = "版本 ${policy.version} · 生效日期 ${policy.effectiveAt.take(10)}",
         style = MaterialTheme.typography.bodySmall,
