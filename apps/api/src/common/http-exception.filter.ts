@@ -1,4 +1,11 @@
-import { ArgumentsHost, Catch, ExceptionFilter, HttpException, HttpStatus } from '@nestjs/common';
+import {
+  ArgumentsHost,
+  Catch,
+  ExceptionFilter,
+  HttpException,
+  HttpStatus,
+  Optional,
+} from '@nestjs/common';
 import { ApiErrorBody, ErrorCode, ErrorCodes } from '@tizhi/shared';
 
 import { ErrorReporter, type ErrorReportInput } from '../modules/observability/error-reporter';
@@ -40,8 +47,9 @@ interface JsonResponse {
 @Catch()
 export class HttpExceptionFilter implements ExceptionFilter {
   constructor(
-    private readonly reporter?: ErrorReporter,
-    private readonly logger?: JsonLogger,
+    // 测试内自建的探针模块也会注册本过滤器但不提供依赖，故显式 Optional
+    @Optional() private readonly reporter?: ErrorReporter,
+    @Optional() private readonly logger?: JsonLogger,
   ) {}
 
   catch(exception: unknown, host: ArgumentsHost): void {
