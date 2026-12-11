@@ -3400,6 +3400,33 @@
         ]
       }
     },
+    "/v1/admin/metrics/overview": {
+      "get": {
+        "operationId": "MetricsController_overview",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MetricsOverviewDtoClass"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "经营看板：GMV/订单/评测完成率/转化漏斗（system:read）",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
     "/v1/payments": {
       "post": {
         "operationId": "PaymentController_create",
@@ -8395,6 +8422,98 @@
           "status",
           "provider",
           "appliedAt"
+        ]
+      },
+      "FunnelStepDtoClass": {
+        "type": "object",
+        "properties": {
+          "step": {
+            "type": "string",
+            "enum": [
+              "view",
+              "order",
+              "paid"
+            ],
+            "description": "漏斗步骤"
+          },
+          "count": {
+            "type": "number",
+            "description": "该步骤事件/订单数"
+          },
+          "conversionRate": {
+            "type": "number",
+            "description": "相对第一步（浏览）的转化率，0–1"
+          }
+        },
+        "required": [
+          "step",
+          "count",
+          "conversionRate"
+        ]
+      },
+      "MetricsOverviewDtoClass": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "description": "统计区间起点（ISO）"
+          },
+          "to": {
+            "type": "string",
+            "description": "统计区间终点（ISO）"
+          },
+          "gmvCents": {
+            "type": "number",
+            "description": "GMV（分）：已成交订单实付金额合计"
+          },
+          "orderCount": {
+            "type": "number",
+            "description": "窗口内创建订单总数"
+          },
+          "paidOrderCount": {
+            "type": "number",
+            "description": "支付订单数（有 paidAt）"
+          },
+          "ordersByStatus": {
+            "type": "object",
+            "description": "各状态订单数"
+          },
+          "assessmentSessions": {
+            "type": "number",
+            "description": "评测会话总数"
+          },
+          "submittedSessions": {
+            "type": "number",
+            "description": "已提交评测会话数"
+          },
+          "assessmentCompletionRate": {
+            "type": "number",
+            "description": "评测完成率（0–1）"
+          },
+          "reportCompletionRate": {
+            "type": "number",
+            "description": "报告完成率（0–1）"
+          },
+          "funnel": {
+            "description": "转化漏斗：浏览 → 下单 → 支付",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FunnelStepDtoClass"
+            }
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "gmvCents",
+          "orderCount",
+          "paidOrderCount",
+          "ordersByStatus",
+          "assessmentSessions",
+          "submittedSessions",
+          "assessmentCompletionRate",
+          "reportCompletionRate",
+          "funnel"
         ]
       },
       "PaymentDto": {

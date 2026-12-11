@@ -42,6 +42,7 @@ import type {
   LabelGroupsDto,
   LabelPhraseListDto,
   LabelUpdateResponseDto,
+  MetricsOverviewDtoClass,
   OrderDto,
   OrderListDto,
   PaymentReconcileResultDto,
@@ -2544,6 +2545,32 @@ export class AdminApi extends runtime.BaseAPI {
      */
     async complianceAdminControllerStats(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ComplianceStatsDto> {
         const response = await this.complianceAdminControllerStatsRaw(initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * 经营看板：GMV/订单/评测完成率/转化漏斗（system:read）
+     */
+    async metricsControllerOverviewRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<MetricsOverviewDtoClass>> {
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/admin/metrics/overview`,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 经营看板：GMV/订单/评测完成率/转化漏斗（system:read）
+     */
+    async metricsControllerOverview(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<MetricsOverviewDtoClass> {
+        const response = await this.metricsControllerOverviewRaw(initOverrides);
         return await response.value();
     }
 

@@ -2531,6 +2531,43 @@ export interface FoodListDto {
 /**
  * 
  * @export
+ * @interface FunnelStepDtoClass
+ */
+export interface FunnelStepDtoClass {
+    /**
+     * 漏斗步骤
+     * @type {string}
+     * @memberof FunnelStepDtoClass
+     */
+    step: FunnelStepDtoClassStepEnum;
+    /**
+     * 该步骤事件/订单数
+     * @type {number}
+     * @memberof FunnelStepDtoClass
+     */
+    count: number;
+    /**
+     * 相对第一步（浏览）的转化率，0–1
+     * @type {number}
+     * @memberof FunnelStepDtoClass
+     */
+    conversionRate: number;
+}
+
+
+/**
+ * @export
+ */
+export const FunnelStepDtoClassStepEnum = {
+    View: 'view',
+    Order: 'order',
+    Paid: 'paid'
+} as const;
+export type FunnelStepDtoClassStepEnum = typeof FunnelStepDtoClassStepEnum[keyof typeof FunnelStepDtoClassStepEnum];
+
+/**
+ * 
+ * @export
  * @interface HealthResponseDto
  */
 export interface HealthResponseDto {
@@ -2982,6 +3019,79 @@ export interface MeResponseDto {
      * @memberof MeResponseDto
      */
     sessionId: string;
+}
+/**
+ * 
+ * @export
+ * @interface MetricsOverviewDtoClass
+ */
+export interface MetricsOverviewDtoClass {
+    /**
+     * 统计区间起点（ISO）
+     * @type {string}
+     * @memberof MetricsOverviewDtoClass
+     */
+    from: string;
+    /**
+     * 统计区间终点（ISO）
+     * @type {string}
+     * @memberof MetricsOverviewDtoClass
+     */
+    to: string;
+    /**
+     * GMV（分）：已成交订单实付金额合计
+     * @type {number}
+     * @memberof MetricsOverviewDtoClass
+     */
+    gmvCents: number;
+    /**
+     * 窗口内创建订单总数
+     * @type {number}
+     * @memberof MetricsOverviewDtoClass
+     */
+    orderCount: number;
+    /**
+     * 支付订单数（有 paidAt）
+     * @type {number}
+     * @memberof MetricsOverviewDtoClass
+     */
+    paidOrderCount: number;
+    /**
+     * 各状态订单数
+     * @type {object}
+     * @memberof MetricsOverviewDtoClass
+     */
+    ordersByStatus: object;
+    /**
+     * 评测会话总数
+     * @type {number}
+     * @memberof MetricsOverviewDtoClass
+     */
+    assessmentSessions: number;
+    /**
+     * 已提交评测会话数
+     * @type {number}
+     * @memberof MetricsOverviewDtoClass
+     */
+    submittedSessions: number;
+    /**
+     * 评测完成率（0–1）
+     * @type {number}
+     * @memberof MetricsOverviewDtoClass
+     */
+    assessmentCompletionRate: number;
+    /**
+     * 报告完成率（0–1）
+     * @type {number}
+     * @memberof MetricsOverviewDtoClass
+     */
+    reportCompletionRate: number;
+    /**
+     * 转化漏斗：浏览 → 下单 → 支付
+     * @type {Array<FunnelStepDtoClass>}
+     * @memberof MetricsOverviewDtoClass
+     */
+    funnel: Array<FunnelStepDtoClass>;
 }
 /**
  * 
