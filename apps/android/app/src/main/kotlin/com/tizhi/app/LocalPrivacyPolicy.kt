@@ -45,7 +45,7 @@ object LocalPrivacyPolicy {
             ),
             PrivacySection(
                 heading = "第三方 SDK 清单",
-                body = "$SDK_STATEMENT完整清单见下方表格。",
+                body = "${SDK_STATEMENT}完整清单见下方表格。",
             ),
             PrivacySection(
                 heading = "政策更新",
