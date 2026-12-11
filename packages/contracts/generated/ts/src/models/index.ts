@@ -3559,6 +3559,191 @@ export interface PaymentReconcileResultDto {
 /**
  * 
  * @export
+ * @interface PrivacyCollectedItemDto
+ */
+export interface PrivacyCollectedItemDto {
+    /**
+     * 信息类别
+     * @type {string}
+     * @memberof PrivacyCollectedItemDto
+     */
+    category: string;
+    /**
+     * 采集字段
+     * @type {string}
+     * @memberof PrivacyCollectedItemDto
+     */
+    fields: string;
+    /**
+     * 处理目的
+     * @type {string}
+     * @memberof PrivacyCollectedItemDto
+     */
+    purpose: string;
+    /**
+     * 必要性 / 同意要求
+     * @type {string}
+     * @memberof PrivacyCollectedItemDto
+     */
+    necessity: string;
+    /**
+     * 保存期限
+     * @type {string}
+     * @memberof PrivacyCollectedItemDto
+     */
+    retention: string;
+}
+/**
+ * 
+ * @export
+ * @interface PrivacyPolicyResponseDto
+ */
+export interface PrivacyPolicyResponseDto {
+    /**
+     * 隐私政策版本（与 agreement_version 中 privacy_policy 版本一致）
+     * @type {string}
+     * @memberof PrivacyPolicyResponseDto
+     */
+    version: string;
+    /**
+     * 生效时间（ISO 8601）
+     * @type {string}
+     * @memberof PrivacyPolicyResponseDto
+     */
+    effectiveAt: string;
+    /**
+     * 标题
+     * @type {string}
+     * @memberof PrivacyPolicyResponseDto
+     */
+    title: string;
+    /**
+     * 引言
+     * @type {string}
+     * @memberof PrivacyPolicyResponseDto
+     */
+    intro: string;
+    /**
+     * 正文小节
+     * @type {Array<PrivacySectionDto>}
+     * @memberof PrivacyPolicyResponseDto
+     */
+    sections: Array<PrivacySectionDto>;
+    /**
+     * 按类别列明的收集项
+     * @type {Array<PrivacyCollectedItemDto>}
+     * @memberof PrivacyPolicyResponseDto
+     */
+    collectedItems: Array<PrivacyCollectedItemDto>;
+    /**
+     * SDK 总体声明
+     * @type {string}
+     * @memberof PrivacyPolicyResponseDto
+     */
+    sdkStatement: string;
+    /**
+     * 随包 SDK / 运行库清单
+     * @type {Array<PrivacySdkDto>}
+     * @memberof PrivacyPolicyResponseDto
+     */
+    sdks: Array<PrivacySdkDto>;
+    /**
+     * 用户权利与行使路径
+     * @type {Array<PrivacyRightDto>}
+     * @memberof PrivacyPolicyResponseDto
+     */
+    rights: Array<PrivacyRightDto>;
+    /**
+     * 联系方式
+     * @type {string}
+     * @memberof PrivacyPolicyResponseDto
+     */
+    contact: string;
+    /**
+     * 演示声明
+     * @type {string}
+     * @memberof PrivacyPolicyResponseDto
+     */
+    disclaimer: string;
+}
+/**
+ * 
+ * @export
+ * @interface PrivacyRightDto
+ */
+export interface PrivacyRightDto {
+    /**
+     * 权利名称
+     * @type {string}
+     * @memberof PrivacyRightDto
+     */
+    title: string;
+    /**
+     * 行使方式
+     * @type {string}
+     * @memberof PrivacyRightDto
+     */
+    description: string;
+}
+/**
+ * 
+ * @export
+ * @interface PrivacySdkDto
+ */
+export interface PrivacySdkDto {
+    /**
+     * SDK / 运行库名称
+     * @type {string}
+     * @memberof PrivacySdkDto
+     */
+    name: string;
+    /**
+     * 提供方
+     * @type {string}
+     * @memberof PrivacySdkDto
+     */
+    provider: string;
+    /**
+     * 用途
+     * @type {string}
+     * @memberof PrivacySdkDto
+     */
+    purpose: string;
+    /**
+     * 采集字段（无则明确写「不采集」）
+     * @type {string}
+     * @memberof PrivacySdkDto
+     */
+    fields: string;
+    /**
+     * 补充说明
+     * @type {string}
+     * @memberof PrivacySdkDto
+     */
+    note: string;
+}
+/**
+ * 
+ * @export
+ * @interface PrivacySectionDto
+ */
+export interface PrivacySectionDto {
+    /**
+     * 小节标题
+     * @type {string}
+     * @memberof PrivacySectionDto
+     */
+    heading: string;
+    /**
+     * 小节正文
+     * @type {string}
+     * @memberof PrivacySectionDto
+     */
+    body: string;
+}
+/**
+ * 
+ * @export
  * @interface ProductCardDto
  */
 export interface ProductCardDto {

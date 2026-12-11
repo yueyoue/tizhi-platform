@@ -95,6 +95,11 @@ docs/PaymentReconcileErrorDto.md
 docs/PaymentReconcileMismatchDto.md
 docs/PaymentReconcileResultDto.md
 docs/PaymentsApi.md
+docs/PrivacyCollectedItemDto.md
+docs/PrivacyPolicyResponseDto.md
+docs/PrivacyRightDto.md
+docs/PrivacySdkDto.md
+docs/PrivacySectionDto.md
 docs/ProductCardDto.md
 docs/ProductCategoryDto.md
 docs/ProductCategoryListDto.md
@@ -279,6 +284,11 @@ src/main/kotlin/org/openapitools/client/models/PaymentDto.kt
 src/main/kotlin/org/openapitools/client/models/PaymentReconcileErrorDto.kt
 src/main/kotlin/org/openapitools/client/models/PaymentReconcileMismatchDto.kt
 src/main/kotlin/org/openapitools/client/models/PaymentReconcileResultDto.kt
+src/main/kotlin/org/openapitools/client/models/PrivacyCollectedItemDto.kt
+src/main/kotlin/org/openapitools/client/models/PrivacyPolicyResponseDto.kt
+src/main/kotlin/org/openapitools/client/models/PrivacyRightDto.kt
+src/main/kotlin/org/openapitools/client/models/PrivacySdkDto.kt
+src/main/kotlin/org/openapitools/client/models/PrivacySectionDto.kt
 src/main/kotlin/org/openapitools/client/models/ProductCardDto.kt
 src/main/kotlin/org/openapitools/client/models/ProductCategoryDto.kt
 src/main/kotlin/org/openapitools/client/models/ProductCategoryListDto.kt

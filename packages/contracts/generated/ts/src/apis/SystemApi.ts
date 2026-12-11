@@ -16,6 +16,7 @@
 import * as runtime from '../runtime';
 import type {
   HealthResponseDto,
+  PrivacyPolicyResponseDto,
   QualificationsResponseDto,
 } from '../models/index';
 
@@ -47,6 +48,32 @@ export class SystemApi extends runtime.BaseAPI {
      */
     async healthControllerCheck(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<HealthResponseDto> {
         const response = await this.healthControllerCheckRaw(initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * 隐私政策页与 SDK 清单（公开只读）
+     */
+    async privacyPolicyControllerGetRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<PrivacyPolicyResponseDto>> {
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/site/privacy-policy`,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 隐私政策页与 SDK 清单（公开只读）
+     */
+    async privacyPolicyControllerGet(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<PrivacyPolicyResponseDto> {
+        const response = await this.privacyPolicyControllerGetRaw(initOverrides);
         return await response.value();
     }
 
