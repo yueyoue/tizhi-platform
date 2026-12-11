@@ -37,14 +37,18 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.tizhi.core.common.PrivacyConsentGate
+import com.tizhi.core.common.PrivacyPolicyVersion
 import com.tizhi.core.design.TizhiIcons
 import com.tizhi.core.design.TizhiTheme
 import com.tizhi.core.network.AccessTokenProvider
 import com.tizhi.core.network.ApiHttp
 import com.tizhi.core.network.AuthApi
 import com.tizhi.core.network.CartApi
+import com.tizhi.core.network.ConsentApi
 import com.tizhi.core.network.HttpAuthApi
 import com.tizhi.core.network.HttpCartApi
+import com.tizhi.core.network.HttpConsentApi
 import com.tizhi.core.network.HttpLogisticsApi
 import com.tizhi.core.network.HttpOrderApi
 import com.tizhi.core.network.HttpPaymentApi
@@ -92,11 +96,13 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val session = SessionStore(this)
+        val consentStore = PrivacyConsentStore(this)
         val http = ApiHttp(
             baseUrl = BuildConfig.API_BASE_URL,
             tokenProvider = AccessTokenProvider { session.accessToken() },
         )
         val authApi = HttpAuthApi(http)
+        val consentApi = HttpConsentApi(http)
         val storefrontApi = HttpStorefrontApi(http)
         val cartApi = HttpCartApi(http)
         val orderApi = HttpOrderApi(http)
@@ -106,17 +112,33 @@ class MainActivity : ComponentActivity() {
         val privacyPolicyApi = HttpPrivacyPolicyApi(http)
         setContent {
             TizhiTheme {
-                Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                    DemoRoot(
-                        session = session,
-                        authApi = authApi,
-                        storefrontApi = storefrontApi,
-                        cartApi = cartApi,
-                        orderApi = orderApi,
-                        paymentApi = paymentApi,
-                        logisticsApi = logisticsApi,
-                        qualificationsApi = qualificationsApi,
-                        privacyPolicyApi = privacyPolicyApi,
+                // 同意判定只读本地 SharedPreferences：未同意时 DemoRoot 不进入组合，
+                // 演示登录（首个网络请求）与设备号生成都不会发生（A9）。
+                var consentGranted by remember {
+                    mutableStateOf(!PrivacyConsentGate.requiresConsent(consentStore.agreedVersion()))
+                }
+                if (consentGranted) {
+                    Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                        DemoRoot(
+                            session = session,
+                            consentApi = consentApi,
+                            authApi = authApi,
+                            storefrontApi = storefrontApi,
+                            cartApi = cartApi,
+                            orderApi = orderApi,
+                            paymentApi = paymentApi,
+                            logisticsApi = logisticsApi,
+                            qualificationsApi = qualificationsApi,
+                            privacyPolicyApi = privacyPolicyApi,
+                        )
+                    }
+                } else {
+                    PrivacyConsentGateScreen(
+                        onAgree = {
+                            consentStore.agree()
+                            consentGranted = true
+                        },
+                        onDecline = { this@MainActivity.finish() },
                     )
                 }
             }
@@ -135,6 +157,7 @@ private sealed interface SessionState {
 @Composable
 private fun DemoRoot(
     session: SessionStore,
+    consentApi: ConsentApi,
     authApi: AuthApi,
     storefrontApi: StorefrontApi,
     cartApi: CartApi,
@@ -147,20 +170,37 @@ private fun DemoRoot(
     var state by remember { mutableStateOf<SessionState>(SessionState.Loading) }
     val scope = rememberCoroutineScope()
 
+    /** 本地同意后把 privacy_policy 版本提交服务端留痕（T1.3），健康数据不在此打包 */
+    suspend fun recordConsent() {
+        consentApi.grantPrivacyPolicy(PrivacyPolicyVersion.CURRENT)
+    }
+
     suspend fun login() {
         state = SessionState.Loading
-        runCatching { authApi.demoLogin(DEMO_PHONE, session.deviceId()) }
-            .onSuccess { tokens ->
-                session.save(tokens)
-                state = SessionState.Ready
-            }
+        runCatching {
+            val tokens = authApi.demoLogin(DEMO_PHONE, session.deviceId())
+            session.save(tokens)
+            recordConsent()
+        }
+            .onSuccess { state = SessionState.Ready }
             .onFailure { failure ->
-                state = SessionState.Failed(failure.message ?: "演示登录失败")
+                state = SessionState.Failed(failure.message ?: "演示登录或同意留痕失败")
             }
     }
 
     LaunchedEffect(Unit) {
-        if (session.accessToken().isNullOrBlank()) login() else state = SessionState.Ready
+        if (session.accessToken().isNullOrBlank()) {
+            login()
+        } else {
+            runCatching { recordConsent() }
+                .onSuccess { state = SessionState.Ready }
+                .onFailure { failure ->
+                    state = SessionState.Failed(
+                        failure.message?.let { "隐私政策同意留痕失败：$it" }
+                            ?: "隐私政策同意留痕失败",
+                    )
+                }
+        }
     }
 
     when (val current = state) {
