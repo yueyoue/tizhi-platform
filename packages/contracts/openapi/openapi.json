@@ -3570,6 +3570,28 @@
         ]
       }
     },
+    "/v1/site/privacy-policy": {
+      "get": {
+        "operationId": "PrivacyPolicyController_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrivacyPolicyResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "隐私政策页与 SDK 清单（公开只读）",
+        "tags": [
+          "system"
+        ]
+      }
+    },
     "/v1/admin/products": {
       "get": {
         "operationId": "ProductController_list",
@@ -8555,6 +8577,198 @@
           "matched",
           "mismatches",
           "errors"
+        ]
+      },
+      "PrivacySectionDto": {
+        "type": "object",
+        "properties": {
+          "heading": {
+            "type": "string",
+            "example": "我们如何收集与使用信息",
+            "description": "小节标题"
+          },
+          "body": {
+            "type": "string",
+            "example": "仅收集实现功能所必需的信息…",
+            "description": "小节正文"
+          }
+        },
+        "required": [
+          "heading",
+          "body"
+        ]
+      },
+      "PrivacyCollectedItemDto": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "example": "健康与评测",
+            "description": "信息类别"
+          },
+          "fields": {
+            "type": "string",
+            "example": "限选式体质条目作答、评测结果、打卡记录",
+            "description": "采集字段"
+          },
+          "purpose": {
+            "type": "string",
+            "example": "体质判定与报告生成",
+            "description": "处理目的"
+          },
+          "necessity": {
+            "type": "string",
+            "example": "敏感个人信息，需单独同意",
+            "description": "必要性 / 同意要求"
+          },
+          "retention": {
+            "type": "string",
+            "example": "用户删除或撤回同意后停止处理",
+            "description": "保存期限"
+          }
+        },
+        "required": [
+          "category",
+          "fields",
+          "purpose",
+          "necessity",
+          "retention"
+        ]
+      },
+      "PrivacySdkDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "HttpURLConnection（Android 平台网络栈）",
+            "description": "SDK / 运行库名称"
+          },
+          "provider": {
+            "type": "string",
+            "example": "Google / AOSP",
+            "description": "提供方"
+          },
+          "purpose": {
+            "type": "string",
+            "example": "请求本应用自有 API",
+            "description": "用途"
+          },
+          "fields": {
+            "type": "string",
+            "example": "仅传输接口所需字段，不自行采集",
+            "description": "采集字段（无则明确写「不采集」）"
+          },
+          "note": {
+            "type": "string",
+            "example": "本地运行库，不向第三方上报",
+            "description": "补充说明"
+          }
+        },
+        "required": [
+          "name",
+          "provider",
+          "purpose",
+          "fields",
+          "note"
+        ]
+      },
+      "PrivacyRightDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "example": "撤回同意",
+            "description": "权利名称"
+          },
+          "description": {
+            "type": "string",
+            "example": "可撤回健康数据单独同意，撤回后评测接口不再放行",
+            "description": "行使方式"
+          }
+        },
+        "required": [
+          "title",
+          "description"
+        ]
+      },
+      "PrivacyPolicyResponseDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "string",
+            "example": "1.0.0",
+            "description": "隐私政策版本（与 agreement_version 中 privacy_policy 版本一致）"
+          },
+          "effectiveAt": {
+            "type": "string",
+            "example": "2026-11-29T00:00:00.000Z",
+            "description": "生效时间（ISO 8601）"
+          },
+          "title": {
+            "type": "string",
+            "example": "隐私政策",
+            "description": "标题"
+          },
+          "intro": {
+            "type": "string",
+            "description": "引言"
+          },
+          "sections": {
+            "description": "正文小节",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PrivacySectionDto"
+            }
+          },
+          "collectedItems": {
+            "description": "按类别列明的收集项",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PrivacyCollectedItemDto"
+            }
+          },
+          "sdkStatement": {
+            "type": "string",
+            "example": "一期未接入任何第三方统计、广告、推送、人脸/舌象识别 SDK",
+            "description": "SDK 总体声明"
+          },
+          "sdks": {
+            "description": "随包 SDK / 运行库清单",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PrivacySdkDto"
+            }
+          },
+          "rights": {
+            "description": "用户权利与行使路径",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PrivacyRightDto"
+            }
+          },
+          "contact": {
+            "type": "string",
+            "example": "反馈邮箱：privacy@example.com（演示占位）",
+            "description": "联系方式"
+          },
+          "disclaimer": {
+            "type": "string",
+            "example": "演示版：正式发布前须经法务审核并替换占位信息",
+            "description": "演示声明"
+          }
+        },
+        "required": [
+          "version",
+          "effectiveAt",
+          "title",
+          "intro",
+          "sections",
+          "collectedItems",
+          "sdkStatement",
+          "sdks",
+          "rights",
+          "contact",
+          "disclaimer"
         ]
       },
       "ProductImageDto": {

@@ -196,6 +196,7 @@ All URIs are relative to *http://localhost*
 | *SupplierApi* | [**supplierControllerSettlements**](docs/SupplierApi.md#suppliercontrollersettlements) | **GET** /v1/supplier/settlements | 我的结算单（金额服务端汇总） |
 | *SupplierApi* | [**supplierControllerShip**](docs/SupplierApi.md#suppliercontrollership) | **POST** /v1/supplier/orders/{id}/ship | 供货单发货（填承运商与物流单号） |
 | *SystemApi* | [**healthControllerCheck**](docs/SystemApi.md#healthcontrollercheck) | **GET** /v1/health | 健康检查 |
+| *SystemApi* | [**privacyPolicyControllerGet**](docs/SystemApi.md#privacypolicycontrollerget) | **GET** /v1/site/privacy-policy | 隐私政策页与 SDK 清单（公开只读） |
 | *SystemApi* | [**qualificationsControllerGet**](docs/SystemApi.md#qualificationscontrollerget) | **GET** /v1/site/qualifications | 关于页资质公示（营业执照/食品经营许可/ICP/APP 备案/模型登记） |
 
 
@@ -284,6 +285,11 @@ All URIs are relative to *http://localhost*
  - [org.openapitools.client.models.PaymentReconcileErrorDto](docs/PaymentReconcileErrorDto.md)
  - [org.openapitools.client.models.PaymentReconcileMismatchDto](docs/PaymentReconcileMismatchDto.md)
  - [org.openapitools.client.models.PaymentReconcileResultDto](docs/PaymentReconcileResultDto.md)
+ - [org.openapitools.client.models.PrivacyCollectedItemDto](docs/PrivacyCollectedItemDto.md)
+ - [org.openapitools.client.models.PrivacyPolicyResponseDto](docs/PrivacyPolicyResponseDto.md)
+ - [org.openapitools.client.models.PrivacyRightDto](docs/PrivacyRightDto.md)
+ - [org.openapitools.client.models.PrivacySdkDto](docs/PrivacySdkDto.md)
+ - [org.openapitools.client.models.PrivacySectionDto](docs/PrivacySectionDto.md)
  - [org.openapitools.client.models.ProductCardDto](docs/ProductCardDto.md)
  - [org.openapitools.client.models.ProductCategoryDto](docs/ProductCategoryDto.md)
  - [org.openapitools.client.models.ProductCategoryListDto](docs/ProductCategoryListDto.md)
