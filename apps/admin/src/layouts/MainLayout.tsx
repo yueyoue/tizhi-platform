@@ -3,6 +3,7 @@ import {
   BarChartOutlined,
   FileTextOutlined,
   HomeOutlined,
+  MonitorOutlined,
   ShoppingOutlined,
   ToolOutlined,
   UserOutlined,
@@ -34,6 +35,11 @@ const MENU = [
   },
   { key: '/content', icon: <FileTextOutlined />, label: <Link to="/content">内容</Link> },
   { key: '/metrics', icon: <BarChartOutlined />, label: <Link to="/metrics">数据报表</Link> },
+  {
+    key: '/observability',
+    icon: <MonitorOutlined />,
+    label: <Link to="/observability">系统监控</Link>,
+  },
   {
     key: '/assessment',
     icon: <ToolOutlined />,

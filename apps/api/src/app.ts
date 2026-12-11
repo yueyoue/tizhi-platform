@@ -8,6 +8,8 @@ import { json, urlencoded } from 'express';
 import { AppModule } from './app.module';
 import { clientContextMiddleware } from './common/client-context.middleware';
 import { JsonLogger } from './common/json-logger';
+import { createObservabilityMiddleware } from './common/observability.middleware';
+import { RuntimeMetrics } from './modules/observability/runtime-metrics';
 
 /** JSON 体上限：商品图片以 base64 内联上传，5MB 图片约 6.7MB 文本，留余量给校验层拦超限 */
 const BODY_LIMIT = '12mb';
@@ -37,6 +39,15 @@ export async function createApp(): Promise<INestApplication> {
   // 全站 API 前缀（§2.5-5）：路由表无裸路由；未匹配路由抛 NotFoundException，
   // 由全局 HttpExceptionFilter 输出统一错误体
   app.setGlobalPrefix('v1');
+
+  // 可观测：requestId 透传 + 请求指标采集（T5.6）
+  app.use(
+    createObservabilityMiddleware(app.get(RuntimeMetrics)) as unknown as (
+      req: unknown,
+      res: unknown,
+      next: () => void,
+    ) => void,
+  );
 
   // x-client 端上下文（§2.5-4）
   app.use(
