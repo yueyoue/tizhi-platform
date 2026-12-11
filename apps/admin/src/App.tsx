@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { MainLayout } from './layouts/MainLayout';
 import { DashboardPage } from './pages/DashboardPage';
 import { LoginPage } from './pages/LoginPage';
+import { MetricsPage } from './pages/MetricsPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { AfterSalePage } from './pages/order/AfterSalePage';
 import { OrderDetailPage } from './pages/order/OrderDetailPage';
@@ -34,6 +35,7 @@ export function AppRoutes() {
         <Route path="assessment/labels" element={<LabelMappingPage />} />
         <Route path="assessment/advice" element={<AdvicePage />} />
         <Route path="assessment/reports" element={<ReportsPage />} />
+        <Route path="metrics" element={<MetricsPage />} />
         <Route path="system" element={<NotFoundPage />} />
       </Route>
       <Route path="*" element={<NotFoundPage />} />

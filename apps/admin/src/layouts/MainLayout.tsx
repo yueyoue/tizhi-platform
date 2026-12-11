@@ -1,5 +1,6 @@
 import {
   AppstoreOutlined,
+  BarChartOutlined,
   FileTextOutlined,
   HomeOutlined,
   ShoppingOutlined,
@@ -32,6 +33,7 @@ const MENU = [
     ],
   },
   { key: '/content', icon: <FileTextOutlined />, label: <Link to="/content">内容</Link> },
+  { key: '/metrics', icon: <BarChartOutlined />, label: <Link to="/metrics">数据报表</Link> },
   {
     key: '/assessment',
     icon: <ToolOutlined />,
