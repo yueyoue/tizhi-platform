@@ -116,6 +116,7 @@ All URIs are relative to *http://localhost*
 | *AdminApi* | [**complianceAdminControllerHits**](docs/AdminApi.md#complianceadmincontrollerhits) | **GET** /v1/admin/compliance/hits | 命中日志（按场景/规则/业务对象过滤，只读、不存原文） |
 | *AdminApi* | [**complianceAdminControllerRules**](docs/AdminApi.md#complianceadmincontrollerrules) | **GET** /v1/admin/compliance/rules | 合规规则目录（规则 ID / 适用场景 / 规则集版本与指纹，只读） |
 | *AdminApi* | [**complianceAdminControllerStats**](docs/AdminApi.md#complianceadmincontrollerstats) | **GET** /v1/admin/compliance/stats | 拦截统计（窗口内按规则/按场景的命中数） |
+| *AdminApi* | [**metricsControllerOverview**](docs/AdminApi.md#metricscontrolleroverview) | **GET** /v1/admin/metrics/overview | 经营看板：GMV/订单/评测完成率/转化漏斗（system:read） |
 | *AdminApi* | [**productControllerAddImage**](docs/AdminApi.md#productcontrolleraddimage) | **POST** /v1/admin/products/{id}/images | 上传商品图片（Base64 JSON；类型白名单 + 魔数校验 + 5MB 上限，S6） |
 | *AdminApi* | [**productControllerCreate**](docs/AdminApi.md#productcontrollercreate) | **POST** /v1/admin/products | 新建商品（标题/卖点/详情/属性值过合规引擎，S5） |
 | *AdminApi* | [**productControllerCreateSku**](docs/AdminApi.md#productcontrollercreatesku) | **POST** /v1/admin/products/{id}/skus | 新增 SKU（规格组合在商品内唯一，重复报 409） |
@@ -261,6 +262,7 @@ All URIs are relative to *http://localhost*
  - [org.openapitools.client.models.FeatureSwitchListDto](docs/FeatureSwitchListDto.md)
  - [org.openapitools.client.models.FoodDto](docs/FoodDto.md)
  - [org.openapitools.client.models.FoodListDto](docs/FoodListDto.md)
+ - [org.openapitools.client.models.FunnelStepDtoClass](docs/FunnelStepDtoClass.md)
  - [org.openapitools.client.models.HealthResponseDto](docs/HealthResponseDto.md)
  - [org.openapitools.client.models.InvoiceDto](docs/InvoiceDto.md)
  - [org.openapitools.client.models.LabelGroupDto](docs/LabelGroupDto.md)
@@ -274,6 +276,7 @@ All URIs are relative to *http://localhost*
  - [org.openapitools.client.models.LogisticsEventDto](docs/LogisticsEventDto.md)
  - [org.openapitools.client.models.LogoutResponseDto](docs/LogoutResponseDto.md)
  - [org.openapitools.client.models.MeResponseDto](docs/MeResponseDto.md)
+ - [org.openapitools.client.models.MetricsOverviewDtoClass](docs/MetricsOverviewDtoClass.md)
  - [org.openapitools.client.models.ModelRegistrationDto](docs/ModelRegistrationDto.md)
  - [org.openapitools.client.models.OrderDto](docs/OrderDto.md)
  - [org.openapitools.client.models.OrderItemDto](docs/OrderItemDto.md)

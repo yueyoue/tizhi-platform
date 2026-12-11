@@ -69,6 +69,7 @@ docs/FeatureSwitchDto.md
 docs/FeatureSwitchListDto.md
 docs/FoodDto.md
 docs/FoodListDto.md
+docs/FunnelStepDtoClass.md
 docs/HealthResponseDto.md
 docs/InvoiceDto.md
 docs/LabelGroupDto.md
@@ -82,6 +83,7 @@ docs/LogisticsDto.md
 docs/LogisticsEventDto.md
 docs/LogoutResponseDto.md
 docs/MeResponseDto.md
+docs/MetricsOverviewDtoClass.md
 docs/ModelRegistrationDto.md
 docs/OrderDto.md
 docs/OrderItemDto.md
@@ -260,6 +262,7 @@ src/main/kotlin/org/openapitools/client/models/FeatureSwitchDto.kt
 src/main/kotlin/org/openapitools/client/models/FeatureSwitchListDto.kt
 src/main/kotlin/org/openapitools/client/models/FoodDto.kt
 src/main/kotlin/org/openapitools/client/models/FoodListDto.kt
+src/main/kotlin/org/openapitools/client/models/FunnelStepDtoClass.kt
 src/main/kotlin/org/openapitools/client/models/HealthResponseDto.kt
 src/main/kotlin/org/openapitools/client/models/InvoiceDto.kt
 src/main/kotlin/org/openapitools/client/models/LabelGroupDto.kt
@@ -273,6 +276,7 @@ src/main/kotlin/org/openapitools/client/models/LogisticsDto.kt
 src/main/kotlin/org/openapitools/client/models/LogisticsEventDto.kt
 src/main/kotlin/org/openapitools/client/models/LogoutResponseDto.kt
 src/main/kotlin/org/openapitools/client/models/MeResponseDto.kt
+src/main/kotlin/org/openapitools/client/models/MetricsOverviewDtoClass.kt
 src/main/kotlin/org/openapitools/client/models/ModelRegistrationDto.kt
 src/main/kotlin/org/openapitools/client/models/OrderDto.kt
 src/main/kotlin/org/openapitools/client/models/OrderItemDto.kt
