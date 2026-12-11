@@ -38,11 +38,13 @@ import type {
   ContentDto,
   ContentListDto,
   ContentVersionListDto,
+  ErrorEventsResponseDtoClass,
   FeatureSwitchListDto,
   LabelGroupsDto,
   LabelPhraseListDto,
   LabelUpdateResponseDto,
   MetricsOverviewDtoClass,
+  MetricsSnapshotDtoClass,
   OrderDto,
   OrderListDto,
   PaymentReconcileResultDto,
@@ -2571,6 +2573,58 @@ export class AdminApi extends runtime.BaseAPI {
      */
     async metricsControllerOverview(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<MetricsOverviewDtoClass> {
         const response = await this.metricsControllerOverviewRaw(initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * 错误上报列表（system:read）
+     */
+    async observabilityAdminControllerErrorsRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<ErrorEventsResponseDtoClass>> {
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/admin/observability/errors`,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 错误上报列表（system:read）
+     */
+    async observabilityAdminControllerErrors(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<ErrorEventsResponseDtoClass> {
+        const response = await this.observabilityAdminControllerErrorsRaw(initOverrides);
+        return await response.value();
+    }
+
+    /**
+     * 运行时关键指标：请求量/错误率/延迟/P95（system:read）
+     */
+    async observabilityAdminControllerSnapshotRaw(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<runtime.ApiResponse<MetricsSnapshotDtoClass>> {
+        const queryParameters: any = {};
+
+        const headerParameters: runtime.HTTPHeaders = {};
+
+        const response = await this.request({
+            path: `/v1/admin/observability/metrics`,
+            method: 'GET',
+            headers: headerParameters,
+            query: queryParameters,
+        }, initOverrides);
+
+        return new runtime.JSONApiResponse(response);
+    }
+
+    /**
+     * 运行时关键指标：请求量/错误率/延迟/P95（system:read）
+     */
+    async observabilityAdminControllerSnapshot(initOverrides?: RequestInit | runtime.InitOverrideFunction): Promise<MetricsSnapshotDtoClass> {
+        const response = await this.observabilityAdminControllerSnapshotRaw(initOverrides);
         return await response.value();
     }
 

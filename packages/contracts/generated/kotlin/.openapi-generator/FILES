@@ -64,6 +64,8 @@ docs/ContentsApi.md
 docs/CsReplyCheckRequestDto.md
 docs/DeletionRequestDto.md
 docs/DeletionStatusResponseDto.md
+docs/ErrorEventDtoClass.md
+docs/ErrorEventsResponseDtoClass.md
 docs/EventsApi.md
 docs/FeatureSwitchDto.md
 docs/FeatureSwitchListDto.md
@@ -84,6 +86,7 @@ docs/LogisticsEventDto.md
 docs/LogoutResponseDto.md
 docs/MeResponseDto.md
 docs/MetricsOverviewDtoClass.md
+docs/MetricsSnapshotDtoClass.md
 docs/ModelRegistrationDto.md
 docs/OrderDto.md
 docs/OrderItemDto.md
@@ -143,6 +146,7 @@ docs/ShipmentDto.md
 docs/ShipmentListDto.md
 docs/SkuDto.md
 docs/SmsLoginResponseDto.md
+docs/StatusClassesDtoClass.md
 docs/StorefrontApi.md
 docs/StorefrontCategoryDto.md
 docs/StorefrontCategoryListDto.md
@@ -161,6 +165,7 @@ docs/SupplyProductDto.md
 docs/SupplyProductListDto.md
 docs/SystemApi.md
 docs/TokenPairDto.md
+docs/TopPathDtoClass.md
 gradle/wrapper/gradle-wrapper.jar
 gradle/wrapper/gradle-wrapper.properties
 gradlew
@@ -258,6 +263,8 @@ src/main/kotlin/org/openapitools/client/models/ContentVersionListDto.kt
 src/main/kotlin/org/openapitools/client/models/CsReplyCheckRequestDto.kt
 src/main/kotlin/org/openapitools/client/models/DeletionRequestDto.kt
 src/main/kotlin/org/openapitools/client/models/DeletionStatusResponseDto.kt
+src/main/kotlin/org/openapitools/client/models/ErrorEventDtoClass.kt
+src/main/kotlin/org/openapitools/client/models/ErrorEventsResponseDtoClass.kt
 src/main/kotlin/org/openapitools/client/models/FeatureSwitchDto.kt
 src/main/kotlin/org/openapitools/client/models/FeatureSwitchListDto.kt
 src/main/kotlin/org/openapitools/client/models/FoodDto.kt
@@ -277,6 +284,7 @@ src/main/kotlin/org/openapitools/client/models/LogisticsEventDto.kt
 src/main/kotlin/org/openapitools/client/models/LogoutResponseDto.kt
 src/main/kotlin/org/openapitools/client/models/MeResponseDto.kt
 src/main/kotlin/org/openapitools/client/models/MetricsOverviewDtoClass.kt
+src/main/kotlin/org/openapitools/client/models/MetricsSnapshotDtoClass.kt
 src/main/kotlin/org/openapitools/client/models/ModelRegistrationDto.kt
 src/main/kotlin/org/openapitools/client/models/OrderDto.kt
 src/main/kotlin/org/openapitools/client/models/OrderItemDto.kt
@@ -329,6 +337,7 @@ src/main/kotlin/org/openapitools/client/models/ShipmentDto.kt
 src/main/kotlin/org/openapitools/client/models/ShipmentListDto.kt
 src/main/kotlin/org/openapitools/client/models/SkuDto.kt
 src/main/kotlin/org/openapitools/client/models/SmsLoginResponseDto.kt
+src/main/kotlin/org/openapitools/client/models/StatusClassesDtoClass.kt
 src/main/kotlin/org/openapitools/client/models/StorefrontCategoryDto.kt
 src/main/kotlin/org/openapitools/client/models/StorefrontCategoryListDto.kt
 src/main/kotlin/org/openapitools/client/models/StorefrontImageDto.kt
@@ -344,3 +353,4 @@ src/main/kotlin/org/openapitools/client/models/SupplyOrderListDto.kt
 src/main/kotlin/org/openapitools/client/models/SupplyProductDto.kt
 src/main/kotlin/org/openapitools/client/models/SupplyProductListDto.kt
 src/main/kotlin/org/openapitools/client/models/TokenPairDto.kt
+src/main/kotlin/org/openapitools/client/models/TopPathDtoClass.kt

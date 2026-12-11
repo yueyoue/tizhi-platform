@@ -18,6 +18,8 @@ import { ContentModule } from './modules/content/content.module';
 import { HealthModule } from './modules/health/health.module';
 import { InvoiceModule } from './modules/invoice/invoice.module';
 import { MetricsModule } from './modules/metrics/metrics.module';
+import { ObservabilityCoreModule } from './modules/observability/observability-core.module';
+import { ObservabilityModule } from './modules/observability/observability.module';
 import { OrderModule } from './modules/order/order.module';
 import { PaymentModule } from './modules/payment/payment.module';
 import { PrivacyModule } from './modules/privacy/privacy.module';
@@ -50,6 +52,8 @@ import { SupplyModule } from './modules/supply/supply.module';
     OrderModule,
     InvoiceModule,
     MetricsModule,
+    ObservabilityCoreModule,
+    ObservabilityModule,
     PaymentModule,
     PrivacyModule,
     ProductModule,

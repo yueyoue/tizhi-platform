@@ -117,6 +117,8 @@ All URIs are relative to *http://localhost*
 | *AdminApi* | [**complianceAdminControllerRules**](docs/AdminApi.md#complianceadmincontrollerrules) | **GET** /v1/admin/compliance/rules | 合规规则目录（规则 ID / 适用场景 / 规则集版本与指纹，只读） |
 | *AdminApi* | [**complianceAdminControllerStats**](docs/AdminApi.md#complianceadmincontrollerstats) | **GET** /v1/admin/compliance/stats | 拦截统计（窗口内按规则/按场景的命中数） |
 | *AdminApi* | [**metricsControllerOverview**](docs/AdminApi.md#metricscontrolleroverview) | **GET** /v1/admin/metrics/overview | 经营看板：GMV/订单/评测完成率/转化漏斗（system:read） |
+| *AdminApi* | [**observabilityAdminControllerErrors**](docs/AdminApi.md#observabilityadmincontrollererrors) | **GET** /v1/admin/observability/errors | 错误上报列表（system:read） |
+| *AdminApi* | [**observabilityAdminControllerSnapshot**](docs/AdminApi.md#observabilityadmincontrollersnapshot) | **GET** /v1/admin/observability/metrics | 运行时关键指标：请求量/错误率/延迟/P95（system:read） |
 | *AdminApi* | [**productControllerAddImage**](docs/AdminApi.md#productcontrolleraddimage) | **POST** /v1/admin/products/{id}/images | 上传商品图片（Base64 JSON；类型白名单 + 魔数校验 + 5MB 上限，S6） |
 | *AdminApi* | [**productControllerCreate**](docs/AdminApi.md#productcontrollercreate) | **POST** /v1/admin/products | 新建商品（标题/卖点/详情/属性值过合规引擎，S5） |
 | *AdminApi* | [**productControllerCreateSku**](docs/AdminApi.md#productcontrollercreatesku) | **POST** /v1/admin/products/{id}/skus | 新增 SKU（规格组合在商品内唯一，重复报 409） |
@@ -258,6 +260,8 @@ All URIs are relative to *http://localhost*
  - [org.openapitools.client.models.CsReplyCheckRequestDto](docs/CsReplyCheckRequestDto.md)
  - [org.openapitools.client.models.DeletionRequestDto](docs/DeletionRequestDto.md)
  - [org.openapitools.client.models.DeletionStatusResponseDto](docs/DeletionStatusResponseDto.md)
+ - [org.openapitools.client.models.ErrorEventDtoClass](docs/ErrorEventDtoClass.md)
+ - [org.openapitools.client.models.ErrorEventsResponseDtoClass](docs/ErrorEventsResponseDtoClass.md)
  - [org.openapitools.client.models.FeatureSwitchDto](docs/FeatureSwitchDto.md)
  - [org.openapitools.client.models.FeatureSwitchListDto](docs/FeatureSwitchListDto.md)
  - [org.openapitools.client.models.FoodDto](docs/FoodDto.md)
@@ -277,6 +281,7 @@ All URIs are relative to *http://localhost*
  - [org.openapitools.client.models.LogoutResponseDto](docs/LogoutResponseDto.md)
  - [org.openapitools.client.models.MeResponseDto](docs/MeResponseDto.md)
  - [org.openapitools.client.models.MetricsOverviewDtoClass](docs/MetricsOverviewDtoClass.md)
+ - [org.openapitools.client.models.MetricsSnapshotDtoClass](docs/MetricsSnapshotDtoClass.md)
  - [org.openapitools.client.models.ModelRegistrationDto](docs/ModelRegistrationDto.md)
  - [org.openapitools.client.models.OrderDto](docs/OrderDto.md)
  - [org.openapitools.client.models.OrderItemDto](docs/OrderItemDto.md)
@@ -329,6 +334,7 @@ All URIs are relative to *http://localhost*
  - [org.openapitools.client.models.ShipmentListDto](docs/ShipmentListDto.md)
  - [org.openapitools.client.models.SkuDto](docs/SkuDto.md)
  - [org.openapitools.client.models.SmsLoginResponseDto](docs/SmsLoginResponseDto.md)
+ - [org.openapitools.client.models.StatusClassesDtoClass](docs/StatusClassesDtoClass.md)
  - [org.openapitools.client.models.StorefrontCategoryDto](docs/StorefrontCategoryDto.md)
  - [org.openapitools.client.models.StorefrontCategoryListDto](docs/StorefrontCategoryListDto.md)
  - [org.openapitools.client.models.StorefrontImageDto](docs/StorefrontImageDto.md)
@@ -344,6 +350,7 @@ All URIs are relative to *http://localhost*
  - [org.openapitools.client.models.SupplyProductDto](docs/SupplyProductDto.md)
  - [org.openapitools.client.models.SupplyProductListDto](docs/SupplyProductListDto.md)
  - [org.openapitools.client.models.TokenPairDto](docs/TokenPairDto.md)
+ - [org.openapitools.client.models.TopPathDtoClass](docs/TopPathDtoClass.md)
 
 
 <a id="documentation-for-authorization"></a>

@@ -5,6 +5,7 @@ import { DashboardPage } from './pages/DashboardPage';
 import { LoginPage } from './pages/LoginPage';
 import { MetricsPage } from './pages/MetricsPage';
 import { NotFoundPage } from './pages/NotFoundPage';
+import { ObservabilityPage } from './pages/ObservabilityPage';
 import { AfterSalePage } from './pages/order/AfterSalePage';
 import { OrderDetailPage } from './pages/order/OrderDetailPage';
 import { OrderListPage } from './pages/order/OrderListPage';
@@ -36,6 +37,7 @@ export function AppRoutes() {
         <Route path="assessment/advice" element={<AdvicePage />} />
         <Route path="assessment/reports" element={<ReportsPage />} />
         <Route path="metrics" element={<MetricsPage />} />
+        <Route path="observability" element={<ObservabilityPage />} />
         <Route path="system" element={<NotFoundPage />} />
       </Route>
       <Route path="*" element={<NotFoundPage />} />
