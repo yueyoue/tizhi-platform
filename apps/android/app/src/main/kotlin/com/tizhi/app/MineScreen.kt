@@ -23,7 +23,11 @@ import com.tizhi.core.design.TizhiIcons
 
 /** 我的（UI v2）：演示账号 + 订单入口 + 关于与资质公示 + 未开放项标注 */
 @Composable
-fun MineScreen(onOpenOrders: () -> Unit, onOpenAbout: () -> Unit) {
+fun MineScreen(
+    onOpenOrders: () -> Unit,
+    onOpenAbout: () -> Unit,
+    onOpenPrivacyPolicy: () -> Unit,
+) {
     Column(modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         Text(text = "我的", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(top = 12.dp))
         Surface(
@@ -70,6 +74,8 @@ fun MineScreen(onOpenOrders: () -> Unit, onOpenAbout: () -> Unit) {
                 MineRow(TizhiIcons.Knowledge, "我的订单", "查看", enabled = true, onClick = onOpenOrders)
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 MineRow(TizhiIcons.Check, "关于与资质公示", "查看", enabled = true, onClick = onOpenAbout)
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                MineRow(TizhiIcons.Knowledge, "隐私政策与 SDK 清单", "查看", enabled = true, onClick = onOpenPrivacyPolicy)
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 MineRow(TizhiIcons.Check, "体质档案", "完成评测后查看", enabled = false, onClick = {})
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)

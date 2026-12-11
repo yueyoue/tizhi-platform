@@ -48,11 +48,13 @@ import com.tizhi.core.network.HttpCartApi
 import com.tizhi.core.network.HttpLogisticsApi
 import com.tizhi.core.network.HttpOrderApi
 import com.tizhi.core.network.HttpPaymentApi
+import com.tizhi.core.network.HttpPrivacyPolicyApi
 import com.tizhi.core.network.HttpQualificationsApi
 import com.tizhi.core.network.HttpStorefrontApi
 import com.tizhi.core.network.LogisticsApi
 import com.tizhi.core.network.OrderApi
 import com.tizhi.core.network.PaymentApi
+import com.tizhi.core.network.PrivacyPolicyApi
 import com.tizhi.core.network.QualificationsApi
 import com.tizhi.core.network.StorefrontApi
 import com.tizhi.feature.advice.AdviceScreen
@@ -101,6 +103,7 @@ class MainActivity : ComponentActivity() {
         val paymentApi = HttpPaymentApi(http)
         val logisticsApi = HttpLogisticsApi(http)
         val qualificationsApi = HttpQualificationsApi(http)
+        val privacyPolicyApi = HttpPrivacyPolicyApi(http)
         setContent {
             TizhiTheme {
                 Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -113,6 +116,7 @@ class MainActivity : ComponentActivity() {
                         paymentApi = paymentApi,
                         logisticsApi = logisticsApi,
                         qualificationsApi = qualificationsApi,
+                        privacyPolicyApi = privacyPolicyApi,
                     )
                 }
             }
@@ -138,6 +142,7 @@ private fun DemoRoot(
     paymentApi: PaymentApi,
     logisticsApi: LogisticsApi,
     qualificationsApi: QualificationsApi,
+    privacyPolicyApi: PrivacyPolicyApi,
 ) {
     var state by remember { mutableStateOf<SessionState>(SessionState.Loading) }
     val scope = rememberCoroutineScope()
@@ -177,6 +182,7 @@ private fun DemoRoot(
             paymentApi = paymentApi,
             logisticsApi = logisticsApi,
             qualificationsApi = qualificationsApi,
+            privacyPolicyApi = privacyPolicyApi,
             accessToken = session.accessToken(),
         )
     }
@@ -210,6 +216,7 @@ fun TizhiNavHost(
     paymentApi: PaymentApi,
     logisticsApi: LogisticsApi,
     qualificationsApi: QualificationsApi,
+    privacyPolicyApi: PrivacyPolicyApi,
     accessToken: String?,
 ) {
     val navController = rememberNavController()
@@ -350,10 +357,21 @@ fun TizhiNavHost(
                 MineScreen(
                     onOpenOrders = { navController.navigate("orders") },
                     onOpenAbout = { navController.navigate("about") },
+                    onOpenPrivacyPolicy = { navController.navigate("privacy-policy") },
                 )
             }
             composable("about") {
-                AboutScreen(api = qualificationsApi, onBack = { navController.popBackStack() })
+                AboutScreen(
+                    api = qualificationsApi,
+                    onBack = { navController.popBackStack() },
+                    onOpenPrivacyPolicy = { navController.navigate("privacy-policy") },
+                )
+            }
+            composable("privacy-policy") {
+                PrivacyPolicyScreen(
+                    api = privacyPolicyApi,
+                    onBack = { navController.popBackStack() },
+                )
             }
             composable(
                 route = "result/{sessionId}",

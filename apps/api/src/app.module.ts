@@ -19,6 +19,7 @@ import { HealthModule } from './modules/health/health.module';
 import { InvoiceModule } from './modules/invoice/invoice.module';
 import { OrderModule } from './modules/order/order.module';
 import { PaymentModule } from './modules/payment/payment.module';
+import { PrivacyModule } from './modules/privacy/privacy.module';
 import { ProductModule } from './modules/product/product.module';
 import { QualificationsModule } from './modules/qualifications/qualifications.module';
 import { ReportModule } from './modules/report/report.module';
@@ -48,6 +49,7 @@ import { SupplyModule } from './modules/supply/supply.module';
     OrderModule,
     InvoiceModule,
     PaymentModule,
+    PrivacyModule,
     ProductModule,
     QualificationsModule,
     ShipmentModule,

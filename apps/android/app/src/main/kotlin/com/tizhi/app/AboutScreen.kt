@@ -30,7 +30,11 @@ import com.tizhi.core.network.QualificationsApi
  * 数据来自服务端公开接口，mock 图用占位框呈现，不加载真实图片。
  */
 @Composable
-fun AboutScreen(api: QualificationsApi, onBack: () -> Unit) {
+fun AboutScreen(
+    api: QualificationsApi,
+    onBack: () -> Unit,
+    onOpenPrivacyPolicy: () -> Unit,
+) {
     var data by remember { mutableStateOf<Qualifications?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
 
@@ -48,7 +52,7 @@ fun AboutScreen(api: QualificationsApi, onBack: () -> Unit) {
         val value = data
         val failure = error
         when {
-            value != null -> QualificationsBody(value)
+            value != null -> QualificationsBody(value, onOpenPrivacyPolicy)
             failure != null -> Text(text = failure, color = MaterialTheme.colorScheme.error)
             else -> Text(text = "资质信息加载中…", style = MaterialTheme.typography.bodyMedium)
         }
@@ -56,7 +60,7 @@ fun AboutScreen(api: QualificationsApi, onBack: () -> Unit) {
 }
 
 @Composable
-private fun QualificationsBody(data: Qualifications) {
+private fun QualificationsBody(data: Qualifications, onOpenPrivacyPolicy: () -> Unit) {
     Text(text = "本应用资质信息如下（演示数据）", style = MaterialTheme.typography.titleMedium)
     Spacer(modifier = Modifier.height(8.dp))
     data.docs.forEach { doc ->
@@ -75,6 +79,8 @@ private fun QualificationsBody(data: Qualifications) {
     Text(text = data.standard, style = MaterialTheme.typography.bodyMedium)
     Spacer(modifier = Modifier.height(12.dp))
     Text(text = data.disclaimer, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Spacer(modifier = Modifier.height(12.dp))
+    TextButton(onClick = onOpenPrivacyPolicy) { Text(text = "查看隐私政策与 SDK 清单 →") }
 }
 
 @Composable
