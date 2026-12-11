@@ -1,10 +1,18 @@
 import type { RuntimeMetrics } from '../modules/observability/runtime-metrics';
-import { createObservabilityMiddleware } from './observability.middleware';
+import {
+  createObservabilityMiddleware,
+  type ObservabilityRequest,
+} from './observability.middleware';
 
 function setup(headers: Record<string, unknown> = {}) {
   const record = jest.fn();
   const metrics = { record } as unknown as RuntimeMetrics;
-  const req = { headers, method: 'GET', originalUrl: '/v1/health?token=secret', client: 'android' };
+  const req: ObservabilityRequest = {
+    headers,
+    method: 'GET',
+    originalUrl: '/v1/health?token=secret',
+    client: 'android',
+  };
   let onFinish: (() => void) | undefined;
   const res = {
     statusCode: 200,

@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 
+import { PrismaService } from '../../common/prisma.service';
 import { AdminModule } from '../admin/admin.module';
 import { AuthModule } from '../auth/auth.module';
 import { FaultInjectionController } from './fault.controller';
@@ -14,5 +15,7 @@ import { ObservabilityCoreModule } from './observability-core.module';
 @Module({
   imports: [AuthModule, AdminModule, ObservabilityCoreModule],
   controllers: [ObservabilityAdminController, FaultInjectionController],
+  // RbacGuard 依赖 PrismaService，AdminModule 未导出它，本模块需自带（同 MetricsModule）
+  providers: [PrismaService],
 })
 export class ObservabilityModule {}

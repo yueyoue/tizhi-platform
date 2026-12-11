@@ -30,7 +30,7 @@ describe('可观测口径核心（T5.6）', () => {
     it('P95 取升序后第 ceil(0.95n)-1 个样本', () => {
       const samples = [10, 20, 30, 40, 50, 60, 70, 80, 90, 1000];
       expect(percentile(samples, 95)).toBe(1000);
-      expect(percentile(samples, 50)).toBe(60);
+      expect(percentile(samples, 50)).toBe(50);
     });
 
     it('不修改入参数组', () => {
