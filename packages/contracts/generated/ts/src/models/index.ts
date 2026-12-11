@@ -2455,6 +2455,98 @@ export interface DeletionStatusResponseDto {
 /**
  * 
  * @export
+ * @interface ErrorEventDtoClass
+ */
+export interface ErrorEventDtoClass {
+    /**
+     * 上报事件 id
+     * @type {string}
+     * @memberof ErrorEventDtoClass
+     */
+    id: string;
+    /**
+     * 事件时间（ISO）
+     * @type {string}
+     * @memberof ErrorEventDtoClass
+     */
+    timestamp: string;
+    /**
+     * 关联请求 id（响应头 x-request-id）
+     * @type {string}
+     * @memberof ErrorEventDtoClass
+     */
+    requestId?: string;
+    /**
+     * HTTP 方法
+     * @type {string}
+     * @memberof ErrorEventDtoClass
+     */
+    method: string;
+    /**
+     * 请求路径（不含 query）
+     * @type {string}
+     * @memberof ErrorEventDtoClass
+     */
+    path: string;
+    /**
+     * HTTP 状态码
+     * @type {number}
+     * @memberof ErrorEventDtoClass
+     */
+    statusCode: number;
+    /**
+     * 统一错误码
+     * @type {string}
+     * @memberof ErrorEventDtoClass
+     */
+    code: string;
+    /**
+     * 异常类型名
+     * @type {string}
+     * @memberof ErrorEventDtoClass
+     */
+    errorType: string;
+    /**
+     * 对外安全错误信息（不含内部原文）
+     * @type {string}
+     * @memberof ErrorEventDtoClass
+     */
+    message: string;
+    /**
+     * 请求端类型
+     * @type {string}
+     * @memberof ErrorEventDtoClass
+     */
+    client?: string;
+    /**
+     * 登录用户 id（未登录为空）
+     * @type {string}
+     * @memberof ErrorEventDtoClass
+     */
+    userId?: string;
+}
+/**
+ * 
+ * @export
+ * @interface ErrorEventsResponseDtoClass
+ */
+export interface ErrorEventsResponseDtoClass {
+    /**
+     * 错误事件（新的在前）
+     * @type {Array<ErrorEventDtoClass>}
+     * @memberof ErrorEventsResponseDtoClass
+     */
+    items: Array<ErrorEventDtoClass>;
+    /**
+     * 本次返回条数
+     * @type {number}
+     * @memberof ErrorEventsResponseDtoClass
+     */
+    total: number;
+}
+/**
+ * 
+ * @export
  * @interface FeatureSwitchDto
  */
 export interface FeatureSwitchDto {
@@ -3092,6 +3184,55 @@ export interface MetricsOverviewDtoClass {
      * @memberof MetricsOverviewDtoClass
      */
     funnel: Array<FunnelStepDtoClass>;
+}
+/**
+ * 
+ * @export
+ * @interface MetricsSnapshotDtoClass
+ */
+export interface MetricsSnapshotDtoClass {
+    /**
+     * 快照生成时间（ISO）
+     * @type {string}
+     * @memberof MetricsSnapshotDtoClass
+     */
+    generatedAt: string;
+    /**
+     * 窗口内请求总数
+     * @type {number}
+     * @memberof MetricsSnapshotDtoClass
+     */
+    total: number;
+    /**
+     * 按状态档位分布
+     * @type {StatusClassesDtoClass}
+     * @memberof MetricsSnapshotDtoClass
+     */
+    statusClasses: StatusClassesDtoClass;
+    /**
+     * 5xx 占比（0–1）
+     * @type {number}
+     * @memberof MetricsSnapshotDtoClass
+     */
+    errorRate: number;
+    /**
+     * 平均耗时（毫秒）
+     * @type {number}
+     * @memberof MetricsSnapshotDtoClass
+     */
+    avgLatencyMs: number;
+    /**
+     * P95 耗时（毫秒）
+     * @type {number}
+     * @memberof MetricsSnapshotDtoClass
+     */
+    p95LatencyMs: number;
+    /**
+     * 请求量前 5 的路径
+     * @type {Array<TopPathDtoClass>}
+     * @memberof MetricsSnapshotDtoClass
+     */
+    topPaths: Array<TopPathDtoClass>;
 }
 /**
  * 
@@ -5308,6 +5449,37 @@ export interface SmsLoginResponseDto {
 /**
  * 
  * @export
+ * @interface StatusClassesDtoClass
+ */
+export interface StatusClassesDtoClass {
+    /**
+     * 2xx 请求数
+     * @type {number}
+     * @memberof StatusClassesDtoClass
+     */
+    success: number;
+    /**
+     * 3xx 请求数
+     * @type {number}
+     * @memberof StatusClassesDtoClass
+     */
+    redirect: number;
+    /**
+     * 4xx 请求数
+     * @type {number}
+     * @memberof StatusClassesDtoClass
+     */
+    clientError: number;
+    /**
+     * 5xx 请求数
+     * @type {number}
+     * @memberof StatusClassesDtoClass
+     */
+    serverError: number;
+}
+/**
+ * 
+ * @export
  * @interface StorefrontCategoryDto
  */
 export interface StorefrontCategoryDto {
@@ -5888,4 +6060,23 @@ export interface TokenPairDto {
      * @memberof TokenPairDto
      */
     expiresIn: number;
+}
+/**
+ * 
+ * @export
+ * @interface TopPathDtoClass
+ */
+export interface TopPathDtoClass {
+    /**
+     * METHOD 路径
+     * @type {string}
+     * @memberof TopPathDtoClass
+     */
+    path: string;
+    /**
+     * 请求数
+     * @type {number}
+     * @memberof TopPathDtoClass
+     */
+    count: number;
 }

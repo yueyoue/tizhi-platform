@@ -3427,6 +3427,60 @@
         ]
       }
     },
+    "/v1/admin/observability/errors": {
+      "get": {
+        "operationId": "ObservabilityAdminController_errors",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEventsResponseDtoClass"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "错误上报列表（system:read）",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/observability/metrics": {
+      "get": {
+        "operationId": "ObservabilityAdminController_snapshot",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MetricsSnapshotDtoClass"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "运行时关键指标：请求量/错误率/延迟/P95（system:read）",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
     "/v1/payments": {
       "post": {
         "operationId": "PaymentController_create",
@@ -8514,6 +8568,178 @@
           "assessmentCompletionRate",
           "reportCompletionRate",
           "funnel"
+        ]
+      },
+      "ErrorEventDtoClass": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "上报事件 id"
+          },
+          "timestamp": {
+            "type": "string",
+            "description": "事件时间（ISO）"
+          },
+          "requestId": {
+            "type": "string",
+            "description": "关联请求 id（响应头 x-request-id）"
+          },
+          "method": {
+            "type": "string",
+            "description": "HTTP 方法"
+          },
+          "path": {
+            "type": "string",
+            "description": "请求路径（不含 query）"
+          },
+          "statusCode": {
+            "type": "number",
+            "description": "HTTP 状态码"
+          },
+          "code": {
+            "type": "string",
+            "description": "统一错误码"
+          },
+          "errorType": {
+            "type": "string",
+            "description": "异常类型名"
+          },
+          "message": {
+            "type": "string",
+            "description": "对外安全错误信息（不含内部原文）"
+          },
+          "client": {
+            "type": "string",
+            "description": "请求端类型"
+          },
+          "userId": {
+            "type": "string",
+            "description": "登录用户 id（未登录为空）"
+          }
+        },
+        "required": [
+          "id",
+          "timestamp",
+          "method",
+          "path",
+          "statusCode",
+          "code",
+          "errorType",
+          "message"
+        ]
+      },
+      "ErrorEventsResponseDtoClass": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "description": "错误事件（新的在前）",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ErrorEventDtoClass"
+            }
+          },
+          "total": {
+            "type": "number",
+            "description": "本次返回条数"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ]
+      },
+      "StatusClassesDtoClass": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "number",
+            "description": "2xx 请求数"
+          },
+          "redirect": {
+            "type": "number",
+            "description": "3xx 请求数"
+          },
+          "clientError": {
+            "type": "number",
+            "description": "4xx 请求数"
+          },
+          "serverError": {
+            "type": "number",
+            "description": "5xx 请求数"
+          }
+        },
+        "required": [
+          "success",
+          "redirect",
+          "clientError",
+          "serverError"
+        ]
+      },
+      "TopPathDtoClass": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "METHOD 路径"
+          },
+          "count": {
+            "type": "number",
+            "description": "请求数"
+          }
+        },
+        "required": [
+          "path",
+          "count"
+        ]
+      },
+      "MetricsSnapshotDtoClass": {
+        "type": "object",
+        "properties": {
+          "generatedAt": {
+            "type": "string",
+            "description": "快照生成时间（ISO）"
+          },
+          "total": {
+            "type": "number",
+            "description": "窗口内请求总数"
+          },
+          "statusClasses": {
+            "description": "按状态档位分布",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StatusClassesDtoClass"
+              }
+            ]
+          },
+          "errorRate": {
+            "type": "number",
+            "description": "5xx 占比（0–1）"
+          },
+          "avgLatencyMs": {
+            "type": "number",
+            "description": "平均耗时（毫秒）"
+          },
+          "p95LatencyMs": {
+            "type": "number",
+            "description": "P95 耗时（毫秒）"
+          },
+          "topPaths": {
+            "description": "请求量前 5 的路径",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TopPathDtoClass"
+            }
+          }
+        },
+        "required": [
+          "generatedAt",
+          "total",
+          "statusClasses",
+          "errorRate",
+          "avgLatencyMs",
+          "p95LatencyMs",
+          "topPaths"
         ]
       },
       "PaymentDto": {

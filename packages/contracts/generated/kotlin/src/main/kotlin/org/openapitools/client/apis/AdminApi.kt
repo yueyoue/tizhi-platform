@@ -42,11 +42,13 @@ import org.openapitools.client.models.ComplianceStatsDto
 import org.openapitools.client.models.ContentDto
 import org.openapitools.client.models.ContentListDto
 import org.openapitools.client.models.ContentVersionListDto
+import org.openapitools.client.models.ErrorEventsResponseDtoClass
 import org.openapitools.client.models.FeatureSwitchListDto
 import org.openapitools.client.models.LabelGroupsDto
 import org.openapitools.client.models.LabelPhraseListDto
 import org.openapitools.client.models.LabelUpdateResponseDto
 import org.openapitools.client.models.MetricsOverviewDtoClass
+import org.openapitools.client.models.MetricsSnapshotDtoClass
 import org.openapitools.client.models.OrderDto
 import org.openapitools.client.models.OrderListDto
 import org.openapitools.client.models.PaymentReconcileResultDto
@@ -4929,6 +4931,142 @@ class AdminApi(basePath: kotlin.String = defaultBasePath, client: Call.Factory =
         return RequestConfig(
             method = RequestMethod.GET,
             path = "/v1/admin/metrics/overview",
+            query = localVariableQuery,
+            headers = localVariableHeaders,
+            requiresAuthentication = false,
+            body = localVariableBody
+        )
+    }
+
+    /**
+     * 错误上报列表（system:read）
+     * 
+     * @return ErrorEventsResponseDtoClass
+     * @throws IllegalStateException If the request is not correctly configured
+     * @throws IOException Rethrows the OkHttp execute method exception
+     * @throws UnsupportedOperationException If the API returns an informational or redirection response
+     * @throws ClientException If the API returns a client error response
+     * @throws ServerException If the API returns a server error response
+     */
+    @Suppress("UNCHECKED_CAST")
+    @Throws(IllegalStateException::class, IOException::class, UnsupportedOperationException::class, ClientException::class, ServerException::class)
+    fun observabilityAdminControllerErrors() : ErrorEventsResponseDtoClass {
+        val localVarResponse = observabilityAdminControllerErrorsWithHttpInfo()
+
+        return when (localVarResponse.responseType) {
+            ResponseType.Success -> (localVarResponse as Success<*>).data as ErrorEventsResponseDtoClass
+            ResponseType.Informational -> throw UnsupportedOperationException("Client does not support Informational responses.")
+            ResponseType.Redirection -> throw UnsupportedOperationException("Client does not support Redirection responses.")
+            ResponseType.ClientError -> {
+                val localVarError = localVarResponse as ClientError<*>
+                throw ClientException("Client error : ${localVarError.statusCode} ${localVarError.message.orEmpty()}", localVarError.statusCode, localVarResponse)
+            }
+            ResponseType.ServerError -> {
+                val localVarError = localVarResponse as ServerError<*>
+                throw ServerException("Server error : ${localVarError.statusCode} ${localVarError.message.orEmpty()} ${localVarError.body}", localVarError.statusCode, localVarResponse)
+            }
+        }
+    }
+
+    /**
+     * 错误上报列表（system:read）
+     * 
+     * @return ApiResponse<ErrorEventsResponseDtoClass?>
+     * @throws IllegalStateException If the request is not correctly configured
+     * @throws IOException Rethrows the OkHttp execute method exception
+     */
+    @Suppress("UNCHECKED_CAST")
+    @Throws(IllegalStateException::class, IOException::class)
+    fun observabilityAdminControllerErrorsWithHttpInfo() : ApiResponse<ErrorEventsResponseDtoClass?> {
+        val localVariableConfig = observabilityAdminControllerErrorsRequestConfig()
+
+        return request<Unit, ErrorEventsResponseDtoClass>(
+            localVariableConfig
+        )
+    }
+
+    /**
+     * To obtain the request config of the operation observabilityAdminControllerErrors
+     *
+     * @return RequestConfig
+     */
+    fun observabilityAdminControllerErrorsRequestConfig() : RequestConfig<Unit> {
+        val localVariableBody = null
+        val localVariableQuery: MultiValueMap = mutableMapOf()
+        val localVariableHeaders: MutableMap<String, String> = mutableMapOf()
+        localVariableHeaders["Accept"] = "application/json"
+
+        return RequestConfig(
+            method = RequestMethod.GET,
+            path = "/v1/admin/observability/errors",
+            query = localVariableQuery,
+            headers = localVariableHeaders,
+            requiresAuthentication = false,
+            body = localVariableBody
+        )
+    }
+
+    /**
+     * 运行时关键指标：请求量/错误率/延迟/P95（system:read）
+     * 
+     * @return MetricsSnapshotDtoClass
+     * @throws IllegalStateException If the request is not correctly configured
+     * @throws IOException Rethrows the OkHttp execute method exception
+     * @throws UnsupportedOperationException If the API returns an informational or redirection response
+     * @throws ClientException If the API returns a client error response
+     * @throws ServerException If the API returns a server error response
+     */
+    @Suppress("UNCHECKED_CAST")
+    @Throws(IllegalStateException::class, IOException::class, UnsupportedOperationException::class, ClientException::class, ServerException::class)
+    fun observabilityAdminControllerSnapshot() : MetricsSnapshotDtoClass {
+        val localVarResponse = observabilityAdminControllerSnapshotWithHttpInfo()
+
+        return when (localVarResponse.responseType) {
+            ResponseType.Success -> (localVarResponse as Success<*>).data as MetricsSnapshotDtoClass
+            ResponseType.Informational -> throw UnsupportedOperationException("Client does not support Informational responses.")
+            ResponseType.Redirection -> throw UnsupportedOperationException("Client does not support Redirection responses.")
+            ResponseType.ClientError -> {
+                val localVarError = localVarResponse as ClientError<*>
+                throw ClientException("Client error : ${localVarError.statusCode} ${localVarError.message.orEmpty()}", localVarError.statusCode, localVarResponse)
+            }
+            ResponseType.ServerError -> {
+                val localVarError = localVarResponse as ServerError<*>
+                throw ServerException("Server error : ${localVarError.statusCode} ${localVarError.message.orEmpty()} ${localVarError.body}", localVarError.statusCode, localVarResponse)
+            }
+        }
+    }
+
+    /**
+     * 运行时关键指标：请求量/错误率/延迟/P95（system:read）
+     * 
+     * @return ApiResponse<MetricsSnapshotDtoClass?>
+     * @throws IllegalStateException If the request is not correctly configured
+     * @throws IOException Rethrows the OkHttp execute method exception
+     */
+    @Suppress("UNCHECKED_CAST")
+    @Throws(IllegalStateException::class, IOException::class)
+    fun observabilityAdminControllerSnapshotWithHttpInfo() : ApiResponse<MetricsSnapshotDtoClass?> {
+        val localVariableConfig = observabilityAdminControllerSnapshotRequestConfig()
+
+        return request<Unit, MetricsSnapshotDtoClass>(
+            localVariableConfig
+        )
+    }
+
+    /**
+     * To obtain the request config of the operation observabilityAdminControllerSnapshot
+     *
+     * @return RequestConfig
+     */
+    fun observabilityAdminControllerSnapshotRequestConfig() : RequestConfig<Unit> {
+        val localVariableBody = null
+        val localVariableQuery: MultiValueMap = mutableMapOf()
+        val localVariableHeaders: MutableMap<String, String> = mutableMapOf()
+        localVariableHeaders["Accept"] = "application/json"
+
+        return RequestConfig(
+            method = RequestMethod.GET,
+            path = "/v1/admin/observability/metrics",
             query = localVariableQuery,
             headers = localVariableHeaders,
             requiresAuthentication = false,

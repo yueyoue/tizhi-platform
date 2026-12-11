@@ -72,6 +72,8 @@ All URIs are relative to *http://localhost*
 | [**complianceAdminControllerRules**](AdminApi.md#complianceAdminControllerRules) | **GET** /v1/admin/compliance/rules | 合规规则目录（规则 ID / 适用场景 / 规则集版本与指纹，只读） |
 | [**complianceAdminControllerStats**](AdminApi.md#complianceAdminControllerStats) | **GET** /v1/admin/compliance/stats | 拦截统计（窗口内按规则/按场景的命中数） |
 | [**metricsControllerOverview**](AdminApi.md#metricsControllerOverview) | **GET** /v1/admin/metrics/overview | 经营看板：GMV/订单/评测完成率/转化漏斗（system:read） |
+| [**observabilityAdminControllerErrors**](AdminApi.md#observabilityAdminControllerErrors) | **GET** /v1/admin/observability/errors | 错误上报列表（system:read） |
+| [**observabilityAdminControllerSnapshot**](AdminApi.md#observabilityAdminControllerSnapshot) | **GET** /v1/admin/observability/metrics | 运行时关键指标：请求量/错误率/延迟/P95（system:read） |
 | [**productControllerAddImage**](AdminApi.md#productControllerAddImage) | **POST** /v1/admin/products/{id}/images | 上传商品图片（Base64 JSON；类型白名单 + 魔数校验 + 5MB 上限，S6） |
 | [**productControllerCreate**](AdminApi.md#productControllerCreate) | **POST** /v1/admin/products | 新建商品（标题/卖点/详情/属性值过合规引擎，S5） |
 | [**productControllerCreateSku**](AdminApi.md#productControllerCreateSku) | **POST** /v1/admin/products/{id}/skus | 新增 SKU（规格组合在商品内唯一，重复报 409） |
@@ -3016,6 +3018,88 @@ This endpoint does not need any parameter.
 ### Return type
 
 [**MetricsOverviewDtoClass**](MetricsOverviewDtoClass.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a id="observabilityAdminControllerErrors"></a>
+# **observabilityAdminControllerErrors**
+> ErrorEventsResponseDtoClass observabilityAdminControllerErrors()
+
+错误上报列表（system:read）
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = AdminApi()
+try {
+    val result : ErrorEventsResponseDtoClass = apiInstance.observabilityAdminControllerErrors()
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling AdminApi#observabilityAdminControllerErrors")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling AdminApi#observabilityAdminControllerErrors")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+This endpoint does not need any parameter.
+
+### Return type
+
+[**ErrorEventsResponseDtoClass**](ErrorEventsResponseDtoClass.md)
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: application/json
+
+<a id="observabilityAdminControllerSnapshot"></a>
+# **observabilityAdminControllerSnapshot**
+> MetricsSnapshotDtoClass observabilityAdminControllerSnapshot()
+
+运行时关键指标：请求量/错误率/延迟/P95（system:read）
+
+### Example
+```kotlin
+// Import classes:
+//import org.openapitools.client.infrastructure.*
+//import org.openapitools.client.models.*
+
+val apiInstance = AdminApi()
+try {
+    val result : MetricsSnapshotDtoClass = apiInstance.observabilityAdminControllerSnapshot()
+    println(result)
+} catch (e: ClientException) {
+    println("4xx response calling AdminApi#observabilityAdminControllerSnapshot")
+    e.printStackTrace()
+} catch (e: ServerException) {
+    println("5xx response calling AdminApi#observabilityAdminControllerSnapshot")
+    e.printStackTrace()
+}
+```
+
+### Parameters
+This endpoint does not need any parameter.
+
+### Return type
+
+[**MetricsSnapshotDtoClass**](MetricsSnapshotDtoClass.md)
 
 ### Authorization
 
