@@ -91,14 +91,16 @@ export class MetricsService {
 
     // 报告完成率：窗口内 submitted 会话中至少生成一份报告的会话数（按会话去重）。
     const submittedIds = submittedSessions.map((session) => session.id);
-    const sessionsWithReport = submittedIds.length
-      ? await this.prisma.reportSnapshot.count({
+    const reportRows = submittedIds.length
+      ? await this.prisma.reportSnapshot.findMany({
           where: {
             assessmentSessionId: { in: submittedIds },
           },
+          select: { assessmentSessionId: true },
           distinct: ['assessmentSessionId'],
         })
-      : 0;
+      : [];
+    const sessionsWithReport = reportRows.length;
 
     const orderFacts: OrderFact[] = orders.map((order) => ({
       status: order.status as OrderStatus,

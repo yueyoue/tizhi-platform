@@ -6,11 +6,8 @@ import { AuthUser } from '../auth/current-user.decorator';
 import { AuditService } from '../admin/audit.service';
 import { AdminRequest, RbacGuard } from '../admin/rbac.guard';
 import { RequirePermission } from '../admin/require-permission.decorator';
-import {
-  MetricsOverviewDtoClass,
-  parseMetricsQuery,
-  type MetricsOverviewDto,
-} from './dto/metrics.dto';
+import type { MetricsOverviewDto } from './metrics-core';
+import { MetricsOverviewDtoClass, parseMetricsQuery } from './dto/metrics.dto';
 import { MetricsService } from './metrics.service';
 
 /** 后台数据报表（T5.5）：system:read + 审计；口径与计算见 metrics-core */
