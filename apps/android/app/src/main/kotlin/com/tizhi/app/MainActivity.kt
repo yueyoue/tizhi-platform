@@ -117,8 +117,24 @@ class MainActivity : ComponentActivity() {
                 var consentGranted by remember {
                     mutableStateOf(!PrivacyConsentGate.requiresConsent(consentStore.agreedVersion()))
                 }
-                if (consentGranted) {
-                    Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                // 开屏位于同意门闩之后：同意前只弹政策页、零网络请求（A9）；
+                // 开屏本身为本地品牌位，关闭/超时后才进入 DemoRoot 发起登录（A11）。
+                var splashDismissed by remember { mutableStateOf(false) }
+                when {
+                    !consentGranted -> PrivacyConsentGateScreen(
+                        onAgree = {
+                            consentStore.agree()
+                            consentGranted = true
+                        },
+                        onDecline = { this@MainActivity.finish() },
+                    )
+
+                    !splashDismissed -> SplashAdScreen(onDismiss = { splashDismissed = true })
+
+                    else -> Surface(
+                        modifier = Modifier.fillMaxSize(),
+                        color = MaterialTheme.colorScheme.background,
+                    ) {
                         DemoRoot(
                             session = session,
                             consentApi = consentApi,
@@ -132,14 +148,6 @@ class MainActivity : ComponentActivity() {
                             privacyPolicyApi = privacyPolicyApi,
                         )
                     }
-                } else {
-                    PrivacyConsentGateScreen(
-                        onAgree = {
-                            consentStore.agree()
-                            consentGranted = true
-                        },
-                        onDecline = { this@MainActivity.finish() },
-                    )
                 }
             }
         }
